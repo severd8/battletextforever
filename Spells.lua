@@ -63,8 +63,12 @@ local FLYING_DOTS = { [1978] = true }
 -- Rake (Tyler's druid log, 1.40.2: its three ticks, 3s apart, came with no line while Thorns'
 -- lines kept coming, and showed as plain white hits) is on the list too: on a game where its
 -- ticks do have their lines, two ticks named by their lines take it off (BT.tickLines).
+-- Rip too (1.55.2, tests/real_fight17.txt: with "My actions" on, Tyler's Rip ticks came with their
+-- lines, and a white crit 0.24s ahead of Rip's beat, no line in its frame, was taken for the tick; the
+-- real tick, its line right behind it, then showed as a white hit). Its beat alone now names a tick
+-- only right on it (TICK_CLOSE), and only until its ticks have come with their lines.
 local NO_LINE_DOTS = { [1079] = 12, [1822] = 9 }
-local LINE_UNSURE_DOTS = { [1822] = true }
+local LINE_UNSURE_DOTS = { [1079] = true, [1822] = true }
 -- Deep Wounds (warrior talent, WoW Forever spell 12834, "Your critical strikes cause your opponent
 -- to Bleed ... over 12 sec"): the bleed is cast by the game's server (12162, a script with no aura),
 -- not by you, so nothing started a damage over time for it and its ticks showed as swings with

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.55.2
+
+- **Rip's ticks no longer swap with your white hits.** BattleText used to name a hit as a Rip tick just because it landed near Rip's 2-second beat, since Rip's ticks were thought to come with no combat line. They do come with one when the Combat Log is set to "My actions". So a white crit landing a quarter second early was named Rip, and the real Rip tick right after it showed as a white hit. Now Rip works like Rake: once its ticks are seen with their lines, its beat alone no longer names anything for the rest of that fight, and before that only a hit right on the beat counts.
+- **Tip: set your Combat Log to "My actions".** Click the Combat Log tab in your chat window and pick **My actions** at the top. With "What happened to me?" selected, the game sends BattleText no lines for your own attacks, so it has to guess more, especially in a group.
+
 ## 1.55.1
 
 - **Backstab and Touch of the Grave are named right when they land together.** Opening with Backstab as an Undead rogue, Touch of the Grave often goes off in the same moment. BattleText named the Shadow damage "Backstab", showed Backstab's real hit as a plain white hit, and showed Touch of the Grave's heal on you with no name. Now Backstab gets its own hit, and the Shadow hit and its heal are both named Touch of the Grave. Found with the new `/btf verify` window, which showed the game's own line for that heal.

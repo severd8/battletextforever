@@ -2652,7 +2652,9 @@ assertEq(last("outgoing"), "9", "and there's no tick to name")
 clear()
 -- Rip's ticks come with no line at all (GitHub, a ptBR druid's /btf debug), while Rake's and
 -- Thorns' lines keep arriving: its beat vouches for it, six ticks over its 12 seconds
-BT.dots, BT.credits, BT.swings, BT.swungAt = nil, nil, nil, nil
+-- (a new fight: the Rip ticks above came with their lines, which since 1.55.2 switches its beat off
+-- for that fight, BT.tickLines)
+BT.dots, BT.credits, BT.swings, BT.swungAt, BT.tickLines = nil, nil, nil, nil, nil
 hidden(60)
 cast(1079) hidden(61)
 for k = 1, 5 do
@@ -4647,6 +4649,52 @@ do
     assertEq(table.concat(by["429.565 nameplate1"] or {}, " / "), "cast of Eviscerate", "Eviscerate as before")
     BT.db.debug, BT.recorded = false, nil
     STATE.class, STATE.race = "DRUID", nil
+    STATE.who = {}
+    clear()
+end
+step("a seventeenth real fight: Rip's tick with its line, a white crit just ahead of it (Tyler, cat druid)")
+-- tests/real_fight17.txt (1.55.1, Tyler's cat druid with /btf verify, Combat Log on "My actions" at
+-- last: his earlier logs were on "What happened to me?", so no line of his own attacks came). Rip's
+-- ticks have their lines here ("Your Rip damaged ... 74", #702, every 2s). Rip cast at 254.917: a white
+-- crit at 256.674 (its swing's line, "Melee ... 83 (Critical)", came with SWING 0 at 255.891) landed
+-- 0.24s ahead of Rip's beat with no line, and was named "tick of Rip" by its beat alone (Rip was in
+-- NO_LINE_DOTS, any hit within TICK_SLACK). The real tick at 256.934 ("Your Rip damaged ... 148
+-- (Critical)", its line right behind it) was then too close to that "tick" and showed as a white hit.
+do
+    freshFight()
+    STATE.class = "DRUID"
+    local namesBefore = {}
+    for id, name in pairs({ [1823] = "Rake", [5201] = "Claw", [9493] = "Rip", [6785] = "Ravage",
+            [22568] = "Ferocious Bite" }) do
+        namesBefore[id] = rawget(STATE.spellNames, id) or false
+        STATE.spellNames[id] = name
+    end
+    STATE.buffs = { { name = "Thorns", spellId = 782 } }
+    fire("PLAYER_REGEN_ENABLED")
+    STATE.equipped[11] = { name = "Spiked Shell Band", icon = 133345,
+        lines = { "Equip: When struck in combat, inflicts 2 Nature damage to the attacker." } }
+    fire("PLAYER_EQUIPMENT_CHANGED", 11, true)
+    BT:RemakeSpellLists()
+    BT.flying, BT.swings, BT.swungAt, BT.meleeAt, BT.unnamed, BT.tickLines = nil, nil, nil, nil, nil, nil
+    BT.db.debug, BT.recorded = true, {}
+    replay("real_fight17.txt")
+    local by = verdicts(BT.recorded, 250.511)   -- (the first cast: Rake)
+    assertEq(table.concat(by["256.674 nameplate1"] or {}, " / "), "shown",
+        "the white crit ahead of Rip's beat is a white hit (in 1.55.1: tick of Rip)")
+    assertEq(table.concat(by["256.934 nameplate1"] or {}, " / "), "tick of Rip",
+        "Rip's tick with its line right behind it is Rip's (in 1.55.1: shown)")
+    for _, at in ipairs({ "258.871", "260.931", "262.890" }) do
+        assertEq(table.concat(by[at .. " nameplate1"] or {}, " / "), "tick of Rip", "Rip's tick at " .. at)
+    end
+    for _, at in ipairs({ "253.552", "256.593", "261.300" }) do
+        assertEq(table.concat(by[at .. " nameplate1"] or {}, " / "), "tick of Rake", "Rake's tick at " .. at)
+    end
+    BT.db.debug, BT.recorded = false, nil
+    STATE.equipped[11] = nil
+    fire("PLAYER_EQUIPMENT_CHANGED", 11, false)
+    STATE.buffs = {}
+    BT.tickLines = nil
+    for id, name in pairs(namesBefore) do STATE.spellNames[id] = name or nil end   -- (as the later replays expect)
     STATE.who = {}
     clear()
 end

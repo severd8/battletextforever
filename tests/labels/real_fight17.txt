@@ -1,0 +1,38 @@
+249.298 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+249.298 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+249.298 nameplate1 (hidden amount): shield of Thorns
+249.298 nameplate1 (hidden amount): shield of Spiked Shell Band
+ok 250.511 nameplate1 (hidden amount): cast of Rake
+250.804 nameplate1 (hidden amount): shown
+251.261 nameplate1 (hidden amount): shown
+ok 251.599 nameplate1 (hidden amount): cast of Claw
+252.632 nameplate1 (hidden amount): shown
+253.282 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+253.282 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+253.344 nameplate1 (hidden amount): shown
+ok 253.552 nameplate1 (hidden amount): tick of Rake
+253.282 nameplate1 (hidden amount): shield of Thorns
+253.282 nameplate1 (hidden amount): shield of Spiked Shell Band
+ok 253.758 nameplate1 (hidden amount): cast of Claw
+254.672 nameplate1 (hidden amount): shown
+255.318 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+255.318 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+255.318 nameplate1 (hidden amount): shield of Thorns
+255.318 nameplate1 (hidden amount): shield of Spiked Shell Band
+255.911 nameplate1 (hidden amount): shown
+ok 256.593 nameplate1 (hidden amount): tick of Rake
+256.674 nameplate1 (hidden amount): shown
+ok 256.934 nameplate1 (hidden amount): tick of Rip
+257.323 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+257.323 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+257.323 nameplate1 (hidden amount): shield of Thorns
+257.323 nameplate1 (hidden amount): shield of Spiked Shell Band
+257.698 nameplate1 (hidden amount): shown
+ok 258.209 nameplate1 (hidden amount): cast of Rake
+ok 258.871 nameplate1 (hidden amount): tick of Rip
+258.937 nameplate1 (hidden amount): shown
+259.701 nameplate1 (hidden amount): shown
+ok 260.931 nameplate1 (hidden amount): tick of Rip
+ok 261.300 nameplate1 (hidden amount): tick of Rake
+ok 262.890 nameplate1 (hidden amount): tick of Rip
+ok 263.971 nameplate1 (hidden amount): cast of Ferocious Bite

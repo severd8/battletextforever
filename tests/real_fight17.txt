@@ -1,0 +1,154 @@
+ 248.487  SENT 6785 to target [sent a name]
+ 249.298  STEALTH off
+ 249.298  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 8
+ 249.298  UNIT_COMBAT target WOUND  (hidden amount) school 8: same hit, under another name
+ 249.298  UNIT_COMBAT softenemy WOUND  (hidden amount) school 8: same hit, under another name
+ 249.298  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 8
+ 249.298  UNIT_COMBAT target WOUND  (hidden amount) school 8: same hit, under another name
+ 249.298  UNIT_COMBAT softenemy WOUND  (hidden amount) school 8: same hit, under another name
+ 249.298    nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+ 249.298    nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+ 249.629  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 249.298    nameplate1 (hidden amount): shield of Thorns
+ 249.298    nameplate1 (hidden amount): hidden on the Spells tab (Spiked Shell Band)
+ 249.811  SWING 0
+ 249.811  hidden  |Ky690|k
+ 250.511  SENT 1823 to target [sent a name]
+ 250.511  CAST 1823 Rake
+ 250.511  hidden  |Ky691|k
+ 250.511  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 250.511  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 250.511    nameplate1 (hidden amount): cast of Rake
+ 250.804  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 250.804  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 250.804    nameplate1 (hidden amount): shown
+ 250.830  SWING 0
+ 250.830  hidden  |Ky692|k
+ 251.261  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 251.261  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 251.261    nameplate1 (hidden amount): shown
+ 251.599  SENT 5201 to target [sent a name]
+ 251.599  CAST 5201 Claw
+ 251.599  hidden  |Ky693|k
+ 251.599  UNIT_COMBAT nameplate1 WOUND CRITICAL (hidden amount) school 1
+ 251.599  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1: same hit, under another name
+ 251.599    nameplate1 (hidden amount): cast of Claw
+ 251.664  UNIT_COMBAT player DODGE  (hidden amount) school 1
+ 251.870  SWING 0
+ 251.870  hidden  |Ky692|k
+ 252.632  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 252.632  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 252.632    nameplate1 (hidden amount): shown
+ 252.912  SWING 0
+ 252.912  hidden  |Ky692|k
+ 253.282  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 8
+ 253.282  UNIT_COMBAT target WOUND  (hidden amount) school 8: same hit, under another name
+ 253.282  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 8
+ 253.282  UNIT_COMBAT target WOUND  (hidden amount) school 8: same hit, under another name
+ 253.282    nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+ 253.282    nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+ 253.344  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 253.344  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 253.344    nameplate1 (hidden amount): shown
+ 253.552  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 253.552  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 253.552  hidden  |Ky694|k
+ 253.552    nameplate1 (hidden amount): tick of Rake
+ 253.649  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 253.282    nameplate1 (hidden amount): shield of Thorns
+ 253.282    nameplate1 (hidden amount): hidden on the Spells tab (Spiked Shell Band)
+ 253.758  SENT 5201 to target [sent a name]
+ 253.758  CAST 5201 Claw
+ 253.758  hidden  |Ky695|k
+ 253.758  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 253.758  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 253.758    nameplate1 (hidden amount): cast of Claw
+ 253.909  SWING 0
+ 253.909  hidden  |Ky696|k
+ 254.672  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 254.672  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 254.672    nameplate1 (hidden amount): shown
+ 254.917  SWING 0
+ 254.917  hidden  |Ky692|k
+ 254.917  SENT 9493 to target [sent a name]
+ 254.917  CAST 9493 Rip
+ 255.318  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 8
+ 255.318  UNIT_COMBAT target WOUND  (hidden amount) school 8: same hit, under another name
+ 255.318  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 8
+ 255.318  UNIT_COMBAT target WOUND  (hidden amount) school 8: same hit, under another name
+ 255.318    nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+ 255.318    nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+ 255.649  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 255.318    nameplate1 (hidden amount): shield of Thorns
+ 255.318    nameplate1 (hidden amount): hidden on the Spells tab (Spiked Shell Band)
+ 255.891  SWING 0
+ 255.891  hidden  |Ky697|k
+ 255.911  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 255.911  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 255.911    nameplate1 (hidden amount): shown
+ 256.593  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 256.593  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 256.593  hidden  |Ky698|k
+ 256.593    nameplate1 (hidden amount): tick of Rake
+ 256.674  UNIT_COMBAT nameplate1 WOUND CRITICAL (hidden amount) school 1
+ 256.674  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1: same hit, under another name
+ 256.674    nameplate1 (hidden amount): tick of Rip
+ 256.934  SWING 0
+ 256.934  hidden  |Ky699|k
+ 256.934  UNIT_COMBAT nameplate1 WOUND CRITICAL (hidden amount) school 1
+ 256.934  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1: same hit, under another name
+ 256.934  hidden  |Ky700|k
+ 256.934    nameplate1 (hidden amount): shown
+ 257.323  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 8
+ 257.323  UNIT_COMBAT target WOUND  (hidden amount) school 8: same hit, under another name
+ 257.323  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 8
+ 257.323  UNIT_COMBAT target WOUND  (hidden amount) school 8: same hit, under another name
+ 257.323    nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+ 257.323    nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+ 257.655  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 257.323    nameplate1 (hidden amount): shield of Thorns
+ 257.323    nameplate1 (hidden amount): hidden on the Spells tab (Spiked Shell Band)
+ 257.698  UNIT_COMBAT nameplate1 WOUND CRITICAL (hidden amount) school 1
+ 257.698  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1: same hit, under another name
+ 257.698    nameplate1 (hidden amount): shown
+ 257.941  SWING 0
+ 257.941  hidden  |Ky701|k
+ 258.209  SENT 1823 to target [sent a name]
+ 258.209  CAST 1823 Rake
+ 258.209  hidden  |Ky691|k
+ 258.209  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 258.209  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 258.209    nameplate1 (hidden amount): cast of Rake
+ 258.871  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 258.871  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 258.871  hidden  |Ky702|k
+ 258.871  SWING 0
+ 258.871  hidden  |Ky703|k
+ 258.871    nameplate1 (hidden amount): tick of Rip
+ 258.937  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 258.937  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 258.937    nameplate1 (hidden amount): shown
+ 259.701  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 259.701  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 259.701    nameplate1 (hidden amount): shown
+ 260.931  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 260.931  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 260.931  hidden  |Ky702|k
+ 260.931    nameplate1 (hidden amount): tick of Rip
+ 261.300  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 261.300  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 261.300  hidden  |Ky698|k
+ 261.300    nameplate1 (hidden amount): tick of Rake
+ 262.890  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 262.890  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 262.890  hidden  |Ky702|k
+ 262.890    nameplate1 (hidden amount): tick of Rip
+ 263.971  SENT 22568 to target [sent a name]
+ 263.971  CAST 22568 Ferocious Bite
+ 263.971  hidden  |Ky704|k
+ 263.971  hidden  |Ky705|k
+ 263.971  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 263.971  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 263.971    nameplate1 (hidden amount): cast of Ferocious Bite
+ 264.264  PLATE GONE nameplate1 [dead yes, hit by you 0.29s ago]
+ 264.264  KILL nameplate1 (last hit 0.29s before, yours 0.29s before)
