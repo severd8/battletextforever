@@ -844,6 +844,7 @@ events:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
         if BT.db.nCombat then BT:Notify(L["+Combat"], BT.TEXT_COLORS.combat) end
         BT.fight = { start = GetTime(), damage = 0, heal = 0 }
         BT.actedInFight = false
+        BT.dryActs, BT.dryFrom = 0, nil   -- (a stretch with no line is counted within one fight: NoteAction)
     elseif event == "PLAYER_REGEN_ENABLED" then
         if BT.db.nCombat then BT:Notify(L["-Combat"], BT.TEXT_COLORS.notify) end
         BT:FightSummary()

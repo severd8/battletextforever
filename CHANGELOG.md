@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.53.1
+
+- **The Start BattleText button no longer keeps coming back, and other people's hits stop showing as yours.** BattleText watches for the game's combat lines stopping mid-fight. It took a stretch of your attacks with no line as proof that they had stopped. But some classes, druids especially, get no line for most of their own attacks, and the count also carried over from one fight to the next. So BattleText wrongly decided the lines were gone: in a group it showed everyone's hits as yours, and the Start button popped up again after the fight. Now it asks the game whether the lines are on, and only acts if they really are off and can't be turned back on. (GitHub #57, thanks to Farsenur, and #60, thanks to onibaku789.)
+
 ## 1.53.0
 
 - **The "Stealthed" sign can go anywhere, in its own look.** Turn on "Move the text areas" (General tab) and the sign shows in a **Stealthed** box, even out of stealth. Drag it anywhere, for example over your unit frame, or click it and nudge it with the arrow keys. Reset positions puts it back above the notifications. The new **Style** button beside Stealthed on the Notifications tab opens a small window with its **font**, **size**, **color** and a **Class color** switch, so it can be small and in your class's color. (GitHub #51, thanks to nedempst.)

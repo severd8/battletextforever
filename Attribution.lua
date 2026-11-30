@@ -633,14 +633,24 @@ function BT:NoteHiddenLine(now)
     self:Queue({ line = true })
 end
 
--- The lines can stop after they've started (another addon turns them off, the Combat Log's filter
--- changed). Then in a group nothing but your casts' own hits and your swings is vouched for: ticks,
+-- The lines can stop after they've started (something turned them off). Then in a group nothing but your casts' own hits and your swings is vouched for: ticks,
 -- spells landing later, procs went missing without a word. In a fight, LINES_DRY_ACTS casts and
--- swings of yours over LINES_DRY_TIME seconds with no line at all means they've stopped: BattleText
--- goes back to how it works before the first line, turns them on again, and the Start button shows
--- after the fight. The next line puts everything back.
+-- swings of yours over LINES_DRY_TIME seconds with no line at all is when to check. A stretch with
+-- no line proves nothing by itself (1.53.1, GitHub #57, #60: a druid's own attacks mostly send no
+-- line, 11 in a row in one fight in a real log), so the game is asked whether its lines are on. On:
+-- nothing has stopped. Off: they're turned on again, and only if that doesn't work does BattleText
+-- go back to how it works before the first line, with the Start button after the fight. The next
+-- line puts everything back.
 local LINES_DRY_ACTS = 8
 local LINES_DRY_TIME = 20
+-- Whether the game has its combat lines turned on (C_CombatLog.AreFilteredEventsEnabled, a plain
+-- value). false only when the game says they're off; a game that can't be asked: taken as on.
+local function LinesOn()
+    local ask = C_CombatLog and C_CombatLog.AreFilteredEventsEnabled
+    if not ask then return true end
+    local ok, on = pcall(ask)
+    return not (ok and on == false)
+end
 function BT:NoteAction(now)
     -- (when your casts and swings were: a line in that moment is theirs, not a late tick's: WaitForLine)
     local acts = self.actTimes or {}
@@ -651,8 +661,19 @@ function BT:NoteAction(now)
     self.dryFrom = self.dryFrom or now
     self.dryActs = (self.dryActs or 0) + 1
     if self.dryActs < LINES_DRY_ACTS or now - self.dryFrom < LINES_DRY_TIME then return end
-    if self.db.debug then self:Record("LINES STOPPED: no line for " .. self.dryActs .. " casts and swings") end
-    self.hiddenSeen, self.dryActs, self.dryFrom = nil, 0, nil
+    local count = self.dryActs
+    self.dryActs, self.dryFrom = 0, nil   -- (counted again from here)
+    if LinesOn() then
+        if self.db.debug then self:Record("NO LINE for " .. count .. " casts and swings, but the game has the lines on") end
+        return
+    end
+    self:KeepLogFlowing()
+    if LinesOn() then
+        if self.db.debug then self:Record("LINES OFF: no line for " .. count .. " casts and swings, turned back on") end
+        return
+    end
+    if self.db.debug then self:Record("LINES STOPPED: no line for " .. count .. " casts and swings") end
+    self.hiddenSeen = nil
     self.started = nil
     self.actedInFight = true   -- (the button shows when this fight ends: CheckAutoStart)
     self:KeepLogFlowing()
@@ -3066,6 +3087,7 @@ function BT:OnCombatLogMessage(message, _, _, _, order)
     -- Old lines replayed when the Combat Log window refills aren't news
     local oldest = Enum and Enum.CombatLogMessageOrder and Enum.CombatLogMessageOrder.Oldest
     if oldest ~= nil and not IsSecret(order) and order == oldest then return end
+    self.dryActs, self.dryFrom = 0, nil   -- (any new line, readable or not, says the lines flow: NoteAction)
     if not self.started then
         self.started = true   -- the lines are flowing
         self:UpdateStartButton()

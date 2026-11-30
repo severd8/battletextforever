@@ -10006,7 +10006,64 @@ step("the lines stop after they've started (review L1), and heals on the group w
     clear()
     BT.startHidden, BT.startNeeded, BT.startButton.wanted = nil, nil, nil
     BT.db.debug = false
+    local wasOn, setOn = STATE.filteredEvents, C_CombatLog.SetFilteredEventsEnabled
+    local function swings(n) for _ = 1, n do fire("PLAYER_SWING", 2.6, 0) Advance(3) end end
+    local function fight(n)   -- a fight with n swings 3 seconds apart and no line
+        COMBAT = true
+        fire("PLAYER_REGEN_DISABLED")
+        swings(n)
+        COMBAT = false
+        fire("PLAYER_REGEN_ENABLED")
+    end
+    -- 1.53.1 (GitHub #57, #60): the lines on, just none for your own hits (a druid's attacks mostly
+    -- send none: tests/real_fight15.txt has 11 casts and swings in a row with no line). Not a stop.
+    STATE.filteredEvents = true
     BT:NoteHiddenLine(GetTime())
+    BT.started = true
+    BT.db.debug, BT.recorded = true, {}
+    fight(12)
+    assert(BT.hiddenSeen, "12 swings over 36 seconds with no line, the game's lines on: nothing has stopped")
+    assertEq(BT.started, true, "still started")
+    assertEq(BT.startButton:IsShown(), false, "and no Start button after the fight")
+    assert(table.concat(BT.recorded, "\n"):find("NO LINE for 8 casts and swings, but the game has the lines on", 1, true),
+        "debug says why: " .. table.concat(BT.recorded, " | "))
+    BT.db.debug = false
+    -- Off (something turned them off) and turned back on: nothing lost
+    COMBAT = true
+    fire("PLAYER_REGEN_DISABLED")
+    swings(7)
+    STATE.filteredEvents = false
+    swings(1)
+    assertEq(STATE.filteredEvents, true, "turned back on")
+    assert(BT.hiddenSeen and BT.started, "and BattleText carries on as it was")
+    COMBAT = false
+    fire("PLAYER_REGEN_ENABLED")
+    assertEq(BT.startButton:IsShown(), false, "no Start button")
+
+    -- From here the game won't turn them back on
+    C_CombatLog.SetFilteredEventsEnabled = function() end
+    STATE.filteredEvents = false
+    -- A stretch is counted within one fight: 7 swings at the end of one and 7 at the start of the
+    -- next (with time between them) are no reason
+    fight(7)
+    Advance(60)
+    fight(7)
+    assert(BT.hiddenSeen and BT.started, "7 + 7 swings in two fights: each fight counted on its own")
+    -- Any new line, readable or not, starts the count again
+    COMBAT = true
+    fire("PLAYER_REGEN_DISABLED")
+    swings(7)
+    fire("COMBAT_LOG_MESSAGE", swing(27), 1, 1, 1, Enum.CombatLogMessageOrder.Newest)
+    swings(7)
+    assert(BT.hiddenSeen and BT.started, "a readable line counts as a line")
+    -- but not an old one the Combat Log window refills with
+    fire("COMBAT_LOG_MESSAGE", swing(27), 1, 1, 1, Enum.CombatLogMessageOrder.Oldest)
+    swings(1)
+    assertEq(BT.hiddenSeen, nil, "an old line replayed isn't one: 8 swings over 21 seconds, the lines off and staying off: stopped")
+    COMBAT = false
+    fire("PLAYER_REGEN_ENABLED")
+    BT:NoteHiddenLine(GetTime())
+    fire("COMBAT_LOG_MESSAGE", Secret("a line"), nil, nil, nil, 0)
     BT.started = true
     COMBAT = true
     for i = 1, 7 do
@@ -10015,11 +10072,12 @@ step("the lines stop after they've started (review L1), and heals on the group w
     end
     assert(BT.hiddenSeen, "7 swings over 21 seconds with no line: not enough to say")
     fire("PLAYER_SWING", 2.6, 0)
-    assertEq(BT.hiddenSeen, nil, "8 casts and swings over 20 seconds in a fight with no line: the lines have stopped")
+    assertEq(BT.hiddenSeen, nil, "8 casts and swings over 20 seconds in a fight with no line, the lines off: they have stopped")
     assertEq(BT.started, nil, "and BattleText isn't started any more")
     COMBAT = false
     fire("PLAYER_REGEN_ENABLED")
     assertEq(BT.startButton:IsShown(), true, "the Start button shows after the fight")
+    C_CombatLog.SetFilteredEventsEnabled, STATE.filteredEvents = setOn, wasOn
     BT:NoteHiddenLine(GetTime())
     fire("COMBAT_LOG_MESSAGE", Secret("a line"), nil, nil, nil, 0)
     assert(BT.hiddenSeen and BT.started, "the next line puts it back")
