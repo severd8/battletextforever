@@ -1719,3 +1719,169 @@ function BT:OpenLastFight()
     f:Show()
     return f
 end
+
+---------------------------------------------------------------------------
+-- /btf verify: each combat log line the game hides, drawn by the game itself (so it reads
+-- with the real spell's name), with its number and how often that number came, next to
+-- what BattleText named in the same moment. For checking BattleText's picks in game:
+-- a screenshot of it says which hit was which. Debug is on while it is (the picks are
+-- debug lines); turning it off puts debug back as it was.
+---------------------------------------------------------------------------
+local VERIFY_W, VERIFY_H, VERIFY_ROW, VERIFY_KEEP = 720, 420, 16, 150
+local VERIFY_REDRAW = 0.25   -- seconds between redraws while lines come in
+
+-- The number in a hidden line (|Ky2894|k -> 2894), nil when it can't be read
+local function TokenOf(message)
+    if BT.IsSecret(message) or type(message) ~= "string" then return nil end
+    return message:match("|K%a?(%d+)|k")
+end
+BT.TokenOf = TokenOf
+
+function BT:VerifyAdd(entry)
+    local list = self.verifyList
+    if not list then return end
+    list[#list + 1] = entry
+    if #list > VERIFY_KEEP + 50 then
+        local kept = {}
+        for i = #list - VERIFY_KEEP + 1, #list do kept[#kept + 1] = list[i] end
+        self.verifyList = kept
+    end
+    local f = self.verifyWindow
+    if f and f:IsShown() and not f.paused and not f.redrawSoon then
+        f.redrawSoon = true
+        local function redraw() f.redrawSoon = nil if f:IsShown() and not f.paused then BT:DrawVerify() end end
+        if C_Timer and C_Timer.After then C_Timer.After(VERIFY_REDRAW, redraw) else redraw() end
+    end
+end
+
+-- A hidden line, as it came (OnCombatLogMessage)
+function BT:VerifyLine(message, now)
+    local token = TokenOf(message)
+    local seen
+    if token then
+        self.verifyTokens = self.verifyTokens or {}
+        seen = self.verifyTokens[token] or { n = 0 }
+        self.verifyTokens[token] = seen
+        seen.n, seen.before, seen.last = seen.n + 1, seen.last, now
+    end
+    local meta = token and ("#" .. token) or "#?"
+    if seen and seen.n > 1 then meta = meta .. (" x%d +%.2fs"):format(seen.n, now - seen.before) end
+    self:VerifyAdd({ time = now, meta = meta, line = message })
+end
+
+-- A debug line (Record): your casts and what each hit was taken for
+function BT:VerifyRecord(text, time)
+    if type(text) ~= "string" then return end
+    if text:find("^CAST ") then
+        self:VerifyAdd({ time = time, meta = "", text = "|cffffd100" .. text .. "|r" })
+    elseif text:find("^  %S") and not text:find("^  DEATH ") then
+        self:VerifyAdd({ time = time, meta = "", text = "    " .. text:sub(3) })
+    end
+end
+
+function BT:SetVerify(on)
+    if on == (self.verifyOn == true) then return end
+    self.verifyOn = on or nil
+    if on then
+        self.verifyDebugWas = self.db.debug
+        if not self.db.debug then
+            self.db.debug = true
+            self.recorded = {}
+        end
+        self.verifyList, self.verifyTokens = {}, {}
+        Print(L["verify on: the game's own lines beside what BattleText named. Type /btf verify again to stop."])
+        self:OpenVerify()
+    else
+        if self.verifyDebugWas == false or self.verifyDebugWas == nil then self.db.debug = false end
+        self.verifyDebugWas = nil
+        self.verifyList, self.verifyTokens = nil, nil
+        if self.verifyWindow and self.verifyWindow:IsShown() then self.verifyWindow:Hide() end
+        Print(L["verify off."])
+    end
+end
+
+function BT:OpenVerify()
+    local f = self.verifyWindow
+    if not f then
+        f = Popup("BattleTextForeverVerify", VERIFY_W, VERIFY_H)
+        f:SetFrameStrata("HIGH")
+        f:SetMovable(true)
+        f:SetClampedToScreen(true)
+        f.header:EnableMouse(true)
+        f.header:RegisterForDrag("LeftButton")
+        f.header:SetScript("OnDragStart", function() f:StartMoving() end)
+        f.header:SetScript("OnDragStop", function() f:StopMovingOrSizing() end)
+        f.title:SetText(L["Verify: the game's lines and BattleText's picks"])
+        local clear = FlatButton(f.header, L["Clear"], 70, 24)
+        clear:SetPoint("RIGHT", f.close, "LEFT", -6, 0)
+        clear:SetScript("OnClick", function()
+            BT.verifyList, BT.verifyTokens = {}, {}
+            BT:DrawVerify()
+        end)
+        local pause = FlatButton(f.header, L["Pause"], 70, 24)
+        pause:SetPoint("RIGHT", clear, "LEFT", -6, 0)
+        pause:SetScript("OnClick", function()
+            f.paused = not f.paused
+            pause:SetText(f.paused and L["Go on"] or L["Pause"])
+            FitButton(pause, 70)
+            if not f.paused then BT:DrawVerify() end
+        end)
+        f.pause, f.clear = pause, clear
+        local box = CreateFrame("Frame", nil, f)
+        box:SetPoint("TOPLEFT", 12, -(COPY_HEADER + 10))
+        box:SetPoint("BOTTOMRIGHT", -12, 12)
+        T.Fill(box, C.field)
+        T.Border(box, C.fieldEdge)
+        f.viewH = VERIFY_H - COPY_HEADER - 22
+        f.scroll = T.ScrollArea(box, f.viewH)
+        f.rows = {}
+        f:SetScript("OnHide", function() if BT.verifyOn then BT:SetVerify(false) end end)
+        self.verifyWindow = f
+    end
+    f:Show()
+    self:DrawVerify()
+    return f
+end
+
+-- Newest at the bottom, scrolled to it
+function BT:DrawVerify()
+    local f = self.verifyWindow
+    if not f then return end
+    local child, list = f.scroll.child, self.verifyList or {}
+    for i, e in ipairs(list) do
+        local row = f.rows[i]
+        if not row then
+            row = { time = Text(child, "", "GameFontHighlightSmall", C.muted),
+                meta = Text(child, "", "GameFontHighlightSmall", C.gold),
+                text = Text(child, "", "GameFontHighlightSmall") }
+            row.time:SetJustifyH("LEFT")
+            row.meta:SetJustifyH("LEFT")
+            row.text:SetJustifyH("LEFT")
+            row.text:SetWidth(VERIFY_W - 48 - 190)
+            row.text:SetWordWrap(false)
+            f.rows[i] = row
+        end
+        local y = -4 - (i - 1) * VERIFY_ROW
+        row.time:ClearAllPoints()
+        row.time:SetPoint("TOPLEFT", 6, y)
+        row.meta:ClearAllPoints()
+        row.meta:SetPoint("TOPLEFT", 66, y)
+        row.text:ClearAllPoints()
+        row.text:SetPoint("TOPLEFT", 190, y)
+        row.time:SetText(("%.3f"):format((self.Num(e.time) or 0) % 1000))
+        row.meta:SetText(e.meta or "")
+        -- (a hidden line goes to the font string just as it came: the game draws it)
+        row.text:SetText(e.line or e.text or "")
+        row.time:Show() row.meta:Show() row.text:Show()
+        row.entry = e
+    end
+    for i = #list + 1, #f.rows do
+        local row = f.rows[i]
+        row.time:Hide() row.meta:Hide() row.text:Hide()
+        row.entry = nil
+    end
+    local height = #list * VERIFY_ROW + 8
+    f.scroll:SetContent(VERIFY_W - 48, height)
+    local bottom = math.max(0, height - f.viewH)
+    if bottom > 0 then f.scroll.bar:SetValue(bottom) end
+end

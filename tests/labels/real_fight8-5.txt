@@ -1,0 +1,75 @@
+894.080 nameplate2 nil: cast of Lightning Bolt
+894.190 nameplate2 nil: shown
+894.630 nameplate1 nil: shown
+894.630 nameplate2 nil: shown
+894.650 nameplate2 nil: shown
+895.300 nameplate2 nil: shown
+895.300 nameplate2 nil: no line of yours with it
+895.640 nameplate1 nil: shown
+895.640 nameplate2 nil: shown
+895.640 nameplate1 nil: shown
+895.640 nameplate1 nil: no line of yours with it
+895.860 nameplate2 nil: shown
+896.280 nameplate2 nil: shown
+896.630 nameplate1 nil: shown
+896.630 nameplate2 nil: shown
+897.330 nameplate2 nil: shown
+897.330 nameplate2 nil: no line of yours with it
+897.600 nameplate2 nil: shown
+897.600 nameplate1 nil: shown
+897.600 nameplate2 nil: shown
+897.680 nameplate1 nil: shown
+897.680 nameplate1 nil: shown
+898.470 nameplate2 nil: shown
+898.640 nameplate1 nil: shown
+898.640 nameplate2 nil: shown
+899.260 nameplate2 nil: shown
+899.620 nameplate2 nil: shown
+899.620 nameplate1 nil: shown
+899.620 nameplate1 nil: shown
+899.620 nameplate1 nil: no line of yours with it
+899.690 nameplate2 nil: shown
+900.250 nameplate2 nil: shown
+900.690 nameplate2 nil: shown
+901.360 nameplate2 nil: shown
+901.600 nameplate1 nil: shown
+902.000 nameplate2 nil: shown
+902.420 nameplate2 nil: shown
+903.320 nameplate2 nil: shown
+903.660 nameplate1 nil: shown
+903.660 nameplate2 nil: shown
+904.080 nameplate2 nil: shown
+905.340 nameplate2 nil: cast of Lightning Bolt
+905.340 nameplate2 nil: cast of Lightning Bolt
+905.440 nameplate2 nil: shown
+905.440 nameplate2 nil: shown
+905.660 nameplate1 nil: shown
+905.660 nameplate1 nil: no line of yours with it
+906.340 nameplate2 nil: shown
+907.370 nameplate1 nil: cast of Lightning Bolt
+907.370 nameplate1 nil: shown
+907.920 nameplate1 nil: shown
+909.030 nameplate1 nil: shown
+909.140 nameplate1 nil: shown
+909.580 nameplate1 nil: shown
+909.660 nameplate1 nil: shown
+909.660 nameplate1 nil: no line of yours with it
+910.720 nameplate1 nil: shown
+911.020 nameplate1 nil: shown
+911.580 nameplate1 nil: no line of yours with it
+911.590 nameplate1 nil: shown
+911.590 nameplate1 nil: no line of yours with it
+912.930 nameplate1 nil: shown
+913.690 nameplate1 nil: shown
+913.690 nameplate1 nil: no line of yours with it
+914.680 nameplate1 (hidden amount): shown
+915.830 nameplate1 nil: cast of Lightning Bolt
+916.380 nameplate1 nil: shown
+917.720 nameplate1 nil: shown
+917.720 nameplate1 nil: shown
+918.030 nameplate1 nil: shown
+919.690 nameplate1 nil: shown
+919.890 nameplate1 nil: shown
+921.420 nameplate1 (hidden amount): shown
+926.940 nameplate2 nil: shown
+926.940 nameplate2 nil: no line of yours with it

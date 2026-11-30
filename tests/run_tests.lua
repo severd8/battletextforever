@@ -3493,7 +3493,64 @@ clear()
 -- "target": that's how the replay knows which mob your target is.
 -- whoToo(who, target): more units to have about (your pet, and what it's on)
 -- friends: nameplate tokens that are a friend's (a party member's nameplate), not a mob's
-local function replay(file, happenings, whoToo, friends)
+-- Every hit in every real recording is checked against tests/labels/ (the labelled corpus):
+-- what BattleText took each hit for ("  nameplate1 (hidden amount): tick of Rake", BattleText's
+-- own debug verdicts), in order, with the recording's time. A label line starting "ok " was
+-- confirmed in game (/btf verify); the rest are what BattleText said when the label was written.
+-- Any change to any verdict fails the run, so a fix shows every hit it changes, in every log.
+-- After checking each change is right: LABELS=write lua5.1 tests/run.lua (keeps the "ok "s
+-- of lines that didn't change; a confirmed line that changed loses it, and is listed).
+local replay
+do
+local labelRuns = {}
+local LABELS_WRITE = os.getenv("LABELS") == "write"
+local function labelFile(file)
+    labelRuns[file] = (labelRuns[file] or 0) + 1
+    local n = labelRuns[file]
+    return ADDON_DIR .. "/tests/labels/" .. file:gsub("%.txt$", "") .. (n > 1 and ("-" .. n) or "") .. ".txt"
+end
+local function checkLabels(file, got)
+    local path = labelFile(file)
+    local want, okd = {}, {}
+    local fh = io.open(path)
+    if fh then
+        for line in fh:lines() do
+            local ok, rest = line:match("^(ok )(.*)$")
+            rest = rest or line
+            want[#want + 1] = rest
+            okd[#want] = ok ~= nil
+        end
+        fh:close()
+    end
+    local diffs, confirmed, same = {}, 0, 0
+    for i = 1, math.max(#want, #got) do
+        if want[i] == got[i] then
+            same = same + 1
+            if okd[i] then confirmed = confirmed + 1 end
+        else
+            diffs[#diffs + 1] = ("  hit %d%s\n    label: %s\n    now:   %s"):format(i,
+                okd[i] and " (CONFIRMED IN GAME)" or "", tostring(want[i]), tostring(got[i]))
+        end
+    end
+    if os.getenv("LABELS") then
+        io.stderr:write(("LABELS %s: %d hits, %d same, %d confirmed in game\n"):format(path:match("[^/]+$"), #got, same, confirmed))
+    end
+    if LABELS_WRITE and #diffs > 0 then
+        local out = assert(io.open(path, "w"))
+        for i, v in ipairs(got) do out:write((want[i] == v and okd[i]) and "ok " or "", v, "\n") end
+        out:close()
+        io.stderr:write(("LABELS written: %s (%d changed)\n%s\n"):format(path, #diffs, table.concat(diffs, "\n")))
+        return
+    end
+    if #diffs > 0 then
+        local shown = {}
+        for i = 1, math.min(#diffs, 12) do shown[i] = diffs[i] end
+        error(("%s: %d of %d verdicts differ from the labels%s\n%s\nIf each change is right: LABELS=write lua5.1 tests/run.lua")
+            :format(path, #diffs, math.max(#want, #got), #diffs > 12 and " (first 12)" or "", table.concat(shown, "\n")), 0)
+    end
+end
+
+function replay(file, happenings, whoToo, friends)
     local events = {}
     for line in read_file(ADDON_DIR .. "/tests/" .. file):gmatch("[^\r\n]+") do
         local time, what = line:match("^%s*([%d%.]+)%s%s(.*)$")
@@ -3531,6 +3588,15 @@ local function replay(file, happenings, whoToo, friends)
         return realEmit(self, area, text, ...)
     end
     local base = FAKE_TIME + 10 - events[1].time
+    -- (the verdicts, for the labels: debug is on for the replay so BattleText records them)
+    local verdicts, realRecord, debugWas = {}, BT.Record, BT.db.debug
+    BT.db.debug = true
+    BT.Record = function(self, text, time, ...)
+        if type(text) == "string" and text:find("^  %S") and not text:find("^  DEATH ") then
+            verdicts[#verdicts + 1] = ("%.3f %s"):format((time or GetTime()) - base, text:sub(3))
+        end
+        return realRecord(self, text, time, ...)
+    end
     local mobs, seen, count = {}, {}, 0
     -- The mob behind a nameplate: a new one when that nameplate hasn't been heard of for a while
     local function mob(token, now)
@@ -3611,8 +3677,11 @@ local function replay(file, happenings, whoToo, friends)
     end
     BT:FlushHits(true)
     BT.Emit = realEmit
+    BT.Record, BT.db.debug = realRecord, debugWas
     STATE.who = {}
+    checkLabels(file, verdicts)
     return out, count
+end
 end
 local function freshFight()
     BT.hiddenSeen, BT.hiddenAt, BT.credits, BT.dots, BT.spellSchool = nil, nil, nil, nil, nil
@@ -4303,6 +4372,13 @@ BT.tickLines = { Rake = 2 }
 BT.dots = nil
 ticks = fight()
 assertEq(#ticks, 0, "switched off: no tick by its beat alone (what Tyler saw)")
+-- (1.55.0) but only for that fight: the next one starts without what this one counted
+fire("PLAYER_REGEN_DISABLED")
+assertEq(BT.tickLines, nil, "a new fight forgets the count")
+BT.dots = nil
+ticks = fight()
+assertEq(shift(ticks), "115.59 121.31 124.34 127.28", "and Rake's beat names its ticks again")
+fire("PLAYER_REGEN_ENABLED")
 BT.dots, BT.tickLines = nil, nil
 STATE.equipped[11] = nil
 fire("PLAYER_EQUIPMENT_CHANGED", 11, false)
@@ -8249,6 +8325,47 @@ do
     assertEq(f.rows[3].cells[1]:IsShown(), false, "fewer rows: the old ones are hidden")
     BT.db.nSummary = true
     f:Hide()
+    STATE.who.target = nil
+    clear()
+end
+
+step("/btf verify: the game's own lines beside BattleText's picks")
+do
+    STATE.unit.mobV = { enemy = true, guid = "Creature-0-1-2-3-100-0000V1", target = "me" }
+    STATE.who.target = "mobV"
+    BT.db.debug = false
+    SlashCmdList.BATTLETEXTFOREVER("verify")
+    local f = BT.verifyWindow
+    assertEq(BT.verifyOn, true, "/btf verify turns it on")
+    assertEq(BT.db.debug, true, "with debug on (its picks are debug lines)")
+    assertEq(f:IsShown(), true, "and opens its window")
+    log("|Ky42|k")
+    fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-3-v", 16827)
+    fire("UNIT_COMBAT", "target", "WOUND", "", 30, 1)
+    BT:FlushHits(true)
+    Advance(2)
+    log("|Ky42|k")
+    log("|Ky43|k")
+    BT:DrawVerify()
+    local got = {}
+    for _, row in ipairs(f.rows) do
+        if row.entry then got[#got + 1] = row.meta:GetText() .. "=" .. row.text:GetText() end
+    end
+    assertEq(got[1], "#42=|Ky42|k", "a hidden line, with its number, goes to the game to draw as it came")
+    assert(got[2]:find("CAST 16827", 1, true), "then your cast: " .. tostring(got[2]))
+    assert(got[3]:find("target 30: cast of Claw", 1, true), "then what the hit was taken for: " .. tostring(got[3]))
+    assertEq(got[4], "#42 x2 +2.00s=|Ky42|k", "the same number again: how often, and how long since the last")
+    assertEq(got[5], "#43=|Ky43|k", "a new number")
+    SlashCmdList.BATTLETEXTFOREVER("verify")
+    assertEq(BT.verifyOn, nil, "again: off")
+    assertEq(BT.db.debug, false, "debug back as it was")
+    assertEq(f:IsShown(), false, "the window closes")
+    -- Closing the window turns it off too
+    SlashCmdList.BATTLETEXTFOREVER("verify")
+    BT.verifyWindow:Hide()
+    assertEq(BT.verifyOn, nil, "closing the window stops it")
+    assertEq(BT.db.debug, false, "and puts debug back")
+    BT.hiddenSeen, BT.hiddenAt, BT.credits, BT.dots, BT.spellSchool = nil, nil, nil, nil, nil
     STATE.who.target = nil
     clear()
 end

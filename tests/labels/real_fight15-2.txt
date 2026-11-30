@@ -1,0 +1,57 @@
+978.020 nameplate1 (hidden amount): cast of Ravage
+978.020 nameplate1 (hidden amount): no line of yours with it
+979.015 nameplate1 (hidden amount): shown
+979.562 nameplate1 (hidden amount): cast of Rake
+980.013 nameplate1 (hidden amount): shown
+980.781 nameplate1 (hidden amount): shown
+981.103 nameplate1 (hidden amount): cast of nil
+982.016 nameplate1 (hidden amount): shown
+982.460 nameplate1 (hidden amount): tick of Rake
+982.501 nameplate1 (hidden amount): shown
+983.783 nameplate1 (hidden amount): shown
+984.463 nameplate1 (hidden amount): shown
+984.877 nameplate1 (hidden amount): cast of nil
+985.445 nameplate1 (hidden amount): shown
+985.466 nameplate1 (hidden amount): tick of Rake
+985.548 nameplate1 (hidden amount): shown
+986.458 nameplate1 (hidden amount): shown
+987.383 nameplate1 (hidden amount): shown
+987.471 nameplate1 (hidden amount): shown
+988.262 nameplate1 (hidden amount): cast of nil
+988.488 nameplate1 (hidden amount): tick of Rake
+989.066 nameplate1 (hidden amount): shown
+989.066 nameplate1 (hidden amount): shown
+991.002 player heal: named Thrill of Adventure
+993.028 player heal: named Thrill of Adventure
+995.064 player heal: named Thrill of Adventure
+997.024 player heal: named Thrill of Adventure
+999.060 player heal: named Thrill of Adventure
+1005.400 nameplate1 (hidden amount): cast of Ravage
+1006.397 nameplate1 (hidden amount): shown
+1006.762 nameplate1 (hidden amount): cast of Rake
+1007.162 nameplate1 (hidden amount): shown
+1007.399 nameplate1 (hidden amount): shown
+1007.704 nameplate1 (hidden amount): cast of Rake
+1008.405 nameplate1 (hidden amount): shown
+1009.184 nameplate1 (hidden amount): shown
+1010.780 nameplate1 (hidden amount): tick of Rake
+1011.196 nameplate1 (hidden amount): shown
+1011.333 nameplate1 (hidden amount): cast of nil
+1012.204 nameplate1 (hidden amount): shown
+1012.685 nameplate1 (hidden amount): shown
+1013.135 nameplate1 (hidden amount): cast of nil
+1013.442 nameplate1 (hidden amount): shown
+1013.774 nameplate1 (hidden amount): tick of Rake
+1013.876 nameplate1 (hidden amount): shown
+1014.703 nameplate1 (hidden amount): shown
+1015.210 nameplate1 (hidden amount): shown
+1015.770 nameplate1 (hidden amount): cast of nil
+1016.443 nameplate1 (hidden amount): shown
+1016.620 nameplate1 (hidden amount): shown
+1016.798 nameplate1 (hidden amount): tick of Rake
+1017.218 nameplate1 (hidden amount): shown
+1022.552 nameplate1 (hidden amount): cast of Rake
+1022.983 nameplate1 (hidden amount): shown
+1025.540 nameplate1 (hidden amount): tick of Rake
+1028.562 nameplate1 (hidden amount): no line of yours with it
+1030.563 player heal: no cast of yours with it

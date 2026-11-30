@@ -1,0 +1,77 @@
+615.320 nameplate4 29: shown
+616.090 nameplate4 1: shield of Sporid Cape
+616.090 nameplate4 11: waiting: your seal's, your shield's or your gear's?
+616.650 nameplate4 31: shown
+616.090 nameplate4 11: shield of Thorns
+616.900 nameplate4 26: shown
+617.340 nameplate4 27: shown
+617.490 nameplate4 1: shield of Sporid Cape
+617.490 nameplate4 11: shield of Thorns
+617.490 nameplate4 11: waiting: your seal's, your shield's or your gear's?
+624.530 nameplate2 67: cast of Rake
+624.530 nameplate2 1: shield of Sporid Cape
+624.530 nameplate2 11: waiting: your seal's, your shield's or your gear's?
+624.530 nameplate2 11: shield of Thorns
+625.290 nameplate2 50: shown
+625.930 nameplate2 1: shield of Sporid Cape
+625.930 nameplate2 108: cast of Claw
+626.530 nameplate2 29: shown
+627.310 nameplate2 29: shown
+627.330 nameplate2 1: shield of Sporid Cape
+627.470 nameplate2 27: tick of Rake
+638.570 nameplate3 1: shield of Sporid Cape
+638.840 nameplate3 53: cast of Claw
+639.840 nameplate3 27: shown
+639.960 nameplate3 33: cast of Rake
+639.960 nameplate3 1: shield of Sporid Cape
+640.840 nameplate3 24: shown
+641.010 nameplate2 1: shield of Sporid Cape
+641.830 nameplate3 28: shown
+642.260 nameplate3 48: shown
+642.400 nameplate2 1: shield of Sporid Cape
+642.790 nameplate3 1: shield of Sporid Cape
+642.900 nameplate3 27: tick of Rake
+643.150 nameplate3 16: tick of Rip
+643.590 nameplate3 29: shown
+643.840 nameplate2 1: shield of Sporid Cape
+644.190 nameplate3 1: shield of Sporid Cape
+644.270 nameplate3 30: shown
+645.070 nameplate3 31: tick of Rip
+645.230 nameplate2 1: shield of Sporid Cape
+645.620 nameplate3 29: shown
+646.660 nameplate2 1: shield of Sporid Cape
+647.290 nameplate2 59: shown
+648.000 nameplate2 49: cast of Claw
+648.000 nameplate2 1: shield of Sporid Cape
+648.860 nameplate2 28: shown
+649.300 nameplate2 26: shown
+649.440 nameplate2 1: shield of Sporid Cape
+650.350 nameplate2 33: cast of Rake
+650.850 nameplate2 1: shield of Sporid Cape
+650.870 nameplate2 47: shown
+651.310 nameplate2 26: shown
+652.650 nameplate2 30: shown
+653.370 nameplate2 27: tick of Rake
+653.580 nameplate2 1: shield of Sporid Cape
+653.660 nameplate2 28: shown
+653.900 nameplate2 29: shown
+665.440 nameplate1 11: waiting: your seal's, your shield's or your gear's?
+665.440 nameplate1 1: shield of Sporid Cape
+665.760 nameplate1 27: shown
+665.440 nameplate1 11: shield of Thorns
+666.850 nameplate1 11: shield of Thorns
+666.850 nameplate1 1: shield of Sporid Cape
+667.130 nameplate1 28: shown
+668.280 nameplate1 11: shield of Thorns
+668.280 nameplate1 1: shield of Sporid Cape
+669.680 nameplate1 11: shield of Thorns
+669.680 nameplate1 1: shield of Sporid Cape
+671.020 nameplate1 11: shield of Thorns
+671.020 nameplate1 1: shield of Sporid Cape
+672.480 nameplate1 11: shield of Thorns
+672.480 nameplate1 1: shield of Sporid Cape
+674.860 nameplate1 52: cast of Claw
+675.290 nameplate1 27: shown
+675.310 nameplate1 11: shield of Thorns
+675.310 nameplate1 1: shield of Sporid Cape
+675.880 nameplate1 103: cast of Claw

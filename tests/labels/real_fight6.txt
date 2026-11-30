@@ -1,0 +1,31 @@
+663.580 player heal: no cast of yours with it
+663.580 nameplate7 (hidden amount): shown
+665.570 nameplate7 (hidden amount): tick of Bane of Agony
+667.460 nameplate7 (hidden amount): shown
+667.580 nameplate7 (hidden amount): tick of Bane of Agony
+668.150 nameplate7 (hidden amount): shown
+668.240 nameplate7 (hidden amount): tick of Corruption
+669.070 nameplate7 (hidden amount): cast of Searing Pain
+669.550 nameplate7 (hidden amount): tick of Bane of Agony
+669.650 nameplate7 (hidden amount): shown
+670.220 nameplate7 (hidden amount): shown
+671.050 nameplate7 (hidden amount): cast of Immolate
+671.270 nameplate7 (hidden amount): tick of Corruption
+671.530 nameplate7 (hidden amount): tick of Bane of Agony
+671.640 nameplate7 (hidden amount): shown
+672.200 nameplate7 (hidden amount): shown
+673.510 nameplate7 (hidden amount): tick of Bane of Agony
+673.620 nameplate7 (hidden amount): shown
+674.030 nameplate7 (hidden amount): tick of Immolate
+674.270 nameplate7 (hidden amount): tick of Corruption
+674.620 nameplate7 (hidden amount): shown
+675.520 nameplate7 (hidden amount): tick of Bane of Agony
+675.660 nameplate7 (hidden amount): shown
+676.230 nameplate7 (hidden amount): shown
+676.270 nameplate7 (hidden amount): cast of Shadow Bolt
+677.040 nameplate7 (hidden amount): tick of Immolate
+677.260 nameplate7 (hidden amount): tick of Corruption
+677.550 nameplate7 (hidden amount): tick of Bane of Agony
+677.670 nameplate7 (hidden amount): shown
+678.670 nameplate7 (hidden amount): shown
+679.510 nameplate7 (hidden amount): tick of Bane of Agony

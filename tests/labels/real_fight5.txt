@@ -1,0 +1,42 @@
+410.550 nameplate2 (hidden amount): tick of Bane of Agony
+410.550 pet (hidden amount): shown
+410.700 nameplate2 (hidden amount): shown
+410.880 nameplate2 (hidden amount): shown
+411.510 nameplate2 (hidden amount): cast of Searing Pain
+411.510 nameplate2 (hidden amount): shown
+411.510 pet (hidden amount): cast of Searing Pain
+411.610 pet (hidden amount): shown
+411.510 player heal: no cast of yours with it
+411.890 nameplate2 (hidden amount): shown
+412.550 nameplate2 (hidden amount): tick of Bane of Agony
+412.880 nameplate2 (hidden amount): shown
+413.900 nameplate2 (hidden amount): shown
+414.470 nameplate2 (hidden amount): shown
+414.550 nameplate2 (hidden amount): tick of Bane of Agony
+414.550 pet (hidden amount): shown
+414.660 nameplate2 (hidden amount): tick of Corruption
+414.780 pet (hidden amount): shown
+415.910 nameplate2 (hidden amount): shown
+416.550 nameplate2 (hidden amount): tick of Bane of Agony
+416.550 pet (hidden amount): shown
+416.660 pet (hidden amount): shown
+416.660 nameplate2 (hidden amount): cast of Shadow Bolt
+416.910 nameplate2 (hidden amount): shown
+417.760 nameplate2 (hidden amount): tick of Corruption
+417.760 pet (hidden amount): shown
+417.910 nameplate2 (hidden amount): shown
+418.360 nameplate2 (hidden amount): cast of Shoot
+418.480 nameplate2 (hidden amount): no line of yours with it
+418.550 nameplate2 (hidden amount): tick of Bane of Agony
+418.550 pet (hidden amount): shown
+419.880 nameplate2 (hidden amount): shown
+419.880 nameplate2 (hidden amount): shown
+420.440 nameplate2 (hidden amount): no line of yours with it
+420.550 nameplate2 (hidden amount): tick of Bane of Agony
+420.550 pet (hidden amount): shown
+420.760 nameplate2 (hidden amount): tick of Corruption
+420.760 pet (hidden amount): shown
+421.390 nameplate2 (hidden amount): cast of Shoot
+422.450 nameplate2 (hidden amount): cast of Shoot
+422.550 pet (hidden amount): shown
+424.460 player heal: named Thrill of Adventure

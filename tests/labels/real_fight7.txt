@@ -1,0 +1,43 @@
+555.530 nameplate1 (hidden amount): proc of Touch of the Grave
+555.530 pet (hidden amount): cast of Corruption
+555.770 nameplate1 (hidden amount): shown
+555.530 player heal: named Touch of the Grave
+556.040 nameplate1 (hidden amount): tick of Bane of Agony
+556.040 pet (hidden amount): shown
+556.530 nameplate1 (hidden amount): shown
+558.000 nameplate1 (hidden amount): tick of Bane of Agony
+558.000 pet (hidden amount): shown
+558.550 nameplate1 (hidden amount): tick of Corruption
+558.550 nameplate1 (hidden amount): cast of Searing Pain
+558.550 pet (hidden amount): shown
+558.550 pet (hidden amount): cast of Searing Pain
+559.000 nameplate1 (hidden amount): shown
+560.040 nameplate1 (hidden amount): tick of Bane of Agony
+560.040 pet (hidden amount): shown
+560.540 nameplate1 (hidden amount): shown
+561.100 nameplate1 (hidden amount): shown
+561.460 nameplate1 (hidden amount): tick of Corruption
+561.570 pet (hidden amount): shown
+562.050 nameplate1 (hidden amount): tick of Bane of Agony
+562.050 pet (hidden amount): shown
+562.470 nameplate1 (hidden amount): cast of Shadow Bolt
+562.470 pet (hidden amount): shown
+563.050 nameplate1 (hidden amount): shown
+563.620 nameplate1 (hidden amount): shown
+564.050 nameplate1 (hidden amount): tick of Bane of Agony
+564.050 pet (hidden amount): shown
+564.560 nameplate1 (hidden amount): tick of Corruption
+564.560 pet (hidden amount): shown
+565.570 nameplate1 (hidden amount): shown
+566.030 nameplate1 (hidden amount): shown
+566.050 nameplate1 (hidden amount): tick of Bane of Agony
+566.050 pet (hidden amount): shown
+566.150 nameplate1 (hidden amount): cast of Shadow Bolt
+566.150 pet (hidden amount): shown
+567.550 nameplate1 (hidden amount): tick of Corruption
+567.550 pet (hidden amount): shown
+567.960 nameplate1 (hidden amount): tick of Bane of Agony
+567.960 nameplate1 (hidden amount): shown
+567.960 nameplate1 (hidden amount): shown
+568.070 pet (hidden amount): shown
+569.980 player heal: named Thrill of Adventure

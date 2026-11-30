@@ -1,0 +1,58 @@
+635.360 nameplate1 (hidden amount): shown
+635.700 nameplate1 (hidden amount): shown
+636.210 nameplate1 (hidden amount): shown
+637.000 nameplate1 (hidden amount): shown
+637.330 nameplate1 (hidden amount): shown
+637.610 nameplate1 (hidden amount): shown
+638.290 nameplate1 (hidden amount): shown
+638.910 nameplate1 (hidden amount): cast of Summon Hawk
+639.030 nameplate1 (hidden amount): shown
+639.510 nameplate1 (hidden amount): shown
+639.600 nameplate1 (hidden amount): shown
+639.760 nameplate1 (hidden amount): shown
+640.540 nameplate1 (hidden amount): cast of Auto Shot
+640.680 nameplate1 (hidden amount): shown
+641.420 nameplate1 (hidden amount): shown
+641.940 nameplate1 (hidden amount): shown
+642.130 nameplate1 (hidden amount): cast of Aimed Shot
+642.430 nameplate1 (hidden amount): shown
+642.770 nameplate1 (hidden amount): shown
+643.790 nameplate1 (hidden amount): shown
+643.810 nameplate1 (hidden amount): shown
+644.120 nameplate1 (hidden amount): shown
+644.580 nameplate1 (hidden amount): cast of Auto Shot
+645.060 nameplate1 (hidden amount): shown
+645.220 nameplate1 (hidden amount): cast of Summon Hawk
+645.430 nameplate1 (hidden amount): shown
+645.850 nameplate1 (hidden amount): shown
+646.080 nameplate1 (hidden amount): shown
+646.240 nameplate1 (hidden amount): shown
+647.070 nameplate1 (hidden amount): cast of Auto Shot
+647.350 nameplate1 (hidden amount): shown
+647.870 nameplate1 (hidden amount): shown
+648.040 nameplate1 (hidden amount): shown
+648.660 nameplate1 (hidden amount): shown
+649.640 nameplate1 (hidden amount): cast of Auto Shot
+649.640 nameplate1 (hidden amount): cast of Aimed Shot
+650.230 nameplate1 (hidden amount): shown
+650.810 nameplate1 (hidden amount): shown
+651.140 nameplate1 (hidden amount): cast of Summon Hawk
+651.280 nameplate1 (hidden amount): shown
+651.720 nameplate1 (hidden amount): cast of Auto Shot
+652.160 nameplate1 (hidden amount): shown
+652.280 nameplate1 (hidden amount): shown
+652.400 nameplate1 (hidden amount): shown
+652.520 nameplate1 (hidden amount): shown
+653.530 nameplate1 (hidden amount): shown
+653.900 nameplate1 (hidden amount): shown
+654.600 nameplate1 (hidden amount): cast of Auto Shot
+654.650 nameplate1 (hidden amount): shown
+654.750 nameplate1 (hidden amount): shown
+654.920 nameplate1 (hidden amount): shown
+655.090 nameplate1 (hidden amount): shown
+655.940 nameplate1 (hidden amount): shown
+656.830 nameplate1 (hidden amount): shown
+656.850 nameplate1 (hidden amount): shown
+656.960 nameplate1 (hidden amount): shown
+657.170 nameplate1 (hidden amount): cast of Auto Shot
+657.460 nameplate1 (hidden amount): cast of Aimed Shot

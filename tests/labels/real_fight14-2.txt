@@ -1,0 +1,56 @@
+616.345 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+616.345 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+616.472 nameplate2 (hidden amount): waiting: your seal's, your shield's or your gear's?
+616.472 nameplate2 (hidden amount): waiting: your seal's, your shield's or your gear's?
+616.345 nameplate1 (hidden amount): shield of Thorns
+616.345 nameplate1 (hidden amount): shield of Retribution Aura
+616.472 nameplate2 (hidden amount): shield of Thorns
+616.472 nameplate2 (hidden amount): shield of Retribution Aura
+617.360 nameplate1 (hidden amount): tick of Consecration
+617.360 nameplate2 (hidden amount): tick of Consecration
+618.378 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+618.378 nameplate1 (hidden amount): tick of Consecration
+618.378 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+618.378 nameplate2 (hidden amount): tick of Consecration
+618.547 nameplate2 (hidden amount): waiting: your seal's, your shield's or your gear's?
+618.547 nameplate2 (hidden amount): waiting: your seal's, your shield's or your gear's?
+618.378 nameplate1 (hidden amount): shield of Thorns
+618.378 nameplate1 (hidden amount): shield of Retribution Aura
+618.547 nameplate2 (hidden amount): shield of Thorns
+618.547 nameplate2 (hidden amount): shield of Retribution Aura
+619.387 nameplate2 (hidden amount): tick of Consecration
+619.387 nameplate1 (hidden amount): tick of Consecration
+620.333 nameplate2 (hidden amount): tick of Consecration
+620.333 nameplate1 (hidden amount): tick of Consecration
+620.333 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+620.333 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+620.333 nameplate1 (hidden amount): shield of Thorns
+620.333 nameplate1 (hidden amount): shield of Retribution Aura
+621.335 nameplate1 (hidden amount): tick of Consecration
+621.335 nameplate2 (hidden amount): tick of Consecration
+622.336 nameplate2 (hidden amount): tick of Consecration
+622.336 nameplate1 (hidden amount): tick of Consecration
+622.336 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+622.336 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+622.581 nameplate2 (hidden amount): waiting: your seal's, your shield's or your gear's?
+622.581 nameplate2 (hidden amount): waiting: your seal's, your shield's or your gear's?
+622.336 nameplate1 (hidden amount): shield of Thorns
+622.336 nameplate1 (hidden amount): shield of Retribution Aura
+622.581 nameplate2 (hidden amount): shield of Thorns
+622.581 nameplate2 (hidden amount): shield of Retribution Aura
+623.355 nameplate1 (hidden amount): tick of Consecration
+623.355 nameplate2 (hidden amount): tick of Consecration
+624.370 nameplate1 (hidden amount): tick of Consecration
+624.370 nameplate2 (hidden amount): tick of Consecration
+624.370 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+624.370 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+624.576 nameplate2 (hidden amount): waiting: your seal's, your shield's or your gear's?
+624.576 nameplate2 (hidden amount): waiting: your seal's, your shield's or your gear's?
+624.370 nameplate1 (hidden amount): shield of Thorns
+624.370 nameplate1 (hidden amount): shield of Retribution Aura
+624.576 nameplate2 (hidden amount): shield of Thorns
+624.576 nameplate2 (hidden amount): shield of Retribution Aura
+626.566 nameplate2 (hidden amount): waiting: your seal's, your shield's or your gear's?
+626.566 nameplate2 (hidden amount): waiting: your seal's, your shield's or your gear's?
+626.566 nameplate2 (hidden amount): shield of Thorns
+626.566 nameplate2 (hidden amount): shield of Retribution Aura

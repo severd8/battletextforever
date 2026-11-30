@@ -1,0 +1,60 @@
+397.340 nameplate2 54: cast of Claw
+398.000 nameplate2 1: shield of Sporid Cape
+398.340 nameplate2 29: shown
+398.770 nameplate2 55: shown
+399.020 nameplate2 56: cast of Claw
+399.780 nameplate2 29: shown
+401.110 nameplate2 24: shown
+401.130 nameplate2 35: cast of Rake
+402.010 nameplate2 1: shield of Sporid Cape
+402.110 nameplate2 62: shown
+403.030 nameplate2 55: cast of Claw
+403.350 nameplate2 29: shown
+404.030 nameplate2 1: shield of Sporid Cape
+404.120 nameplate2 25: shown
+417.570 nameplate1 11: shield of Thorns
+417.570 nameplate1 1: shield of Sporid Cape
+418.340 nameplate1 30: shown
+419.330 nameplate1 52: shown
+419.370 nameplate1 35: cast of Rake
+419.570 nameplate1 11: shield of Thorns
+419.570 nameplate1 1: shield of Sporid Cape
+420.010 nameplate1 25: shown
+421.330 nameplate1 27: shown
+421.640 nameplate1 11: shield of Thorns
+421.640 nameplate1 1: shield of Sporid Cape
+422.330 nameplate1 57: shown
+422.450 nameplate1 109: cast of Claw
+423.010 nameplate1 28: shown
+423.570 nameplate1 11: shield of Thorns
+423.570 nameplate1 1: shield of Sporid Cape
+424.340 nameplate1 26: shown
+425.350 nameplate1 27: shown
+425.600 nameplate1 31: shown
+431.160 nameplate2 11: shield of Thorns
+431.160 nameplate2 1: shield of Sporid Cape
+431.330 nameplate2 50: cast of Claw
+432.330 nameplate2 29: shown
+432.770 nameplate2 29: shown
+433.090 nameplate2 34: cast of Rake
+433.210 nameplate2 11: shield of Thorns
+433.210 nameplate2 1: shield of Sporid Cape
+433.780 nameplate2 25: shown
+434.690 nameplate2 0: cast of Rip
+435.180 nameplate2 11: shield of Thorns
+435.180 nameplate2 1: shield of Sporid Cape
+435.350 nameplate2 27: shown
+435.800 nameplate2 50: shown
+436.830 nameplate2 35: cast of Rake
+437.180 nameplate2 11: shield of Thorns
+437.180 nameplate2 1: shield of Sporid Cape
+437.360 nameplate2 27: shown
+437.800 nameplate2 27: shown
+438.800 nameplate2 28: shown
+439.180 nameplate2 11: shield of Thorns
+439.180 nameplate2 1: shield of Sporid Cape
+440.050 nameplate2 35: cast of Rake
+440.360 nameplate2 27: shown
+440.810 nameplate2 27: shown
+441.190 nameplate2 11: shield of Thorns
+441.190 nameplate2 1: shield of Sporid Cape

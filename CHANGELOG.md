@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.55.0
+
+- **New: `/btf verify` to check BattleText's spell names in game.** It opens a small window. Each combat line the game keeps hidden from addons shows there, drawn by the game itself, so it reads with the real spell's name. Next to it is what BattleText named in that same moment. If they disagree, a screenshot of the window shows exactly which hit was named wrong, which makes bug reports much quicker to fix. Each line also gets a number and a count of how often that number has come. Type `/btf verify` again (or close the window) to stop. The window has Pause and Clear buttons and can be dragged by its top bar.
+- **Rake's ticks can't be switched off for a whole session any more.** BattleText counts whether your game sends a combat line with each Rake tick. A wrong count once stopped Rake's ticks being named until you logged out. The count now starts fresh with every fight.
+- Behind the scenes: every hit in all of BattleText's recorded real fights is now checked on every change. A fix can no longer quietly change how other hits are named.
+
 ## 1.54.0
 
 - **New: `/btf mark` to point at what went wrong.** With `/btf debug` on, type `/btf mark` and a few words (for example `/btf mark Rake shown white`) right after something looks wrong. The note goes into the recorded lines at that moment, and `/btf report` lists each mark first with the lines from the few seconds before it. That makes a bug report much quicker to read, because there's no hunting through thousands of lines.

@@ -1,0 +1,56 @@
+612.080 nameplate2 56: cast of Claw
+613.280 nameplate2 27: shown
+613.280 nameplate2 32: shown
+613.460 nameplate2 1: shield of Sporid Cape
+613.950 nameplate2 35: cast of Rake
+614.540 nameplate2 29: shown
+614.910 nameplate2 1: shield of Sporid Cape
+615.550 nameplate2 31: shown
+616.300 nameplate2 1: shield of Sporid Cape
+616.950 nameplate2 28: tick of Rake
+617.120 nameplate2 28: shown
+617.550 nameplate2 32: shown
+617.630 nameplate2 1: shield of Sporid Cape
+618.170 nameplate2 16: tick of Rip
+618.880 nameplate2 56: shown
+619.110 nameplate2 1: shield of Sporid Cape
+619.110 nameplate2 29: shown
+624.830 nameplate3 111: cast of Claw
+624.930 nameplate3 1: shield of Sporid Cape
+625.830 nameplate3 60: shown
+626.300 nameplate3 1: shield of Sporid Cape
+626.660 nameplate3 28: shown
+626.810 nameplate3 0: cast of Rip
+627.140 nameplate3 1: shield of Sporid Cape
+627.240 nameplate3 27: shown
+628.880 nameplate3 29: shown
+629.670 nameplate3 31: shown
+629.890 nameplate3 1: shield of Sporid Cape
+630.030 nameplate3 10: tick of Rip
+630.670 nameplate3 56: shown
+631.350 nameplate3 1: shield of Sporid Cape
+632.000 nameplate3 10: tick of Rip
+632.750 nameplate3 1: shield of Sporid Cape
+634.090 nameplate3 19: tick of Rip
+641.730 nameplate1 108: cast of Claw
+641.730 nameplate1 1: shield of Sporid Cape
+642.730 nameplate1 64: shown
+643.120 nameplate1 1: shield of Sporid Cape
+644.140 nameplate1 30: shown
+644.530 nameplate1 1: shield of Sporid Cape
+645.180 nameplate1 30: shown
+645.700 nameplate1 10: tick of Rip
+645.950 nameplate1 1: shield of Sporid Cape
+647.340 nameplate1 1: shield of Sporid Cape
+647.690 nameplate1 9: tick of Rip
+648.720 nameplate1 1: shield of Sporid Cape
+649.620 nameplate1 9: tick of Rip
+650.140 nameplate1 1: shield of Sporid Cape
+651.570 nameplate1 1: shield of Sporid Cape
+651.700 nameplate1 9: tick of Rip
+652.970 nameplate1 1: shield of Sporid Cape
+653.670 nameplate1 9: tick of Rip
+654.340 nameplate1 1: shield of Sporid Cape
+655.650 nameplate1 9: tick of Rip
+655.780 nameplate1 1: shield of Sporid Cape
+657.180 nameplate1 59: cast of Claw

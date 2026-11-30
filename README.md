@@ -85,6 +85,7 @@ Go to **Options → Keybindings → BattleText Forever**:
 | `/btf debug` | Start or stop recording the combat lines the game sends (for bug reports; it turns itself off when you log in) |
 | `/btf copy` | Show the recorded lines in a box you can copy from |
 | `/btf report` | After playing a while with debug on: only the lines that look wrong, each kind counted with one example |
+| `/btf verify` | A window with the game's own combat lines (with the real spell names) beside what BattleText named, to check its names in game. Again to stop |
 | `/btf last` | Your last fight, spell by spell |
 | `/btf check` | Check the spells, texts and icons BattleText uses against your game, and report anything missing |
 | `/btf gear` | Show what BattleText read from the gear you're wearing (then `/btf copy`) |

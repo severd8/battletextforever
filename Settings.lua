@@ -652,6 +652,7 @@ local function Help()
     print("  |cffffd100/btf debug|r  " .. L["record the combat lines the game sends; |cffffd100/btf copy|r shows them (for bug reports)"])
     print("  |cffffd100/btf mark|r " .. L["note"] .. "  " .. L["with debug on: puts a note in the recorded lines where something looked wrong"])
     print("  |cffffd100/btf report|r  " .. L["after a while with debug on: only what looks wrong, to send in one go"])
+    print("  |cffffd100/btf verify|r  " .. L["show the game's own combat lines beside what BattleText named (to check it)"])
     print("  |cffffd100/btf last|r  " .. L["your last fight, spell by spell"])
     print("  |cffffd100/btf check|r  " .. L["check the spells, texts and icons BattleText uses against this game"])
     print("  |cffffd100/btf gear|r  " .. L["show what BattleText read from your gear (then /btf copy)"])
@@ -689,6 +690,8 @@ SlashCmdList.BATTLETEXTFOREVER = function(msg)
         Print(BT.db.debug and L["debug on. Play for a while, then type /btf report to see what looked wrong (or /btf copy for everything)."] or L["debug off."])
     elseif cmd == "mark" then
         BT:Mark(msg:match("^%s*%S+%s*(.-)%s*$"))
+    elseif cmd == "verify" then
+        BT:SetVerify(not BT.verifyOn)
     elseif cmd == "copy" then
         BT:OpenCopyWindow()
     elseif cmd == "report" then
@@ -859,6 +862,9 @@ events:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
         BT.fight = { start = GetTime(), damage = 0, heal = 0 }
         BT.actedInFight = false
         BT.dryActs, BT.dryFrom = 0, nil   -- (a stretch with no line is counted within one fight: NoteAction)
+        -- (what one fight taught about lines for ticks doesn't carry into the next: a wrong count
+        -- once stopped Rake's ticks being named for the rest of the session, 1.47.2)
+        BT.tickLines = nil
     elseif event == "PLAYER_REGEN_ENABLED" then
         if BT.db.nCombat then BT:Notify(L["-Combat"], BT.TEXT_COLORS.notify) end
         BT:FightSummary()

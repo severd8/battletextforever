@@ -1,0 +1,50 @@
+98.180 player heal: no cast of yours with it
+100.180 player heal: no cast of yours with it
+102.090 player heal: no cast of yours with it
+110.800 nameplate1 (hidden amount): cast of Rake
+111.170 nameplate1 (hidden amount): shown
+112.380 nameplate1 (hidden amount): shown
+112.690 nameplate1 (hidden amount): cast of Rake
+112.690 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+112.690 nameplate1 (hidden amount): shown
+113.450 nameplate1 (hidden amount): shown
+112.690 nameplate1 (hidden amount): shield of Thorns
+114.120 nameplate1 (hidden amount): shown
+114.720 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+114.720 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+115.010 nameplate1 (hidden amount): shown
+115.220 nameplate1 (hidden amount): cast of Claw
+115.590 nameplate1 (hidden amount): tick of Rake
+114.720 nameplate1 (hidden amount): shield of Thorns
+114.720 nameplate1 (hidden amount): shield of Spiked Shell Band
+115.730 nameplate1 (hidden amount): shown
+116.650 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+116.650 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+116.760 nameplate1 (hidden amount): shown
+117.340 nameplate1 (hidden amount): shown
+116.650 nameplate1 (hidden amount): shield of Thorns
+116.650 nameplate1 (hidden amount): shield of Spiked Shell Band
+118.230 nameplate1 (hidden amount): shown
+118.260 nameplate1 (hidden amount): cast of Rake
+119.090 nameplate1 (hidden amount): shown
+120.270 nameplate1 (hidden amount): shown
+120.840 nameplate1 (hidden amount): shown
+121.310 nameplate1 (hidden amount): tick of Rake
+121.700 nameplate1 (hidden amount): shown
+122.230 nameplate1 (hidden amount): cast of Claw
+122.730 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+122.730 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+123.100 nameplate1 (hidden amount): shown
+123.480 nameplate1 (hidden amount): shown
+122.730 nameplate1 (hidden amount): shield of Thorns
+122.730 nameplate1 (hidden amount): shield of Spiked Shell Band
+124.340 nameplate1 (hidden amount): tick of Rake
+124.650 nameplate1 (hidden amount): shown
+124.710 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+124.710 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+125.520 nameplate1 (hidden amount): shown
+124.710 nameplate1 (hidden amount): shield of Thorns
+124.710 nameplate1 (hidden amount): shield of Spiked Shell Band
+127.280 nameplate1 (hidden amount): tick of Rake
+128.640 nameplate1 (hidden amount): shown
+129.130 nameplate1 (hidden amount): shown

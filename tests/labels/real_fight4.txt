@@ -1,0 +1,23 @@
+792.150 nameplate1 131: cast of Shred
+792.150 nameplate1 11: damage shields are turned off
+792.150 nameplate1 1: damage shields are turned off
+793.030 nameplate1 59: shown
+793.560 nameplate1 31: shown
+794.560 nameplate1 26: shown
+795.650 nameplate1 35: cast of Rake
+796.070 nameplate1 11: damage shields are turned off
+796.070 nameplate1 1: damage shields are turned off
+796.650 nameplate1 0: shown
+797.640 nameplate1 24: shown
+798.080 nameplate1 60: shown
+798.090 nameplate1 11: damage shields are turned off
+798.090 nameplate1 1: damage shields are turned off
+798.650 nameplate1 29: tick of Rake
+798.900 nameplate1 17: tick of Rip
+799.310 nameplate1 11: damage shields are turned off
+799.310 nameplate1 1: damage shields are turned off
+799.410 nameplate1 0: shown
+800.110 nameplate1 27: shown
+800.940 nameplate1 17: tick of Rip
+801.110 nameplate1 27: shown
+801.680 nameplate1 29: tick of Rake

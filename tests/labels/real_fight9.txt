@@ -1,0 +1,31 @@
+496.630 nameplate1 (hidden amount): cast of Auto Shot
+499.640 nameplate1 nil: cast of Summon Hawk
+499.640 nameplate1 nil: shown
+500.230 nameplate1 nil: shown
+500.630 nameplate1 nil: shown
+501.320 nameplate1 nil: shown
+501.990 nameplate1 nil: shown
+502.290 nameplate1 nil: cast of Auto Shot
+502.520 nameplate1 (hidden amount): shown
+502.720 nameplate1 (hidden amount): shown
+502.840 nameplate1 nil: shown
+504.310 nameplate1 nil: shown
+504.500 nameplate1 nil: shown
+504.750 nameplate1 nil: cast of Auto Shot
+504.790 nameplate1 nil: shown
+505.330 nameplate1 nil: shown
+505.570 nameplate1 nil: cast of Aimed Shot
+506.910 nameplate1 nil: shown
+506.930 nameplate1 nil: shown
+506.990 nameplate1 nil: shown
+507.310 nameplate1 (hidden amount): cast of Summon Hawk
+507.440 nameplate1 (hidden amount): cast of Auto Shot
+508.130 nameplate1 nil: shown
+508.190 nameplate1 nil: shown
+508.520 nameplate1 nil: shown
+509.180 nameplate1 nil: shown
+509.320 nameplate1 nil: shown
+509.800 nameplate1 nil: cast of Auto Shot
+510.180 nameplate1 (hidden amount): shown
+510.240 nameplate1 nil: shown
+510.510 nameplate1 nil: shown

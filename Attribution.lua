@@ -3071,6 +3071,7 @@ function BT:OnCombatLogMessage(message, _, _, _, order)
     if not hidden and (type(message) ~= "string" or message:find("|K", 1, true)) then hidden = true end
     if hidden then
         if self.db.debug then self:Record("hidden  " .. (Str(message) or "(a hidden value)")) end
+        if self.verifyOn then self:VerifyLine(message, GetTime()) end   -- (/btf verify: the game draws it)
         self:NoteHiddenLine(GetTime())
         self:StrangerLine(message, GetTime())
         return
@@ -3094,6 +3095,7 @@ function BT:Record(text, time)
     local list = self.recorded
     text = Str(text) or "(a line with a hidden value)"
     list[#list + 1] = ("%8.3f  %s"):format((Num(time) or GetTime()) % 1000, text)
+    if self.verifyOn then self:VerifyRecord(text, Num(time) or GetTime()) end
     -- (trimmed 500 at a time: one at a time would move 5000 lines for each new one)
     if #list > RECORD_MOST + 500 then
         local kept = {}
