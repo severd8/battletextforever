@@ -7607,6 +7607,80 @@ do
     clear()
 end
 
+step("your hawk's hits show once the combat log lines are arriving (GitHub #72)")
+-- Morales15, BM hunter on 1.56: "see no dmg from hawk". The hawk is a guardian, and "My actions"
+-- only has lines for what you do yourself (source COMBATLOG_FILTER_MINE, not MY_PET), so its blows
+-- never come with one. Once the lines were arriving, alone on a mob your pet wasn't on, each of
+-- its blows was dropped: "no line of yours with it". Only the dive showed.
+do
+    STATE.who.target = "mobA"
+    freshFight()
+    BT.db.merge = false
+    STATE.spellNames[75] = "Auto Shot"
+    STATE.spellNames[1293241] = "Summon Hawk"
+    BT.hands, BT.meleeAt, BT.swungAt, BT.flying, BT.hawks, BT.petName, BT.credits = nil, nil, nil, nil, nil, nil, nil
+    fire("PLAYER_SWING", 2.8, 2)
+    BT.hiddenSeen = true
+    STATE.unit.mobA.target = "me"
+    fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-hawk", 1293241)
+    Advance(0.5)
+    wound(120, 1)
+    assertEq(last("outgoing"), "Summon Hawk 120", "the dive: Summon Hawk")
+    Advance(1.5)
+    wound(30, 1)
+    assertEq(last("outgoing"), "(Hawk) 30", "the hawk's next blow, with no line: (Hawk)")
+    Advance(1.5)
+    fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+    assertEq(last("outgoing"), "(Hawk) Dodge", "and its dodged attack")
+    -- A spell's hit with no line is still not taken for the hawk's
+    Advance(1.5)
+    local before = #lines("outgoing")
+    wound(40, 4)
+    assertEq(#lines("outgoing"), before, "a fire hit with no line: not the hawk's")
+    -- A shot of yours, with its line, is still yours
+    Advance(1.5)
+    fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-shot", 75)
+    hidden(31)
+    Advance(0.3)
+    wound(50, 1)
+    assertEq(last("outgoing"), "Auto Shot 50", "your shot with its line: Auto Shot")
+    -- Your pet on that mob too: your pet's name, as before
+    STATE.pet, STATE.unit.pet = true, { name = "Fluffy" }
+    STATE.unit.mobA.target = "pet"
+    Advance(1.5)
+    wound(31, 1)
+    assertEq(last("outgoing"), "(Fluffy) 31", "pet and hawk both on it: your pet's name")
+    STATE.pet, STATE.unit.pet = false, nil
+    STATE.unit.mobA.target = "me"
+    -- In a group, a hit with no line of yours could be anyone's: still not shown
+    STATE.group = true
+    STATE.who.party1 = "friend"
+    fire("GROUP_ROSTER_UPDATE")
+    Advance(1.5)
+    local before = #lines("outgoing")
+    wound(32, 1)
+    assertEq(#lines("outgoing"), before, "in a group: not taken for the hawk's")
+    STATE.group = false
+    STATE.who.party1 = nil
+    fire("GROUP_ROSTER_UPDATE")
+    -- A mob someone else tagged: their hits aren't your hawk's
+    STATE.unit.mobA.tapDenied, STATE.unit.mobA.target = true, "friend"
+    Advance(1.5)
+    local before = #lines("outgoing")
+    wound(33, 1)
+    assertEq(#lines("outgoing"), before, "someone else's mob: not taken for the hawk's")
+    STATE.unit.mobA.tapDenied, STATE.unit.mobA.target = nil, "me"
+    -- 18s after the cast the hawk has gone: a hit with no line is nobody's again
+    Advance(9)
+    local before = #lines("outgoing")
+    wound(34, 1)
+    assertEq(#lines("outgoing"), before, "the hawk gone: a hit with no line isn't shown")
+    BT.hiddenSeen, BT.hawks, BT.flying, BT.credits = nil, nil, nil, nil
+    BT.hands, BT.meleeAt, BT.swungAt, BT.petName = nil, nil, nil, nil
+    BT.db.merge = true
+    clear()
+end
+
 step("wand hits show when their line comes a frame late (CurseForge)")
 -- ModsAndAddonsAreGreat: wand damage didn't show consistently. With the "My actions" lines on,
 -- 1.21.4 let only a line in the hit's own frame vouch for a hit, and a wand hit's line can come a

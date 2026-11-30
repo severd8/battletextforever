@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.56.1
+
+- **Hunters: your hawk's hits show again** (GitHub #72). With your Combat Log on "My actions", only Summon Hawk's first dive showed, and every hit the hawk made after that went missing. The game sends no combat line for your hawk (on "My actions" it only sends lines for what you do yourself), and BattleText was treating every hit without a line as someone else's. Now, when you're not in a group, a physical hit with no line on a mob your hawk is attacking shows as "(Hawk)". If your pet is on the same mob, those hits still show with your pet's name, because the game doesn't say which of the two hit. In a group they still can't be told from other players' hits, so they aren't shown there.
+
 ## 1.56.0
 
 - **New: a one-click fix when your Combat Log isn't on "My actions".** BattleText names your hits by the game's own combat line for each of them, and the game only sends those lines for your attacks when the Combat Log tab is set to **My actions**. On another filter, like "What happened to me?", BattleText has to guess which spell hit by timing, and that's where most wrong names came from. Now, when your Combat Log is on another filter, a line in chat says so and a **Set Combat Log to My actions** button shows at the top of your screen. One click opens the Combat Log tab, picks My actions and switches back to your tab. The game remembers the choice, so it's a one-time click. Right-click the button if you want to keep your filter; it won't ask again until you're on a different one.

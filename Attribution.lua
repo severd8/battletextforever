@@ -603,6 +603,13 @@ function BT:HawkOn(h)
     return false
 end
 
+-- An unnamed physical hit (or plain miss) on a mob your hawk is on: what the hawk's blows look like
+function BT:HawkBlow(h)
+    local mask = Num(h.school)
+    local physical = (h.kind == "damage" and mask == 1) or (h.kind == "miss" and (mask == nil or mask == 1))
+    return physical and self:HawkOn(h)
+end
+
 -- Who an unnamed physical hit (or plain miss) that isn't your swing came from, as the mark in
 -- front of it: your pet's name, or "(Hawk) " on a mob your hawk is on and your pet isn't (with
 -- both on it the game doesn't say which hit was whose: it's taken for your pet's).
@@ -2561,6 +2568,14 @@ function BT:ResolveFrame(seq, first, last)
                     or self:ClaimExtra(h)
                 if claimed and h.shieldSet then h.shieldSet.lined = true end
             end
+            -- Your hawk's blow (Summon Hawk). The hawk is a guardian, and "My actions" has lines
+            -- only for what you do yourself (the game's filter: source COMBATLOG_FILTER_MINE, not
+            -- MY_PET), so its blows never bring one. Alone on a mob your pet isn't on, every one
+            -- of them was dropped as "no line of yours with it" (GitHub #72). Alone, an unnamed
+            -- physical hit there with no line of yours is your hawk's (in a group it could be anyone's).
+            if not claimed and not spell and h.solo and not h.others and self:HawkBlow(h) then
+                claimed = true
+            end
             -- A spell of yours that was on its way to the unit. A tick of yours on its beat
             -- comes first, unless its amount isn't what that spell's ticks have been.
             if not spell and claimed then
@@ -2953,7 +2968,7 @@ function BT:OnUnitHit(unit, action, flag, amount, school)
     if why then return end
     self:Queue({ hit = true, unit = unit, key = UnitKey(unit), kind = kind, action = action, flag = flag,
         amount = amount, secret = secret, n = n, school = school, crit = flag == "CRITICAL", grouped = grouped,
-        solo = solo, splash = splash })
+        solo = solo, splash = splash, others = othersMob or nil })
 end
 
 -- A readable line of yours names the unit it happened to (its link's GUID): only that unit's hits
