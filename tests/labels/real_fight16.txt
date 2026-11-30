@@ -1,0 +1,14 @@
+426.369 nameplate1 (hidden amount): cast of Backstab
+426.369 nameplate1 (hidden amount): proc of Touch of the Grave
+ok 426.369 player heal: named Touch of the Grave
+427.002 nameplate1 (hidden amount): shown
+427.880 nameplate1 (hidden amount): cast of Sinister Strike
+428.531 nameplate1 (hidden amount): shown
+428.997 nameplate1 (hidden amount): shown
+429.565 nameplate1 (hidden amount): cast of Eviscerate
+430.527 nameplate1 (hidden amount): shown
+430.991 nameplate1 (hidden amount): shown
+430.991 nameplate1 (hidden amount): shown
+431.984 nameplate1 (hidden amount): shown
+433.076 nameplate1 (hidden amount): cast of Sinister Strike
+435.105 player heal: named Thrill of Adventure

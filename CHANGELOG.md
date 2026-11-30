@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.55.1
+
+- **Backstab and Touch of the Grave are named right when they land together.** Opening with Backstab as an Undead rogue, Touch of the Grave often goes off in the same moment. BattleText named the Shadow damage "Backstab", showed Backstab's real hit as a plain white hit, and showed Touch of the Grave's heal on you with no name. Now Backstab gets its own hit, and the Shadow hit and its heal are both named Touch of the Grave. Found with the new `/btf verify` window, which showed the game's own line for that heal.
+
 ## 1.55.0
 
 - **New: `/btf verify` to check BattleText's spell names in game.** It opens a small window. Each combat line the game keeps hidden from addons shows there, drawn by the game itself, so it reads with the real spell's name. Next to it is what BattleText named in that same moment. If they disagree, a screenshot of the window shows exactly which hit was named wrong, which makes bug reports much quicker to fix. Each line also gets a number and a count of how often that number has come. Type `/btf verify` again (or close the window) to stop. The window has Pause and Clear buttons and can be dragged by its top bar.

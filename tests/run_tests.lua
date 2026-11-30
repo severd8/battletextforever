@@ -3621,9 +3621,20 @@ function replay(file, happenings, whoToo, friends)
             -- A new frame: the one before is over (its timer runs)
             frame = e.time
             FAKE_TIME = base + e.time
+            -- (in the order the game would run them: soonest first, then in the order they were set.
+            -- Until 1.55.1 the last set ran first, so a heal's 0.25s wait ran before its frame's
+            -- zero-delay ResolveFrame when both were due at once)
+            local due = {}
             for i = #TIMERS, 1, -1 do
-                if TIMERS[i].at <= FAKE_TIME then table.remove(TIMERS, i).fn() end
+                if TIMERS[i].at <= FAKE_TIME then
+                    local t = table.remove(TIMERS, i)
+                    t.order = t.order or i
+                    table.insert(due, 1, t)
+                end
             end
+            for i, t in ipairs(due) do t.order = i end
+            table.sort(due, function(a, b) if a.at ~= b.at then return a.at < b.at end return a.order < b.order end)
+            for _, t in ipairs(due) do t.fn() end
             for i, h in ipairs(happenings or {}) do
                 if h.at and e.time >= h.at then h.at = nil h.fn() end
             end
@@ -4605,6 +4616,37 @@ for _, grouped in ipairs({ false, true }) do
     STATE.buffs = {} fire("PLAYER_REGEN_ENABLED")
     BT.areaOn, BT.recentBlows, BT.sealWait = nil, nil, nil
     STATE.class, STATE.group = "DRUID", false
+    STATE.who = {}
+    clear()
+end
+step("a sixteenth real fight: Backstab and Touch of the Grave in one frame (Tyler, Undead rogue)")
+-- tests/real_fight16.txt (1.55.0, Tyler's level 13 Undead rogue, every amount hidden, /btf verify on).
+-- Backstab from stealth (426.369): the frame holds Backstab's physical hit, then its CAST, then
+-- Touch of the Grave's Shadow hit and its heal on him (the game's own line, drawn by /btf verify:
+-- "Your Touch of the Grave healed You 0 Shadow (17 Overhealed)"). 1.55.0 named the Shadow hit
+-- Backstab (the hit after the cast), showed Backstab's own hit as a white hit, and the heal with
+-- no name. No line of his own attacks came at all (his Combat Log filter sends only lines about him).
+do
+    freshFight()
+    STATE.class, STATE.race = "ROGUE", "Scourge"
+    for id, name in pairs({ [2589] = "Backstab", [1757] = "Sinister Strike", [6760] = "Eviscerate",
+            [1260189] = "Touch of the Grave", [1260201] = "Touch of the Grave" }) do
+        STATE.spellNames[id] = name
+    end
+    BT.db.debug, BT.recorded = true, {}
+    replay("real_fight16.txt")
+    local by = verdicts(BT.recorded, 410.154)   -- (the first cast: Stealth)
+    assertEq(table.concat(by["426.369 nameplate1"] or {}, " / "), "cast of Backstab / proc of Touch of the Grave",
+        "Backstab's hit is Backstab's, the Shadow hit is Touch of the Grave's")
+    local heal
+    for _, r in ipairs(BT.recorded) do
+        if r:find("player heal: ", 1, true) and not heal then heal = r:match("player heal: (.+)$") end
+    end
+    assertEq(heal, "named Touch of the Grave", "and its heal on you is named after it")
+    assertEq(table.concat(by["427.880 nameplate1"] or {}, " / "), "cast of Sinister Strike", "Sinister Strike as before")
+    assertEq(table.concat(by["429.565 nameplate1"] or {}, " / "), "cast of Eviscerate", "Eviscerate as before")
+    BT.db.debug, BT.recorded = false, nil
+    STATE.class, STATE.race = "DRUID", nil
     STATE.who = {}
     clear()
 end

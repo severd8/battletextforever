@@ -1,0 +1,79 @@
+ 410.154  SENT 1784 to ? (no name match, mouse not on a friend, target not a friend)
+ 410.154  CAST 1784 Stealth
+ 410.548  STEALTH on
+ 416.185  SENT 6770 to target [sent a name]
+ 416.185  CAST 6770 Sap
+ 426.369  SENT 2589 to target [sent a name]
+ 426.369  SWING 0
+ 426.369  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 426.369  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 426.369  UNIT_COMBAT softenemy WOUND  (hidden amount) school 1: same hit, under another name
+ 426.369  CAST 2589 Backstab
+ 426.369  STEALTH off
+ 426.369  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 32
+ 426.369  UNIT_COMBAT target WOUND  (hidden amount) school 32: same hit, under another name
+ 426.369  UNIT_COMBAT softenemy WOUND  (hidden amount) school 32: same hit, under another name
+ 426.369  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 426.369  hidden  |Ky266|k
+ 426.369    nameplate1 (hidden amount): shown
+ 426.369    nameplate1 (hidden amount): cast of Backstab
+ 426.369    player heal: no cast of yours with it
+ 426.867  UNIT_COMBAT player DODGE  (hidden amount) school 1
+ 427.002  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 427.002  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 427.002    nameplate1 (hidden amount): shown
+ 427.139  SWING 1
+ 427.880  hidden  |Ky267|k
+ 427.880  SENT 1757 to target [sent a name]
+ 427.880  CAST 1757 Sinister Strike
+ 427.880  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 427.880  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 427.880    nameplate1 (hidden amount): cast of Sinister Strike
+ 428.030  SWING 0
+ 428.444  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 428.531  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 428.531  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 428.531    nameplate1 (hidden amount): shown
+ 428.768  SWING 1
+ 428.997  UNIT_COMBAT nameplate1 WOUND CRITICAL (hidden amount) school 1
+ 428.997  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1: same hit, under another name
+ 428.997    nameplate1 (hidden amount): shown
+ 429.565  SENT 6760 to target [sent a name]
+ 429.565  CAST 6760 Eviscerate
+ 429.565  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 429.565  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 429.565    nameplate1 (hidden amount): cast of Eviscerate
+ 429.677  SWING 0
+ 429.832  UNIT_COMBAT player DODGE  (hidden amount) school 1
+ 430.379  SWING 1
+ 430.527  UNIT_COMBAT nameplate1 MISS  (hidden amount) school 1
+ 430.527  UNIT_COMBAT target MISS  (hidden amount) school 1: same hit, under another name
+ 430.527    nameplate1 (hidden amount): shown
+ 430.855  hidden  |Ky268|k
+ 430.991  UNIT_COMBAT nameplate1 MISS  (hidden amount) school 1
+ 430.991  UNIT_COMBAT target MISS  (hidden amount) school 1: same hit, under another name
+ 430.991  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 430.991  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 430.991    nameplate1 (hidden amount): shown
+ 430.991    nameplate1 (hidden amount): shown
+ 431.352  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 431.409  SWING 0
+ 431.984  SWING 1
+ 431.984  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 431.984  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 431.984    nameplate1 (hidden amount): shown
+ 432.371  hidden  |Ky267|k
+ 432.936  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 433.076  SENT 1757 to target [sent a name]
+ 433.076  CAST 1757 Sinister Strike
+ 433.076  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 433.076  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 433.076    nameplate1 (hidden amount): cast of Sinister Strike
+ 433.372  PLATE GONE nameplate1 [dead yes, hit by you 0.30s ago]
+ 433.372  KILL nameplate1 (last hit 0.30s before, yours 0.30s before)
+ 435.105  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 435.105  hidden  |Ky36|k
+ 435.105    player heal: named Thrill of Adventure
+ 437.106  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 437.106  hidden  |Ky11|k
+ 437.106    player heal: named Thrill of Adventure

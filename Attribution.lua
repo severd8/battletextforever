@@ -2311,6 +2311,18 @@ function BT:ResolveFrame(seq, first, last)
         local mask, how = Num(h.school), h.action == "WOUND" and h.flag or h.action
         return FlightSchool(castFlight, mask) or SPELL_MISSES[how or ""] == true
     end
+    -- Touch of the Grave's hit (a magic school, its heal on you in this very frame) after a cast of
+    -- another school doesn't count as a hit after the cast: Tyler's Undead rogue (tests/real_fight16.txt)
+    -- opened with Backstab and the frame held Backstab's hit, the CAST, then the racial's Shadow hit
+    -- and heal. The Shadow hit was named Backstab and Backstab's own hit showed as a white hit. Now
+    -- Backstab takes the hit just ahead of its cast (castBefore), and its school (Physical) leaves the
+    -- Shadow hit to Touch of the Grave.
+    -- (only a Shadow hit, the racial's school in the log, and only one: it hits once)
+    local function graveBeside(h, expect)
+        if h.kind ~= "damage" or not self:GraveHealIn(h.time) or not self:GraveOn(h) then return false end
+        local mask = Num(h.school)
+        return mask == 32 and expect ~= 32
+    end
     -- While the lines are arriving, a tick is known by its line: it comes right behind the hit
     local linesFlow = self.hiddenAt ~= nil and seq[first].time - self.hiddenAt < 10
     local lineInFrame, blowInFrame = false, false
@@ -2367,9 +2379,16 @@ function BT:ResolveFrame(seq, first, last)
     -- hit with the swing icon). Of the spell's school (Physical when not known), not a tick.
     local castBefore
     if cast and castAt and not byLine then
-        local after = false
+        local after, graveSkipped = false, false
         for i = castAt + 1, last do
-            if seq[i].hit and not seq[i].splash then after = true break end
+            if seq[i].hit and not seq[i].splash then
+                if not graveSkipped and graveBeside(seq[i], schoolOf(cast)) then
+                    graveSkipped = true
+                else
+                    after = true
+                    break
+                end
+            end
         end
         local info = periodic[cast.name or ""]
         if not after and not (info and not info.direct) and not castFlight then
