@@ -142,6 +142,7 @@ L["click %s at the top of your screen (or press %s). It names your bleed ticks a
 L["click %s at the top of your screen. It names your bleed ticks and, in a group, leaves other people's hits out."] = "화면 상단의 %s을(를) 클릭하세요. 출혈의 지속 피해에 기술 이름을 표시하고, 파티에서 다른 사람의 공격을 제외합니다."
 
 -- Settings.lua
+L["can't change that during a fight. Try again when it ends."] = ""
 L["Crit"] = "치명타"
 L["Normal"] = "일반"
 L["that isn't BattleText settings text"] = "BattleText 설정 문자열이 아닙니다"
@@ -159,6 +160,8 @@ L["put the text areas back where they started"] = "텍스트 영역을 초기 �
 L["put every setting back to how it started"] = "모든 설정을 기본값으로 초기화"
 L["turn the text on or off"] = "텍스트 표시 켜기 또는 끄기"
 L["record the combat lines the game sends; |cffffd100/btf copy|r shows them (for bug reports)"] = "게임에서 전송하는 전투 기록 저장. |cffffd100/btf copy|r로 확인(버그 신고용)"
+L["note"] = ""
+L["with debug on: puts a note in the recorded lines where something looked wrong"] = ""
 L["after a while with debug on: only what looks wrong, to send in one go"] = "디버그를 켜고 잠시 플레이한 뒤, 문제가 의심되는 기록만 모아 한 번에 보고하기"
 L["your last fight, spell by spell"] = "마지막 전투를 기술별로 확인"
 L["check the spells, texts and icons BattleText uses against this game"] = "BattleText가 사용하는 주문, 텍스트, 아이콘이 현재 게임과 맞는지 검사"
@@ -440,6 +443,8 @@ L["Also move your text areas to where they were on their screen. Off: yours stay
 L["Nothing recorded yet. Type /btf debug, fight for a moment, then /btf copy."] = "저장된 기록이 없습니다. /btf debug를 입력하고 잠시 전투한 뒤 /btf copy를 입력하세요."
 L["(a line with a hidden value)"] = "(게임이 수치를 숨긴 기록)"
 L["Combat lines: press Ctrl+C to copy, then paste into your report"] = "전투 기록: Ctrl+C로 복사한 뒤 버그 신고에 붙여넣으세요."
+L["turn on /btf debug first, then /btf mark when something looks wrong."] = ""
+L["marked: %s"] = ""
 L["Report: press Ctrl+C to copy, then paste into your report"] = "보고서: Ctrl+C로 복사한 뒤 버그 신고에 붙여넣으세요."
 L["Your settings: press Ctrl+C to copy, then share them"] = "내 설정: Ctrl+C로 복사한 뒤 공유하세요."
 L["Paste settings with Ctrl+V, then click Import"] = "Ctrl+V로 설정을 붙여넣고 가져오기를 클릭하세요."

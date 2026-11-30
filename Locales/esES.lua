@@ -142,6 +142,7 @@ L["click %s at the top of your screen (or press %s). It names your bleed ticks a
 L["click %s at the top of your screen. It names your bleed ticks and, in a group, leaves other people's hits out."] = "haz clic en %s en la parte superior de la pantalla. Esto identifica los pulsos de daño de tus sangrados y, en grupo, excluye los golpes de los demás jugadores."
 
 -- Settings.lua
+L["can't change that during a fight. Try again when it ends."] = ""
 L["Crit"] = "Crítico"
 L["Normal"] = "Normal"
 L["that isn't BattleText settings text"] = "ese texto no contiene una configuración válida de BattleText"
@@ -159,6 +160,8 @@ L["put the text areas back where they started"] = "restablecer la posición orig
 L["put every setting back to how it started"] = "restablecer todos los ajustes a sus valores iniciales"
 L["turn the text on or off"] = "activar o desactivar el texto de combate"
 L["record the combat lines the game sends; |cffffd100/btf copy|r shows them (for bug reports)"] = "registrar los mensajes de combate que envía el juego; |cffffd100/btf copy|r los muestra (para informar de errores)"
+L["note"] = ""
+L["with debug on: puts a note in the recorded lines where something looked wrong"] = ""
 L["after a while with debug on: only what looks wrong, to send in one go"] = "tras un tiempo con la depuración activada: mostrar solo lo que parece incorrecto, para enviarlo todo de una vez"
 L["your last fight, spell by spell"] = "tu último combate, hechizo por hechizo"
 L["check the spells, texts and icons BattleText uses against this game"] = "comprobar que los hechizos, textos e iconos que utiliza BattleText coinciden con los del juego"
@@ -440,6 +443,8 @@ L["Also move your text areas to where they were on their screen. Off: yours stay
 L["Nothing recorded yet. Type /btf debug, fight for a moment, then /btf copy."] = "Todavía no se ha registrado nada. Escribe /btf debug, combate un momento y después escribe /btf copy."
 L["(a line with a hidden value)"] = "(una línea con un valor oculto)"
 L["Combat lines: press Ctrl+C to copy, then paste into your report"] = "Mensajes de combate: pulsa Ctrl+C para copiarlos y pégalos en tu informe"
+L["turn on /btf debug first, then /btf mark when something looks wrong."] = ""
+L["marked: %s"] = ""
 L["Report: press Ctrl+C to copy, then paste into your report"] = "Informe: pulsa Ctrl+C para copiarlo y pégalo en tu informe"
 L["Your settings: press Ctrl+C to copy, then share them"] = "Tu configuración: pulsa Ctrl+C para copiarla y compartirla"
 L["Paste settings with Ctrl+V, then click Import"] = "Pega la configuración con Ctrl+V y después haz clic en Importar"

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.54.0
+
+- **New: `/btf mark` to point at what went wrong.** With `/btf debug` on, type `/btf mark` and a few words (for example `/btf mark Rake shown white`) right after something looks wrong. The note goes into the recorded lines at that moment, and `/btf report` lists each mark first with the lines from the few seconds before it. That makes a bug report much quicker to read, because there's no hunting through thousands of lines.
+- **`/btf report` finds unnamed spell hits again.** Since the debug times went to three decimals (1.47.2), the report's check for "a cast of yours whose hit showed with no name" quietly found nothing. It reads the new times properly now.
+- **Reset all and "Settings for this character only" wait until the fight is over.** During a fight the game won't let BattleText change the names over friendly players back, but Reset all still wiped BattleText's note of how you had them. So friendly names could stay on for good. Both now say "can't change that during a fight" and change nothing until you try again after it. (GitHub #62.)
+
 ## 1.53.3
 
 - **Riptide's healing now shows.** BattleText didn't know Riptide heals over time, so its ticks on a friend were taken for someone else's heal and never showed in your Healing area, and on yourself they came with no name. Riptide is now known like Renew and Rejuvenation: each tick shows with its name, every 3 seconds while it lasts. (GitHub #59, thanks to hivshinobi-netizen.)

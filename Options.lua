@@ -317,8 +317,7 @@ function BT:ConfirmResetAll()
         or L["every setting back to how it started"]
     self:Confirm((L["Put %s? Colors, places and your Spells list too."]):format(what),
         L["Reset all"], function()
-            BT:ResetAll()
-            Print(L["every setting is back to how it started."])
+            if BT:ResetAll() then Print(L["every setting is back to how it started."]) end
         end)
 end
 
@@ -350,8 +349,8 @@ local function BuildGeneral(p, refs)
             .. "play at the same volume."] })
     local own = T.LabeledSwitch(card, L["Settings for this character only"], COL2, -82)
     own:SetScript("OnClick", function(self)
-        self:SetOn(not self:IsOn())
-        BT:SetOwnSettings(self:IsOn())
+        BT:SetOwnSettings(not self:IsOn())
+        self:SetOn(BT:OwnSettings())   -- (unchanged when a fight held it back)
     end)
     T.Tooltip(own, L["Settings for this character only"],
         L["On: this character has its own settings. The first time, they start as a copy of the shared ones. "
@@ -1442,9 +1441,11 @@ local REPORT_KINDS = {
     { key = "waited", title = "Hits that waited for a seal, shield or gear, and nothing came" },
     { key = "noLine", title = "Hits turned away for want of a line of yours" },
 }
+-- A recorded line is "%8.3f  text" (two decimals before 1.47.2): its time, and the text after
+-- the two spaces (a line's own indent stays on the text)
 local function ReportLine(line)
-    local t = tonumber(line:sub(1, 7))
-    return t, line:sub(10)
+    local t, text = line:match("^%s*(%d+%.%d+)  (.*)$")
+    return tonumber(t), text
 end
 -- Lines from i outwards, while within REPORT_AROUND of line i's time (times wrap at 1000)
 local function Around(list, i)
@@ -1462,9 +1463,50 @@ local function Around(list, i)
     for j = a, b do out[#out + 1] = list[j] end
     return out
 end
+-- A mark's lines: those up to MARK_BEFORE seconds ahead of it (the player marks after seeing
+-- something wrong), the mark, and the lines just after, at most MARK_LINES before it
+local MARK_BEFORE, MARK_LINES, MARKS_SHOWN = 6, 40, 10
+local function BeforeMark(list, i)
+    local t0 = ReportLine(list[i]) or 0
+    local function ago(j)
+        local t = ReportLine(list[j])
+        if not t then return nil end
+        local d = t0 - t
+        if d < -500 then d = d + 1000 elseif d > 500 then d = d - 1000 end
+        return d
+    end
+    local a, b = i, i
+    while a > 1 and i - a < MARK_LINES do
+        local d = ago(a - 1)
+        if not d or d > MARK_BEFORE or d < 0 then break end
+        a = a - 1
+    end
+    while b < #list and b - i < 5 do
+        local d = ago(b + 1)
+        if not d or d < -1 or d > 0 then break end
+        b = b + 1
+    end
+    local out = {}
+    for j = a, b do out[#out + 1] = list[j] end
+    return out
+end
+
+-- /btf mark <note>: a line in what debug records, where something looked wrong
+function BT:Mark(note)
+    if not self.db.debug then
+        Print(L["turn on /btf debug first, then /btf mark when something looks wrong."])
+        return
+    end
+    note = self.Str(note)
+    if not note or note == "" then note = "(no note)" end
+    self:Record("MARK " .. note)
+    Print(L["marked: %s"]:format(note))
+end
+
 function BT:BuildReport(list)
     list = list or self.recorded or {}
     local found = {}
+    local marks = {}
     local function add(key, i, what)
         local f = found[key]
         if not f then
@@ -1481,7 +1523,9 @@ function BT:BuildReport(list)
     for i, line in ipairs(list) do
         local t, text = ReportLine(line)
         if t and text then
-            if text:find("player heal: no cast of yours with it", 1, true) then
+            if text:find("^MARK ") then
+                marks[#marks + 1] = i
+            elseif text:find("player heal: no cast of yours with it", 1, true) then
                 add("noSource", i)
             elseif text:find(": nothing came for it: shown$") then
                 add("waited", i)
@@ -1514,6 +1558,19 @@ function BT:BuildReport(list)
         out[#out + 1] = ("(over %d seconds or more)"):format(math.floor(span + 0.5))
     end
     local any = false
+    if #marks > 0 then
+        any = true
+        out[#out + 1] = ""
+        out[#out + 1] = ("== Your marks: %d =="):format(#marks)
+        for n, i in ipairs(marks) do
+            if n > MARKS_SHOWN then
+                out[#out + 1] = ("(and %d more)"):format(#marks - MARKS_SHOWN)
+                break
+            end
+            out[#out + 1] = ("Mark %d: %s"):format(n, select(2, ReportLine(list[i])):sub(6))
+            for _, line in ipairs(BeforeMark(list, i)) do out[#out + 1] = line end
+        end
+    end
     for _, kind in ipairs(REPORT_KINDS) do
         local f = found[kind.key]
         if f then

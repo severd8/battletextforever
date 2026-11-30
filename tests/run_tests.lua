@@ -4956,6 +4956,40 @@ do
     assert(not report:find("746.00", 1, true) or report:find("746.00    party1", 1, true), "examples are whole lines")
     local clean = table.concat(BT:BuildReport({ " 738.45  CAST 1823 Rake", " 738.45    nameplate1 30: cast of Rake" }), "\n")
     assert(clean:find("Nothing that looks wrong.", 1, true), "a clean log says so")
+    -- Lines as /btf debug records them since 1.47.2 (three decimals): the same report
+    local ms = {}
+    for i, line in ipairs(list) do
+        local t, rest = line:match("^%s*(%d+%.%d+)(  .*)$")
+        ms[i] = ("%8.3f"):format(tonumber(t)) .. rest
+    end
+    local msReport = table.concat(BT:BuildReport(ms), "\n")
+    assert(msReport:find("Ravage x1", 1, true), "three-decimal times: Ravage's plain hit is still found")
+    assert(msReport:find("== Heals on you with no source: 2 ==", 1, true), "and the rest")
+    -- /btf mark: a note in the recorded lines; the report lists each with the lines before it
+    local marked = {
+        " 100.000  CAST 1823 Rake",
+        " 103.500    nameplate1 (hidden amount): shown",
+        " 106.000  MARK Rake shown white",
+        " 106.400  SWING 0",
+        " 120.000  CAST 5215 Prowl",
+    }
+    local mreport = table.concat(BT:BuildReport(marked), "\n")
+    assert(mreport:find("== Your marks: 1 ==", 1, true), "marks are counted")
+    assert(mreport:find("Mark 1: Rake shown white", 1, true), "with the note")
+    assert(mreport:find("103.500    nameplate1", 1, true) and mreport:find("100.000  CAST 1823", 1, true), "and the lines up to 6s before it")
+    assert(mreport:find("106.400  SWING 0", 1, true), "and just after")
+    assert(not mreport:find("Prowl", 1, true), "but not long after")
+    assert(not mreport:find("Nothing that looks wrong.", 1, true), "a log with a mark isn't clean")
+    local debugWas = BT.db.debug
+    BT.db.debug, BT.recorded = false, {}
+    SlashCmdList.BATTLETEXTFOREVER("mark too early")
+    assertEq(#BT.recorded, 0, "with debug off, a mark only says to turn debug on")
+    BT.db.debug = true
+    SlashCmdList.BATTLETEXTFOREVER("mark  Wrong name here ")
+    assert(BT.recorded[#BT.recorded]:find("MARK Wrong name here$"), "/btf mark records the note, trimmed")
+    SlashCmdList.BATTLETEXTFOREVER("mark")
+    assert(BT.recorded[#BT.recorded]:find("MARK %(no note%)$"), "a mark with no note still records")
+    BT.db.debug = debugWas
     BT.recorded = list
     SlashCmdList.BATTLETEXTFOREVER("report")
     assert(BT.copyWindow:IsShown(), "/btf report opens it to copy")
@@ -8527,6 +8561,23 @@ BT:SetOwnSettings(false)
 shared.fontSize = 20
 BT:ApplySettings()
 assertClean("after switching settings")
+step("reset all and the settings switch wait for the fight to end (GitHub #62)")
+do
+    local saved = { nameplateShowFriendlyPlayers = "0" }
+    BT.db.friendPlatesSet, BT.db.savedPlateCVars = true, saved
+    BT.db.fontSize = 33
+    COMBAT = true
+    assertEq(BT:ResetAll(), false, "Reset all is turned away in a fight")
+    assertEq(BT.db.fontSize, 33, "nothing was reset")
+    assert(BT.db.savedPlateCVars == saved and BT.db.friendPlatesSet, "the friendly-names setting to put back is kept")
+    assertEq(BT:SetOwnSettings(true), false, "the character switch is turned away too")
+    assertEq(BT:OwnSettings(), false, "still the shared settings")
+    assert(BT.db == shared, "the same table")
+    COMBAT = false
+    BT.db.friendPlatesSet, BT.db.savedPlateCVars = nil, nil
+    BT.db.fontSize = 20
+end
+
 
 step("/btf check")
 -- Names as Forever has them (from a /btf check in game, 1.8.0)

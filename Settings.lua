@@ -52,8 +52,17 @@ function BT:OwnSettings()
     return BattleTextForeverCharDB ~= nil and BattleTextForeverCharDB.own == true
 end
 
+-- Not during a fight: the friendly-names setting can't be put back then, and the table that
+-- remembers it is about to change hands (GitHub #62). Returns false when it waited.
+local function NotInFight()
+    if not InCombatLockdown() then return true end
+    Print(L["can't change that during a fight. Try again when it ends."])
+    return false
+end
+
 function BT:SetOwnSettings(on)
     if on == self:OwnSettings() then return end
+    if not NotInFight() then return false end
     self:ApplyBlizzardText(true)   -- put the game's numbers back while the settings change hands
     self:ApplyFriendPlates(true)
     local char = BattleTextForeverCharDB
@@ -81,6 +90,7 @@ end
 -- options, the areas' places, the colors, the Spells list, and what was learned in fights.
 -- The game's own numbers are put back first, as they were before BattleText hid them.
 function BT:ResetAll()
+    if not NotInFight() then return false end
     self:ApplyBlizzardText(true)
     self:ApplyFriendPlates(true)
     local db = self.db
@@ -89,6 +99,7 @@ function BT:ResetAll()
     self.spellSchool, self.schoolSeen = nil, nil   -- (what was learned this session goes too)
     self:ApplySettings()
     if self.RefreshConfig then self:RefreshConfig() end
+    return true
 end
 
 -- Picking a font shows a line in it straight away
@@ -639,6 +650,7 @@ local function Help()
     print("  |cffffd100/btf resetall|r  " .. L["put every setting back to how it started"])
     print("  |cffffd100/btf on|r, |cffffd100/btf off|r  " .. L["turn the text on or off"])
     print("  |cffffd100/btf debug|r  " .. L["record the combat lines the game sends; |cffffd100/btf copy|r shows them (for bug reports)"])
+    print("  |cffffd100/btf mark|r " .. L["note"] .. "  " .. L["with debug on: puts a note in the recorded lines where something looked wrong"])
     print("  |cffffd100/btf report|r  " .. L["after a while with debug on: only what looks wrong, to send in one go"])
     print("  |cffffd100/btf last|r  " .. L["your last fight, spell by spell"])
     print("  |cffffd100/btf check|r  " .. L["check the spells, texts and icons BattleText uses against this game"])
@@ -675,6 +687,8 @@ SlashCmdList.BATTLETEXTFOREVER = function(msg)
         BT.db.debug = not BT.db.debug
         if BT.db.debug then BT.recorded = {} end
         Print(BT.db.debug and L["debug on. Play for a while, then type /btf report to see what looked wrong (or /btf copy for everything)."] or L["debug off."])
+    elseif cmd == "mark" then
+        BT:Mark(msg:match("^%s*%S+%s*(.-)%s*$"))
     elseif cmd == "copy" then
         BT:OpenCopyWindow()
     elseif cmd == "report" then

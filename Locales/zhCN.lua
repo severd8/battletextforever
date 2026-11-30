@@ -142,6 +142,7 @@ L["click %s at the top of your screen (or press %s). It names your bleed ticks a
 L["click %s at the top of your screen. It names your bleed ticks and, in a group, leaves other people's hits out."] = "点击屏幕顶部的%s。它能标明你流血效果的每一跳，组队时还能排除别人的攻击。"
 
 -- Settings.lua
+L["can't change that during a fight. Try again when it ends."] = ""
 L["Crit"] = "暴击"
 L["Normal"] = "普通"
 L["that isn't BattleText settings text"] = "这不是 BattleText 的设置文本"
@@ -159,6 +160,8 @@ L["put the text areas back where they started"] = "把文字区域移回初始�
 L["put every setting back to how it started"] = "把所有设置恢复为初始状态"
 L["turn the text on or off"] = "开启或关闭文字显示"
 L["record the combat lines the game sends; |cffffd100/btf copy|r shows them (for bug reports)"] = "记录游戏发送的战斗日志行；|cffffd100/btf copy|r 可查看（用于反馈问题）"
+L["note"] = ""
+L["with debug on: puts a note in the recorded lines where something looked wrong"] = ""
 L["after a while with debug on: only what looks wrong, to send in one go"] = ""
 L["your last fight, spell by spell"] = "上一场战斗，按法术列出"
 L["check the spells, texts and icons BattleText uses against this game"] = "对照本游戏检查 BattleText 用到的法术、文本和图标"
@@ -440,6 +443,8 @@ L["Also move your text areas to where they were on their screen. Off: yours stay
 L["Nothing recorded yet. Type /btf debug, fight for a moment, then /btf copy."] = "还没有任何记录。输入 /btf debug，打一会儿，再输入 /btf copy。"
 L["(a line with a hidden value)"] = "（含隐藏数值的一行）"
 L["Combat lines: press Ctrl+C to copy, then paste into your report"] = "战斗日志行：按 Ctrl+C 复制，然后粘贴到你的反馈里"
+L["turn on /btf debug first, then /btf mark when something looks wrong."] = ""
+L["marked: %s"] = ""
 L["Report: press Ctrl+C to copy, then paste into your report"] = ""
 L["Your settings: press Ctrl+C to copy, then share them"] = "你的设置：按 Ctrl+C 复制，然后分享"
 L["Paste settings with Ctrl+V, then click Import"] = "按 Ctrl+V 粘贴设置，然后点击“导入”"
