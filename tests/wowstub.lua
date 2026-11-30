@@ -592,9 +592,48 @@ ChatFrame3Tab = newObj("Button", "ChatFrame3Tab")
 SELECTED_DOCK_FRAME = ChatFrame1
 GENERAL_CHAT_DOCK = {}
 -- What Blizzard's Combat Log does when its window shows and hides
+-- The Combat Log's filters (Blizzard_CombatLog.lua, saved by the game): "My actions" first,
+-- "What happened to me?" second. Tests pick one with Blizzard_CombatLog_Filters.currentFilter
+-- (default 1, as on a new character).
+QUICKBUTTON_NAME_MY_ACTIONS = "My actions"
+QUICKBUTTON_NAME_ME = "What happened to me?"
+local everywhere = { solo = true, party = true, raid = true }
+Blizzard_CombatLog_Filters = { currentFilter = 1, filters = {
+    { name = QUICKBUTTON_NAME_MY_ACTIONS, hasQuickButton = true, quickButtonDisplay = everywhere },
+    { name = QUICKBUTTON_NAME_ME, hasQuickButton = true, quickButtonDisplay = everywhere },
+} }
+function ShowQuickButton(filter) return filter.hasQuickButton and filter.quickButtonDisplay.solo or false end
+-- A quick button's click: only the game's own code may load a filter
+function Blizzard_CombatLog_QuickButton_OnClick(id)
+    if not SECURE then
+        violation("Blizzard_CombatLog_QuickButton_OnClick from addon code")
+        return
+    end
+    Blizzard_CombatLog_Filters.currentFilter = id
+    ApplyFilterSettings()
+end
+-- The quick buttons are made when the Combat Log window shows (CombatLogQuickButtonFrameButton1, 2, ...)
+local function UpdateQuickButtons()
+    local n = 0
+    for index, filter in ipairs(Blizzard_CombatLog_Filters.filters) do
+        if ShowQuickButton(filter) then
+            n = n + 1
+            local name = "CombatLogQuickButtonFrameButton" .. n
+            local button = rawget(_G, name) or (GAME and GAME[name])
+            if not button then
+                button = newObj("Button", name)
+                button.__blizzard = true
+                if GAME then GAME[name] = button else _G[name] = button end
+            end
+            button.__id = index
+            button.__scripts.OnClick = function(self) Blizzard_CombatLog_QuickButton_OnClick(self.__id) end
+        end
+    end
+end
 ChatFrame2.__scripts.OnShow = function()
     C_CombatLog.SetFilteredEventsEnabled(true)
     ApplyFilterSettings()
+    UpdateQuickButtons()
 end
 ChatFrame2.__scripts.OnHide = function() C_CombatLog.SetFilteredEventsEnabled(false) end
 -- Clicking a tab shows its window and hides the others

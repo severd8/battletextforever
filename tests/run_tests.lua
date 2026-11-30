@@ -11025,5 +11025,76 @@ step("crits above their area")
     clear()
 end)()
 
+step("the Combat Log on another filter than My actions: a warning and a one-click fix")
+;(function()
+    local F = Blizzard_CombatLog_Filters
+    BT.filterSaid, BT.filterFailSaid, BT.db.filterIgnored = nil, nil, nil
+    F.currentFilter = 1
+    BT:CheckLogFilter()
+    assertEq(BT.filterButton == nil or not BT.filterButton:IsShown(), true, "on My actions: no button")
+    -- On "What happened to me?" (Tyler's characters, 2026-11-30)
+    F.currentFilter = 2
+    local before = #LOG
+    Advance(3.1)   -- (checked every few seconds: you may change it yourself)
+    local b = BT.filterButton
+    assertEq(b and b:IsShown(), true, "the button shows")
+    assertEq(#LOG > before and LOG[#LOG]:find("What happened to me?", 1, true) ~= nil, true, "and chat says why")
+    before = #LOG
+    BT:CheckLogFilter()
+    assertEq(#LOG, before, "said once a session")
+    ClickTab(ChatFrame3Tab)   -- you're on your Loot tab
+    STATE.filterApplied = false
+    ClickButton(b)
+    assertEq(F.currentFilter, 1, "the click picked My actions (the game's own quick button)")
+    assertEq(STATE.filterApplied, true, "and the game loaded it")
+    assertEq(SELECTED_DOCK_FRAME, ChatFrame3, "back on the tab you were on")
+    assertEq(STATE.filteredEvents, true, "the lines are back on after the Combat Log closed")
+    Advance(0.4)
+    assertEq(b:IsShown(), false, "the button goes")
+    assertEq(LOG[#LOG]:find("My actions", 1, true) ~= nil, true, "and chat says it's done")
+    -- From the Combat Log tab itself: just the quick button
+    F.currentFilter = 2
+    ClickTab(ChatFrame2Tab)
+    BT:CheckLogFilter()
+    assertEq(b:IsShown(), true, "shows again on another filter")
+    ClickButton(b)
+    assertEq(F.currentFilter, 1, "picked from the Combat Log tab")
+    assertEq(SELECTED_DOCK_FRAME, ChatFrame2, "and you're still on it")
+    ClickTab(ChatFrame1Tab)
+    Advance(0.4)
+    assertEq(b:IsShown(), false, "gone again")
+    -- Not in a fight: a secure button waits for it to end
+    F.currentFilter = 2
+    COMBAT, BLOCKED = true, {}
+    BT:CheckLogFilter()
+    assertEq(#BLOCKED, 0, "nothing protected touched in a fight")
+    assertEq(b:IsShown(), false, "it waits for the fight to end")
+    COMBAT = false
+    fire("PLAYER_REGEN_ENABLED")
+    assertEq(b:IsShown(), true, "and shows after it")
+    -- Right-click: stop asking while on this filter
+    ClickButton(b, "RightButton")
+    assertEq(b:IsShown(), false, "right-click hides it")
+    assertEq(BT.db.filterIgnored, "What happened to me?", "for this filter")
+    assertEq(F.currentFilter, 2, "and changes nothing")
+    BT:CheckLogFilter()
+    assertEq(b:IsShown(), false, "it stays hidden")
+    F.currentFilter = 1
+    BT:CheckLogFilter()
+    assertEq(BT.db.filterIgnored, nil, "back on My actions: forgotten")
+    -- "My actions" renamed or missing, or the game's Combat Log not loaded: nothing to say
+    F.currentFilter = 2
+    BT.filterSaid = nil
+    F.filters[1].name = "Mine"
+    before = #LOG
+    BT:CheckLogFilter()
+    assertEq(b:IsShown(), false, "no My actions filter found: no button")
+    assertEq(#LOG, before, "and no chat line")
+    F.filters[1].name = QUICKBUTTON_NAME_MY_ACTIONS
+    F.currentFilter = 1
+    BT:CheckLogFilter()
+    BT.filterSaid = nil
+end)()
+
 assertClean("by the end")
 print("ALL TESTS PASSED")

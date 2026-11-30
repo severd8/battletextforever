@@ -785,10 +785,14 @@ events:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
         BT:HookLowHealth()
         BT.built = true
         BT:ApplySettings()
+        BT:CheckLogFilter()
         BT:OnXP()
         -- The game turns the lines off whenever the Combat Log window hides
         if C_Timer and C_Timer.NewTicker then
-            C_Timer.NewTicker(3, function() BT:KeepLogFlowing() end)
+            C_Timer.NewTicker(3, function()
+                BT:KeepLogFlowing()
+                BT:CheckLogFilter()   -- (you may change the Combat Log's filter yourself)
+            end)
         end
         if BT.db.loginMessage then print(T.CHAT_PREFIX .. " " .. L["loaded. Type /btf for options."]) end
         return
@@ -876,6 +880,8 @@ events:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
         end
         BT:CheckAutoStart()
         BT:SetStartMacro()
+        BT.filterPending = nil
+        BT:CheckLogFilter()
         BT:ApplyBlizzardText()
         BT:ApplyFriendPlates()   -- (logged in during a fight: nameplate settings wait for it to end)
         BT:ScanItemShields()   -- (gear changed in the fight is read now)
@@ -892,6 +898,7 @@ events:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
         BT:KeepLogFlowing()
         BT:SetStartMacro()
         BT:UpdateStartButton()
+        BT:CheckLogFilter()
         BT.lastXP = nil
         BT:OnXP()
         BT:CheckLowHealth()

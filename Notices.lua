@@ -500,6 +500,22 @@ function BT:BuildStartButton()
     self:SetStartMacro()
 end
 
+-- The chat window that's selected right now, and the name of its tab (to click back to)
+function BT:SelectedChatTab()
+    local selected
+    if FCFDock_GetSelectedWindow and GENERAL_CHAT_DOCK then
+        local ok, frame = pcall(FCFDock_GetSelectedWindow, GENERAL_CHAT_DOCK)
+        if ok then selected = frame end
+    end
+    selected = selected or _G.SELECTED_DOCK_FRAME
+    local back = "ChatFrame1Tab"
+    if selected and selected.GetName then
+        local name = Str(selected:GetName())
+        if name and _G[name .. "Tab"] then back = name .. "Tab" end
+    end
+    return selected, back
+end
+
 -- The click: open the Combat Log tab, then go back to the tab you were on.
 -- If you're already on the Combat Log tab, leave it and come back.
 -- Once the lines are flowing it does nothing, so a /click BattleTextForeverStart
@@ -515,21 +531,11 @@ function BT:SetStartMacro()
         end
         return
     end
-    local selected
-    if FCFDock_GetSelectedWindow and GENERAL_CHAT_DOCK then
-        local ok, frame = pcall(FCFDock_GetSelectedWindow, GENERAL_CHAT_DOCK)
-        if ok then selected = frame end
-    end
-    selected = selected or _G.SELECTED_DOCK_FRAME
+    local selected, back = self:SelectedChatTab()
     local macro
     if selected and selected == _G.ChatFrame2 then
         macro = "/click ChatFrame1Tab\n/click ChatFrame2Tab"
     else
-        local back = "ChatFrame1Tab"
-        if selected and selected.GetName then
-            local name = Str(selected:GetName())
-            if name and _G[name .. "Tab"] then back = name .. "Tab" end
-        end
         macro = "/click ChatFrame2Tab\n/click " .. back
     end
     if b.macro == macro then return end
@@ -611,4 +617,178 @@ function BT:HookCombatLog()
         BT:UpdateStartButton()
     end)
     log:HookScript("OnHide", function() BT:KeepLogFlowing() end)
+end
+
+---------------------------------------------------------------------------
+-- The Combat Log's filter: "My actions"
+--
+-- BattleText names your hits by the game's own line for each of them, and the
+-- lines it gets are the ones the Combat Log tab's filter lets through. On
+-- "My actions" every attack of yours brings its line (Claw, Rake and Rip ticks,
+-- white hits, "You killed ..."). On another filter, like "What happened to me?",
+-- they don't come, and BattleText has to name your hits by timing alone, which
+-- is where most wrong names came from (Tyler's logs, 2026-11-30: on "What happened
+-- to me?" no line for any attack of his; on "My actions" all of them).
+-- An addon can't change the filter (only the game's own code may load one), but
+-- the game's quick button on the Combat Log tab can, and a secure button can click
+-- it: open the Combat Log tab, click "My actions", go back to your tab. The game
+-- keeps the choice (it's saved), so it's a one-time click.
+---------------------------------------------------------------------------
+-- The "My actions" filter's place in the game's list, and the one you're on
+-- (nil when the game's Combat Log hasn't loaded, or "My actions" was renamed)
+function BT:LogFilters()
+    local saved = _G.Blizzard_CombatLog_Filters
+    local name = Str(_G.QUICKBUTTON_NAME_MY_ACTIONS)
+    if type(saved) ~= "table" or type(saved.filters) ~= "table" or not name then return end
+    local mine
+    for i, filter in ipairs(saved.filters) do
+        if type(filter) == "table" and Str(filter.name) == name then mine = i break end
+    end
+    local current = Num(saved.currentFilter)
+    if not mine or not current then return end
+    local on = saved.filters[current]
+    return mine, current, type(on) == "table" and Str(on.name) or "?"
+end
+
+-- The quick button that picks "My actions": the game numbers its quick buttons
+-- by the filters that have one showing (alone, in a party or in a raid), in order
+-- (Blizzard_CombatLog_Update_QuickButtons)
+function BT:MyActionsButton(mine)
+    local saved = _G.Blizzard_CombatLog_Filters
+    local n = 0
+    for i, filter in ipairs(saved.filters) do
+        local shown
+        if type(_G.ShowQuickButton) == "function" then
+            local ok, v = pcall(_G.ShowQuickButton, filter)
+            shown = ok and v
+        else
+            shown = type(filter) == "table" and filter.hasQuickButton
+        end
+        if shown then n = n + 1 end
+        if i == mine then return shown and ("CombatLogQuickButtonFrameButton" .. n) or nil end
+    end
+end
+
+function BT:BuildFilterButton()
+    if self.filterButton then return end
+    if InCombatLockdown() then
+        self.filterPending = true
+        return
+    end
+    local b = CreateFrame("Button", "BattleTextForeverMyActions", UIParent, "SecureActionButtonTemplate")
+    b:SetSize(210, 26)
+    b:SetPoint("TOP", UIParent, "TOP", 0, -172)
+    b:SetFrameStrata("HIGH")
+    b:RegisterForClicks("AnyUp", "AnyDown")
+    b:SetAttribute("useOnKeyDown", false)   -- (as the Start button: a /click sends only the release)
+    T.HeaderStrip(b, L["Set Combat Log to My actions"])
+    b:FitLogo(26)
+    local hl = b:CreateTexture(nil, "HIGHLIGHT")
+    hl:SetAllPoints()
+    hl:SetColorTexture(1, 1, 1, 0.08)
+    b:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        GameTooltip:AddLine(L["Set Combat Log to My actions"], T.C.gold[1], T.C.gold[2], T.C.gold[3])
+        GameTooltip:AddLine(L["Your Combat Log tab isn't on \"My actions\", so the game sends BattleText no line for your "
+            .. "attacks and it has to guess which spell hit by timing."], 1, 1, 1, true)
+        GameTooltip:AddLine(L["This click opens the Combat Log tab, picks \"My actions\" and switches back. The game "
+            .. "remembers it."], 1, 1, 1, true)
+        GameTooltip:AddLine(L["Right-click to stop asking while you're on this filter."], 0.7, 0.7, 0.7, true)
+        GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    b:SetAttribute("type2", "attribute")
+    b:SetAttribute("attribute-name", "btf-hidden")
+    b:SetAttribute("attribute-value", true)
+    b:SetScript("PreClick", function() BT:SetFilterMacro() end)
+    b:SetScript("PostClick", function(_, button)
+        if button == "RightButton" then
+            local _, _, name = BT:LogFilters()
+            BT.db.filterIgnored = name
+            BT:CheckLogFilter()
+            return
+        end
+        BT:KeepLogFlowing()   -- (the Combat Log tab closed again: the game turned the lines off)
+        BT:CheckFilterClick()
+    end)
+    b:Hide()
+    self.filterButton = b
+    self:SetFilterMacro()
+end
+
+-- The click: open the Combat Log tab (that makes the game build its quick buttons),
+-- click "My actions" on it, go back to the tab you were on
+function BT:SetFilterMacro()
+    local b = self.filterButton
+    if not b or InCombatLockdown() then return end
+    local mine = self:LogFilters()
+    local quick = mine and self:MyActionsButton(mine)
+    local macro
+    if quick then
+        local selected, back = self:SelectedChatTab()
+        if selected and selected == _G.ChatFrame2 then
+            macro = "/click " .. quick
+        else
+            macro = "/click ChatFrame2Tab\n/click " .. quick .. "\n/click " .. back
+        end
+    end
+    if b.macro == macro then return end
+    b.macro = macro
+    b:SetAttribute("type", macro and "macro" or nil)
+    b:SetAttribute("macrotext", macro)
+end
+
+-- After the click: did the filter change? If not, a chat addon may be hiding the game's tab
+function BT:CheckFilterClick()
+    local function check()
+        local mine, current = BT:LogFilters()
+        if mine and mine == current then
+            Print(L["Combat Log set to \"My actions\". Your attacks bring their own lines now."])
+        elseif not BT.filterFailSaid then
+            BT.filterFailSaid = true
+            Print(L["the click couldn't change the Combat Log. Open the Combat Log tab and click \"My actions\" on it "
+                .. "yourself (a chat addon may be hiding the tab)."])
+        end
+        BT:CheckLogFilter()
+    end
+    if C_Timer and C_Timer.After then C_Timer.After(0.3, check) else check() end
+end
+
+-- Shows the button (and once a session, a line in chat) while the filter isn't "My actions".
+-- Checked at login, after each fight and every few seconds (you may change it yourself).
+function BT:CheckLogFilter()
+    if not self.built then return end
+    local mine, current, name = self:LogFilters()
+    local wrong = self.db.enabled and mine and mine ~= current or false
+    if mine and mine == current then self.db.filterIgnored = nil end
+    -- (no quick button for "My actions" to click: only the line in chat)
+    local show = wrong and name ~= self.db.filterIgnored and self:MyActionsButton(mine) and true or false
+    local say = wrong and name ~= self.db.filterIgnored
+    if wrong ~= self.filterWrong and self.db.debug then
+        self:Record(("FILTER %s"):format(wrong and ("not My actions: " .. tostring(name)) or "My actions"))
+    end
+    self.filterWrong = wrong
+    if say and not self.filterSaid then
+        self.filterSaid = true
+        Print(L["your Combat Log tab is on \"%s\", so the game sends no line for your attacks and spells may be named "
+            .. "wrong. Click %s at the top of your screen, or pick \"My actions\" on the Combat Log tab."]
+            :format(name, "|cffffd100" .. L["Set Combat Log to My actions"] .. "|r"))
+    end
+    if not self.filterButton then
+        if not show then return end
+        self:BuildFilterButton()
+        if not self.filterButton then return end
+    end
+    local b = self.filterButton
+    if show == b.wanted then
+        if show then self:SetFilterMacro() end
+        return
+    end
+    if InCombatLockdown() then
+        self.filterPending = true
+        return
+    end
+    b.wanted = show
+    if show then self:SetFilterMacro() end
+    b:SetShown(show)
 end

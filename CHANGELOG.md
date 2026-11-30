@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.56.0
+
+- **New: a one-click fix when your Combat Log isn't on "My actions".** BattleText names your hits by the game's own combat line for each of them, and the game only sends those lines for your attacks when the Combat Log tab is set to **My actions**. On another filter, like "What happened to me?", BattleText has to guess which spell hit by timing, and that's where most wrong names came from. Now, when your Combat Log is on another filter, a line in chat says so and a **Set Combat Log to My actions** button shows at the top of your screen. One click opens the Combat Log tab, picks My actions and switches back to your tab. The game remembers the choice, so it's a one-time click. Right-click the button if you want to keep your filter; it won't ask again until you're on a different one.
+
 ## 1.55.2
 
 - **Rip's ticks no longer swap with your white hits.** BattleText used to name a hit as a Rip tick just because it landed near Rip's 2-second beat, since Rip's ticks were thought to come with no combat line. They do come with one when the Combat Log is set to "My actions". So a white crit landing a quarter second early was named Rip, and the real Rip tick right after it showed as a white hit. Now Rip works like Rake: once its ticks are seen with their lines, its beat alone no longer names anything for the rest of that fight, and before that only a hit right on the beat counts.

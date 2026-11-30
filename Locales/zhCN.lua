@@ -140,6 +140,13 @@ L["Right-click to hide it until you log in again."] = "右键可隐藏它，直�
 L["the click couldn't open the game's Combat Log tab. A chat addon (like Chattynator) may be hiding it, and there's no real way around that. Alone, your hits still show without it; in a group, other people's hits may show as yours. Right-click the button to hide it."] = "这次点击没能打开游戏的战斗日志标签页，可能有聊天插件（例如 Chattynator）挡住了它，对此没有绕开的办法。单人时没有它你的攻击仍会显示；组队时，别人的攻击可能会显示成你的。右键该按钮可隐藏它。"
 L["click %s at the top of your screen (or press %s). It names your bleed ticks and, in a group, leaves other people's hits out."] = "点击屏幕顶部的%s（或按 %s）。它能标明你流血效果的每一跳，组队时还能排除别人的攻击。"
 L["click %s at the top of your screen. It names your bleed ticks and, in a group, leaves other people's hits out."] = "点击屏幕顶部的%s。它能标明你流血效果的每一跳，组队时还能排除别人的攻击。"
+L["Set Combat Log to My actions"] = ""
+L["Your Combat Log tab isn't on \"My actions\", so the game sends BattleText no line for your attacks and it has to guess which spell hit by timing."] = ""
+L["This click opens the Combat Log tab, picks \"My actions\" and switches back. The game remembers it."] = ""
+L["Right-click to stop asking while you're on this filter."] = ""
+L["Combat Log set to \"My actions\". Your attacks bring their own lines now."] = ""
+L["the click couldn't change the Combat Log. Open the Combat Log tab and click \"My actions\" on it yourself (a chat addon may be hiding the tab)."] = ""
+L["your Combat Log tab is on \"%s\", so the game sends no line for your attacks and spells may be named wrong. Click %s at the top of your screen, or pick \"My actions\" on the Combat Log tab."] = ""
 
 -- Settings.lua
 L["can't change that during a fight. Try again when it ends."] = ""

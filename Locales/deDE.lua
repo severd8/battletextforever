@@ -140,6 +140,13 @@ L["Right-click to hide it until you log in again."] = "Rechtsklick blendet den B
 L["the click couldn't open the game's Combat Log tab. A chat addon (like Chattynator) may be hiding it, and there's no real way around that. Alone, your hits still show without it; in a group, other people's hits may show as yours. Right-click the button to hide it."] = "der Klick konnte den Kampflog-Reiter des Spiels nicht öffnen. Möglicherweise versteckt ihn ein Chat-Addon (z. B. Chattynator), wogegen sich leider nichts machen lässt. Allein werden deine Treffer trotzdem angezeigt; in einer Gruppe können Treffer anderer Spieler jedoch als deine erscheinen. Rechtsklick auf den Button blendet ihn aus."
 L["click %s at the top of your screen (or press %s). It names your bleed ticks and, in a group, leaves other people's hits out."] = "klicke oben auf deinem Bildschirm auf %s (oder drücke %s). Dadurch werden deine Blutungsticks benannt und in einer Gruppe die Treffer anderer Spieler herausgefiltert."
 L["click %s at the top of your screen. It names your bleed ticks and, in a group, leaves other people's hits out."] = "klicke oben auf deinem Bildschirm auf %s. Dadurch werden deine Blutungsticks benannt und in einer Gruppe die Treffer anderer Spieler herausgefiltert."
+L["Set Combat Log to My actions"] = ""
+L["Your Combat Log tab isn't on \"My actions\", so the game sends BattleText no line for your attacks and it has to guess which spell hit by timing."] = ""
+L["This click opens the Combat Log tab, picks \"My actions\" and switches back. The game remembers it."] = ""
+L["Right-click to stop asking while you're on this filter."] = ""
+L["Combat Log set to \"My actions\". Your attacks bring their own lines now."] = ""
+L["the click couldn't change the Combat Log. Open the Combat Log tab and click \"My actions\" on it yourself (a chat addon may be hiding the tab)."] = ""
+L["your Combat Log tab is on \"%s\", so the game sends no line for your attacks and spells may be named wrong. Click %s at the top of your screen, or pick \"My actions\" on the Combat Log tab."] = ""
 
 -- Settings.lua
 L["can't change that during a fight. Try again when it ends."] = ""

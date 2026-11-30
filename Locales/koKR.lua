@@ -140,6 +140,13 @@ L["Right-click to hide it until you log in again."] = "오른쪽 클릭하면 �
 L["the click couldn't open the game's Combat Log tab. A chat addon (like Chattynator) may be hiding it, and there's no real way around that. Alone, your hits still show without it; in a group, other people's hits may show as yours. Right-click the button to hide it."] = "클릭해도 게임의 전투 기록 탭을 열지 못했습니다. Chattynator 같은 채팅 애드온이 탭을 숨기고 있을 수 있으며, 이를 우회할 방법은 없습니다. 혼자서는 내 공격이 계속 표시되지만 파티에서는 다른 사람의 공격이 내 공격으로 표시될 수 있습니다. 버튼을 오른쪽 클릭하면 숨길 수 있습니다."
 L["click %s at the top of your screen (or press %s). It names your bleed ticks and, in a group, leaves other people's hits out."] = "화면 상단의 %s을(를) 클릭하거나 %s 키를 누르세요. 출혈의 지속 피해에 기술 이름을 표시하고, 파티에서 다른 사람의 공격을 제외합니다."
 L["click %s at the top of your screen. It names your bleed ticks and, in a group, leaves other people's hits out."] = "화면 상단의 %s을(를) 클릭하세요. 출혈의 지속 피해에 기술 이름을 표시하고, 파티에서 다른 사람의 공격을 제외합니다."
+L["Set Combat Log to My actions"] = ""
+L["Your Combat Log tab isn't on \"My actions\", so the game sends BattleText no line for your attacks and it has to guess which spell hit by timing."] = ""
+L["This click opens the Combat Log tab, picks \"My actions\" and switches back. The game remembers it."] = ""
+L["Right-click to stop asking while you're on this filter."] = ""
+L["Combat Log set to \"My actions\". Your attacks bring their own lines now."] = ""
+L["the click couldn't change the Combat Log. Open the Combat Log tab and click \"My actions\" on it yourself (a chat addon may be hiding the tab)."] = ""
+L["your Combat Log tab is on \"%s\", so the game sends no line for your attacks and spells may be named wrong. Click %s at the top of your screen, or pick \"My actions\" on the Combat Log tab."] = ""
 
 -- Settings.lua
 L["can't change that during a fight. Try again when it ends."] = ""
