@@ -3370,40 +3370,41 @@ do
     assertEq(verdicts(), "proc of Touch of the Grave", "heal first: still named")
     lines("outgoing")
     assertEq(heals(), 1, "heal first: the heal too")
-    -- the heal a moment after the hit: the hit waits for it
+    -- GitHub #58 (1.53.2): its hit and heal land in the same frame (tests/real_fight7.txt). A heal
+    -- a moment later is something else's (Thrill of Adventure's): the hit isn't held for it
     clear() BT.recorded = {}
     Advance(2)
     wound(Secret(30), 32)
     Advance(0.1)
     grave(Secret(30))
     Advance(0.5)
-    assertEq(verdicts(), "waiting: Touch of the Grave? / proc of Touch of the Grave", "the heal just after: named")
+    assertEq(verdicts(), "shown", "a heal 0.1s after: not the racial")
     lines("outgoing")
-    assertEq(heals(), 1, "and the heal")
-    -- no heal comes: an unnamed Shadow hit, shown when the wait is over
+    assertEq(heals(), 0, "nor is the heal")
+    -- no heal comes: an unnamed Shadow hit, shown at once
     clear() BT.recorded = {}
     Advance(2)
     wound(Secret(30), 32)
-    Advance(0.5)
-    assertEq(verdicts(), "waiting: Touch of the Grave? / no heal came for it: shown", "no heal: not the racial")
-    assertEq(#lines("outgoing"), 1, "but still shown")
-    -- issue #23: the wait's debug line had tostring(amount), a secret string in the game, and
+    Advance(0.01)
+    assertEq(verdicts(), "shown", "no heal: not the racial")
+    assertEq(#lines("outgoing"), 1, "shown at once")
+    -- issue #23: a debug line had tostring(amount), a secret string in the game, and
     -- /btf copy failed on it (table.concat). It says "(hidden amount)" and copies.
     clear() BT.recorded = {}
     Advance(2)
     wound(Secret(30), 32)
     Advance(0.5)
     for i, r in ipairs(BT.recorded) do assert(not issecretvalue(r), "line " .. i .. " is plain text") end
-    assert(table.concat(BT.recorded, "\n"):find("(hidden amount): no heal came for it", 1, true), "the amount says hidden")
+    assert(table.concat(BT.recorded, "\n"):find("(hidden amount): shown", 1, true), "the amount says hidden")
     BT:OpenCopyWindow()
-    assert(BT.copyWindow.edit:GetText():find("no heal came for it", 1, true), "/btf copy shows it")
+    assert(BT.copyWindow.edit:GetText():find("(hidden amount): shown", 1, true), "/btf copy shows it")
     -- and a hidden value that still gets in is left as a note, and the window opens
     BT:Record(Secret("x"))
     BT.recorded[#BT.recorded + 1] = Secret("y")
     BT:OpenCopyWindow()
     local copied = BT.copyWindow.edit:GetText()
     assertEq(select(2, copied:gsub("%(a line with a hidden value%)", "")), 2, "hidden lines: notes in /btf copy")
-    assert(copied:find("no heal came for it", 1, true), "the rest is still there")
+    assert(copied:find("(hidden amount): shown", 1, true), "the rest is still there")
     BT.copyWindow:Hide()
     clear() BT.recorded = {}
     -- a physical hit with a heal on you isn't it
@@ -3419,8 +3420,18 @@ do
     Advance(2)
     grave(Secret(30)) wound(Secret(30), 32) wound(Secret(31), 32)
     Advance(0.5)
-    assertEq(verdicts(), "proc of Touch of the Grave / waiting: Touch of the Grave? / no heal came for it: shown",
-        "one heal: one hit")
+    assertEq(verdicts(), "proc of Touch of the Grave / shown", "one heal: one hit")
+    -- GitHub #58: Thrill of Adventure's heals (2s apart) aren't the racial's, even in a Shadow
+    -- hit's frame: before 1.53.2 the Eye's 2 showed as "Touch of the Grave 2", and the heal as its
+    clear() BT.recorded = {}
+    Advance(2)
+    BT.thrill = { ticks = 1, last = GetTime() - 2 }
+    wound(Secret(2), 32) grave(Secret(20), 1)
+    Advance(0.5)
+    assertEq(verdicts(), "shown", "a Thrill of Adventure heal on its beat doesn't name a Shadow hit")
+    lines("outgoing")
+    assertEq(heals(), 0, "nor is that heal Touch of the Grave's")
+    BT.thrill = nil
     -- not Undead: a Shadow hit and a heal on you stay as they were
     STATE.knownSpells[1260201] = nil
     clear() BT.recorded = {}
@@ -6886,6 +6897,29 @@ do
     Advance(1.3)
     assertEq(#lines("outgoing"), 1, "the Eye's hit before a hidden ability hit: only the ability shows")
     clear()
+    -- GitHub #58 (1.53.2, OdysseaLUL, an Undead rogue): Touch of the Grave made every Shadow hit
+    -- "may be a spell of yours", so the Eye's hit just before or after a spell's hit (Instant
+    -- Poison, Nature) still showed as "2". The racial's drain comes with its heal on you in the
+    -- same frame: with none, it's the Eye's
+    do
+        local wasClass = STATE.class
+        STATE.class, STATE.race = "ROGUE", "Scourge"
+        Advance(2)
+        hiddenOn(2, 32)
+        Advance(0.3)
+        fire("UNIT_COMBAT", "target", "WOUND", "", 55, 8)
+        Advance(1.3)
+        assertEq(#lines("outgoing"), 1, "an Undead rogue: the Eye's hit before Instant Poison is hidden below 5")
+        clear()
+        Advance(2)
+        fire("UNIT_COMBAT", "target", "WOUND", "", 55, 8)
+        Advance(0.2)
+        hiddenOn(2, 32)
+        Advance(1.3)
+        assertEq(#lines("outgoing"), 1, "and just after it")
+        clear()
+        STATE.class, STATE.race = wasClass, nil
+    end
     -- (a warlock's hidden Shadow hit next to an Immolate may be a Shadow spell of theirs: shown)
     do
         local wasClass = STATE.class
@@ -6983,14 +7017,25 @@ do
     Advance(1.3)
     assertEq(#lines("outgoing"), 2, "two hidden Shadow hits with no blow of yours: shown")
     clear()
-    -- An Undead shaman has Touch of the Grave (Shadow): still in doubt
+    -- An Undead shaman has Touch of the Grave (Shadow): with a heal on you in the frame (the
+    -- racial's drain and its heal land together), the two are still in doubt
     STATE.race = "Scourge"
     Advance(3)
     wound(40, 1)
     hiddenOn(300, 32)
     hiddenOn(2, 32)
+    fire("UNIT_COMBAT", "player", "HEAL", "", Secret(300), 1)
     Advance(1.3)
-    assertEq(#lines("outgoing"), 3, "an Undead's two hidden Shadow hits: both shown")
+    assertEq(#lines("outgoing"), 3, "an Undead's two hidden Shadow hits with a heal on them: both shown")
+    clear()
+    -- GitHub #58 (1.53.2, an Undead rogue): with no heal on you, neither can be the racial's.
+    -- Two blows' Eye hits in one frame were in doubt and showed as "2" with "Hide hits below" at 5
+    Advance(3)
+    wound(40, 1)
+    hiddenOn(2, 32)
+    hiddenOn(2, 32)
+    Advance(1.3)
+    assertEq(table.concat(lines("outgoing"), " / "), "40", "an Undead's two Eye hits, no heal: both hidden below 5")
     STATE.race = nil
     STATE.class = wasClass
     clear()

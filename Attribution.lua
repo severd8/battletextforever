@@ -244,7 +244,7 @@ function BT:Resolved(key, at, spellHit)
             if key and e.seal and e.h.key == key and not spellHit then
                 what, spell = "seal", e.seal
             elseif key and e.every and e.h.key == key
-                    and not (spellHit and (e.every.melee or self:SpellsOfSchool(e.every.school))) then
+                    and not (spellHit and (e.every.melee or self:SpellsOfSchool(e.every.school, e.h))) then
                 what, spell = "proc", e.every   -- (gear that adds to every hit: its amount is known)
             elseif not key and e.shield and Unanswered(e.shields, answered) then
                 what, spell = "shield", Unanswered(e.shields, answered)
@@ -2017,7 +2017,10 @@ local CLASS_SCHOOLS = {
     WARLOCK = { [4] = true, [32] = true }, DRUID = { [8] = true, [64] = true },
     SHAMAN = { [4] = true, [8] = true, [16] = true }, PALADIN = { [2] = true },
 }
-function BT:SpellsOfSchool(mask)
+-- h: the hidden hit in doubt. Touch of the Grave only counts with its heal on you in that hit's
+-- own frame (GitHub #58, 1.53.2: an Undead rogue's two Eye hits from one blow and its offhand
+-- swing were both in doubt for the racial with no heal anywhere, and both showed as "2").
+function BT:SpellsOfSchool(mask, h)
     local ok, _, class = false, nil, nil
     if UnitClass then ok, _, class = pcall(UnitClass, "player") end
     local schools = ok and Str(class) and CLASS_SCHOOLS[class]
@@ -2025,8 +2028,8 @@ function BT:SpellsOfSchool(mask)
     for bit, yes in pairs(schools) do
         if yes and mask % (bit * 2) >= bit then return true end
     end
-    -- (Touch of the Grave, the Undead racial, drains with Shadow)
-    if mask % 64 >= 32 and UnitRace then
+    -- (Touch of the Grave, the Undead racial, drains with Shadow, its heal on you in the same frame)
+    if mask % 64 >= 32 and UnitRace and (not h or h.graveHeal) then
         local okRace, _, race = pcall(UnitRace, "player")
         if okRace and Str(race) == "Scourge" then return true end
     end
@@ -2036,6 +2039,11 @@ end
 function BT:EveryHitFor(h, seq, first, last, at)
     local item = self:EveryOn(h)
     if not item then return nil end
+    -- (a heal on you in this hit's frame that may be Touch of the Grave's: kept on the hit, as a
+    -- hit held for a blow (WaitForSwing) is settled in a later frame, Resolved)
+    -- (whether or not another hit in the frame was named after it: which of the two is the
+    -- racial's isn't known, so neither is hidden as the gear's)
+    h.graveHeal = self:GraveHealIn(h.time, true)
     local mask = Num(h.school)
     -- Gear that hurts you too (Thorncursed Grips): its hit on you in this moment is proof, one
     -- for each (GitHub #25, 1.28.3: Windfury's swings gave three hidden Nature hits together, and
@@ -2051,7 +2059,7 @@ function BT:EveryHitFor(h, seq, first, last, at)
     local cast = not item.melee and h.key and self.spellStruck and self.spellStruck[h.key]
     -- (unless your own spells hit with its school: a warlock's unnamed Shadow hit after an Immolate
     -- may be a Shadow spell of theirs, and a big one must never be hidden as the gear's)
-    if cast and h.time - cast >= 0 and h.time - cast <= PROC_TIME and not self:SpellsOfSchool(mask) then
+    if cast and h.time - cast >= 0 and h.time - cast <= PROC_TIME and not self:SpellsOfSchool(mask, h) then
         near = true
     end
     for j = first, last do
@@ -2059,7 +2067,7 @@ function BT:EveryHitFor(h, seq, first, last, at)
         if j ~= at and o.hit and not o.splash and o.kind == "damage"
                 and ((h.key and o.key == h.key) or (not h.key and o.unit == h.unit)) then
             if Num(o.school) == mask and h.secret and o.secret then
-                if self:SpellsOfSchool(mask) then
+                if self:SpellsOfSchool(mask, h) then
                     h.everyUnsure = true   -- (nor does it wait for a swing: WaitForSwing)
                     return nil
                 end
@@ -2077,11 +2085,14 @@ end
 -- Touch of the Grave, the Undead racial on Forever (1.60.x): your attacks and damaging spells
 -- can drain the target, up to 5% of your health, and heal you for as much. It has no cast and
 -- (with the lines hidden) no line, so its hit was shown unnamed and its heal as someone else's.
--- Its two halves land together: a hit of yours of a magic school that nothing else names, with
--- a heal on you within GRAVE_TIME either way, is it. One ID for warriors, paladins and rogues,
--- one for mages, priests and warlocks (their chance is higher).
+-- Its two halves land in the SAME frame (tests/real_fight7.txt, an Undead warlock: hit and heal
+-- both at 555.53): a hit of yours of a magic school that nothing else names, with a heal on you
+-- in its frame, is it. One ID for warriors, paladins and rogues, one for mages, priests and
+-- warlocks (their chance is higher).
+-- Until 1.53.2 a hit waited 0.3s for a heal (GRAVE_TIME), and any heal on you in that time named
+-- it: Thrill of Adventure's heals (2s apart, no name) turned the Cursed Murloc Eye's 2 into
+-- "Touch of the Grave 2", and the Thrill heal into Touch of the Grave's (GitHub #58).
 local TOUCH_OF_THE_GRAVE = { 1260189, 1260201, name = "Touch of the Grave" }
-local GRAVE_TIME = 0.3   -- seconds between its hit on the mob and its heal on you
 
 -- The racial, if you have it: { id, name }
 function BT:GraveSpell()
@@ -2107,74 +2118,38 @@ function BT:GraveOn(h)
     return self:GraveSpell()
 end
 
--- The racial's hit, when its heal on you has already come (in this frame or just before)
-function BT:GraveFor(h)
+-- Whether a heal on you that may be the racial's landed in this frame (at: the frame's time);
+-- anyUsed: even if a hit was already named after it
+function BT:GraveHealIn(at, anyUsed)
     local heal = self.graveHeal
-    if not heal or heal.used or math.abs(h.time - heal.at) > GRAVE_TIME then return nil end
+    return heal ~= nil and (anyUsed or not heal.used) and heal.at == at
+end
+
+-- The racial's hit: its heal on you came in the same frame (the frame is worked out once it's
+-- over, so the heal is known whichever came first)
+function BT:GraveFor(h)
+    if not self:GraveHealIn(h.time) then return nil end
     local grave = self:GraveOn(h)
     if not grave then return nil end
-    heal.used = true
+    self.graveHeal.used = true
     self.graveHit = { at = h.time, spell = grave }
     return grave
 end
 
--- A hit that may be the racial's, with no heal on you yet: held up to GRAVE_TIME for it, then
--- shown as it is. Returns true if it's held.
-function BT:WaitForGrave(h)
-    if not self:GraveOn(h) then return false end
-    self.graveWait = self.graveWait or {}
-    local entry = { h = h }
-    table.insert(self.graveWait, entry)
-    local function over()
-        for i, e in ipairs(BT.graveWait or {}) do
-            if e == entry then
-                table.remove(BT.graveWait, i)
-                local why = BT:ShowUnitHit(h, "hit", nil)
-                if not why then
-                    BT:NoteUnnamed(h)
-                    BT:NoteFought(h.key, h.time)
-                end
-                if BT.db.debug then
-                    BT:Record(("  %s %s: %s"):format(h.unit, AmountText(h.amount), why or "no heal came for it: shown"), h.time)
-                end
-                return
-            end
-        end
-    end
-    if C_Timer and C_Timer.After then C_Timer.After(GRAVE_TIME, over) else over() end
-    return true
-end
-
--- A heal on you landed (UNIT_COMBAT player HEAL): it names a hit waiting for it (WaitForGrave),
--- or one still to be worked out in this frame (GraveFor). Not a heal you cast just then, nor a
--- tick of your heal over time.
+-- A heal on you landed (UNIT_COMBAT player HEAL): it may be the racial's (GraveFor). Not a heal
+-- you cast just then, a tick of your heal over time, nor Thrill of Adventure's on its beat.
 function BT:GraveHealLanded(at, school)
     if self.healCast and math.abs(self.healCast.at - at) <= HEAL_CAST_TIME then return end
     if self.vigilHeal and math.abs(self.vigilHeal.at - at) <= VIGIL_TIME then return end
     if self:SelfHotFor(at, school) then return end
-    local list = self.graveWait
-    local e = list and list[1]
-    if e and at - e.h.time <= GRAVE_TIME then
-        table.remove(list, 1)
-        local grave = self:GraveOn(e.h)
-        if grave then
-            self.graveHit = { at = at, spell = grave }
-            local why = self:ShowUnitHit(e.h, "proc", grave)
-            if not why then self:NoteFought(e.h.key, e.h.time) end
-            if self.db.debug then
-                self:Record(("  %s %s: %s"):format(e.h.unit, AmountText(e.h.amount), why or ("proc of " .. grave.name)),
-                    e.h.time)
-            end
-            return
-        end
-    end
+    if self:ThrillBeat(at) then return end
     self.graveHeal = { at = at }
 end
 
--- The racial's heal on you: the heal that came with its hit
+-- The racial's heal on you: the heal that came with its hit, in the same frame
 function BT:GraveHealFor(at)
     local hit = self.graveHit
-    if hit and math.abs(hit.at - at) <= GRAVE_TIME then
+    if hit and hit.at == at then
         self.graveHit = nil
         return hit.spell
     end
@@ -2676,9 +2651,6 @@ function BT:ResolveFrame(seq, first, last)
                 why = "no heal of yours with it"
             elseif not spell and self:WaitForSwing(h) then
                 why = "waiting: your seal's, your shield's or your gear's?"
-            elseif not spell and self:WaitForGrave(h) then
-                why = "waiting: Touch of the Grave?"
-                h.mine = { what = "hit" }   -- (a splash of its school beside it is still yours)
             elseif what == "cast" and not second and self:HoldFirstPart(h, spell, seq, first, last, i) then
                 why = "waiting: the part for nothing, with the attack still to come?"
             else

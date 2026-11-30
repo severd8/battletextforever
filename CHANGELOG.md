@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.53.2
+
+- **Cursed Murloc Eye's 2 damage is hidden again for Undead players.** With "Hide hits below" set, the Eye's extra 2 Shadow damage still showed now and then for Undead characters. BattleText thought any Shadow hit might be Touch of the Grave, so when two Eye hits landed together, or one came just before or after a spell, it couldn't tell and showed them. Touch of the Grave always heals you in the same moment it hits, so now a Shadow hit with no heal on you is never taken for it, and the Eye's hits are hidden as they should be.
+- **Touch of the Grave no longer grabs other heals.** BattleText waited a moment after a Shadow hit for a heal on you, and any heal in that time counted. Thrill of Adventure's heals often landed then, so the Eye's 2 showed as "Touch of the Grave 2" and the Thrill heal showed as Touch of the Grave. Now only a heal in the very same moment as the hit counts, and Thrill of Adventure's heals never do. Shadow hits also show a little sooner, since nothing waits for a heal any more. (GitHub #58, thanks to OdysseaLUL.)
+
 ## 1.53.1
 
 - **The Start BattleText button no longer keeps coming back, and other people's hits stop showing as yours.** BattleText watches for the game's combat lines stopping mid-fight. It took a stretch of your attacks with no line as proof that they had stopped. But some classes, druids especially, get no line for most of their own attacks, and the count also carried over from one fight to the next. So BattleText wrongly decided the lines were gone: in a group it showed everyone's hits as yours, and the Start button popped up again after the fight. Now it asks the game whether the lines are on, and only acts if they really are off and can't be turned back on. (GitHub #57, thanks to Farsenur, and #60, thanks to onibaku789.)

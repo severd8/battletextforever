@@ -904,6 +904,13 @@ end
 -- (NoteFought), the rest on its beat. Not in dungeons, raids and battlegrounds.
 local THRILL_FIRST_LEAST, THRILL_FIRST_MOST = 0.8, 2.7
 local THRILL_PERIOD, THRILL_SLACK, THRILL_TICKS = 2, 0.35, 5
+-- Whether a heal on you at this time is Thrill of Adventure's next one, on its beat (asked as
+-- the heal lands, before ThrillFor takes it: it isn't Touch of the Grave's, GraveHealLanded)
+function BT:ThrillBeat(at)
+    local t = self.thrill
+    return t ~= nil and t.ticks < THRILL_TICKS and math.abs(at - t.last - THRILL_PERIOD) <= THRILL_SLACK
+end
+
 function BT:ThrillFor(at, school)
     if school and school > 1 then return nil end
     local okIn, inside, kind = pcall(IsInInstance)
