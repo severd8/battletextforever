@@ -8476,6 +8476,21 @@ assertEq(last("outgoing"), "Rejuvenation +41 |cffc9f7ccInvisibly|r",
 Advance(3)
 fire("UNIT_COMBAT", "target", "HEAL", "", 42, 2)
 assert(not tostring(last("outgoing")):find("Rejuvenation +42", 1, true), "a Holy heal on its beat isn't it")
+-- A shaman's Riptide on them (GitHub #59: its ticks never showed): a heal over time with no heal
+-- as it lands, 3s beat, Nature (Wowhead Forever 408521, ranks 1239242/1239243)
+Advance(50)   -- (Rejuvenation's gone: its beat is 3s too)
+STATE.spellNames[408521], STATE.spellNames[1239243] = "Riptide", "Riptide"
+fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-rt-1", 1239243)
+Advance(3)
+fire("UNIT_COMBAT", "target", "HEAL", "", 191, 8)
+assertEq(last("outgoing"), "Riptide +191 |cffc9f7ccInvisibly|r", "your Riptide's tick on a friend, named (GitHub #59)")
+Advance(3)
+fire("UNIT_COMBAT", "target", "HEAL", "", 192, 1)
+assertEq(last("outgoing"), "Riptide +192 |cffc9f7ccInvisibly|r", "its next tick, Physical as its school")
+Advance(1.5)
+fire("UNIT_COMBAT", "target", "HEAL", "", 7, 8)
+assertEq(last("outgoing"), "Riptide +192 |cffc9f7ccInvisibly|r", "a heal off its beat isn't it")
+Advance(50)
 -- Tranquility's heals the same way
 do
     local now = GetTime()

@@ -48,6 +48,9 @@ local PERIODIC_SPELLS = {
     { 589, "Shadow Word: Pain", 3, 32 }, { 2944, "Devouring Plague", 3, 32 }, { 14914, "Holy Fire", 2, 2, true },
     { 8050, "Flame Shock", 3, 4, true },
     { 774, "Rejuvenation", 3, 8, false, true }, { 8936, "Regrowth", 3, 8, true, true }, { 139, "Renew", 3, 2, false, true },
+    -- Riptide (a Forever talent, Wowhead Forever 408521, ranks 1239242/1239243): only heals over
+    -- time, every 3 sec for 15 sec, Nature (GitHub #59: its ticks on a friend never showed)
+    { 408521, "Riptide", 3, 8, false, true },
 }
 -- Damage over time put on by something that flies (a hunter's sting is a shot): its ticks are
 -- timed from when it lands, up to STING_FLIGHT after the cast (CurseForge, 1.24.1: Serpent

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.53.3
+
+- **Riptide's healing now shows.** BattleText didn't know Riptide heals over time, so its ticks on a friend were taken for someone else's heal and never showed in your Healing area, and on yourself they came with no name. Riptide is now known like Renew and Rejuvenation: each tick shows with its name, every 3 seconds while it lasts. (GitHub #59, thanks to hivshinobi-netizen.)
+
 ## 1.53.2
 
 - **Cursed Murloc Eye's 2 damage is hidden again for Undead players.** With "Hide hits below" set, the Eye's extra 2 Shadow damage still showed now and then for Undead characters. BattleText thought any Shadow hit might be Touch of the Grave, so when two Eye hits landed together, or one came just before or after a spell, it couldn't tell and showed them. Touch of the Grave always heals you in the same moment it hits, so now a Shadow hit with no heal on you is never taken for it, and the Eye's hits are hidden as they should be.
