@@ -5505,7 +5505,12 @@ for _, t in ipairs(BT.CONFIG_TABS) do
     tabNames[#tabNames + 1] = t.label
     assert(win.pages[t.key] and win.tabButtons[t.key], "a tab and its page: " .. t.label)
 end
-assertEq(table.concat(tabNames, ", "), "General, Text, Motion, Outgoing, Incoming, Healing, Notifications, Layout, Spells, Colors", "the tabs")
+assertEq(table.concat(tabNames, ", "), "General, Text, Motion, Crits, Outgoing, Incoming, Healing, Notifications, Sounds, Layout, Spells, Colors", "the tabs")
+do   -- (1.58.0: twelve tabs) the last one still fits down the side, above the footer
+    local W = ns.Theme.WINDOW
+    local last = win.tabButtons[BT.CONFIG_TABS[#BT.CONFIG_TABS].key]
+    assert(-last.__pos[2] + last.__size[2] <= W.H - W.HEADER - W.FOOTER, "the last tab fits down the side")
+end
 assertEq(win.currentTab, "general", "it opens on General")
 -- Every page's cards fit above the footer
 for _, t in ipairs(BT.CONFIG_TABS) do
@@ -5552,7 +5557,21 @@ for _, f in ipairs(ALL_FRAMES) do
         end
     end
 end
-assertEq(switches, 69, "the switches are there")
+assertEq(switches, 71, "the switches are there (Low health and Low mana on both Incoming and Sounds, 1.58.0)")
+do   -- The two copies of a switch show the same setting
+    local copies = {}
+    for _, f in ipairs(ALL_FRAMES) do
+        if f.isSwitch and f.key == "warnHealth" and inWindow(f) then copies[#copies + 1] = f end
+    end
+    assertEq(#copies, 2, "Low health on two tabs")
+    local was = BT.db.warnHealth
+    copies[1].__scripts.OnClick(copies[1])
+    assertEq(copies[2]:IsOn(), BT.db.warnHealth, "clicking one turns the other with it")
+    assert(BT.db.warnHealth ~= was, "(and the setting changed)")
+    copies[2].__scripts.OnClick(copies[2])
+    assertEq(copies[1]:IsOn(), was, "and back from the other tab")
+    assertEq(BT.db.warnHealth, was, "(setting back too)")
+end
 -- A switch's label is part of it: its click area stretches over the text
 for _, f in ipairs(ALL_FRAMES) do
     if f.isSwitch and f.key and inWindow(f) then
@@ -10425,10 +10444,11 @@ step("Spanish fits the options window (GitHub #42, Javat00), and card titles are
     BT.config = nil
     BT:BuildConfig()
     local win = BT.config
-    assertEq(english.critOutlineDropdown.__pos[1], 110, "English: the Text tab's lists at their usual place")
+    assertEq(english.critOutlineDropdown.__pos[1], 110, "English: the Crits tab's lists at their usual place")
     local labelRight = 12 + #"Contorno de críticos" * 7
     assert(win.critOutlineDropdown.__pos[1] >= labelRight + 8, "Spanish: they start after \"Contorno de críticos\"")
-    assertEq(win.fontDropdown.__pos[1], win.critOutlineDropdown.__pos[1], "all four lists line up")
+    assertEq(win.critFontDropdown.__pos[1], win.critOutlineDropdown.__pos[1], "both crit lists line up")
+    assertEq(win.fontDropdown.__pos[1], 110, "the Text tab's lists keep their place (short Spanish labels)")
     assert(win.critOutlineDropdown.__pos[1] + 220 <= ns.Theme.WINDOW.PAGE_W - 12, "and stay inside the card")
     -- A sound list with a long label: the label goes on two lines instead of being cut short
     local kill = win.killSoundDropdown

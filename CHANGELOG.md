@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.58.0
+
+- **New Crits tab: every crit setting in one place.** Crit font, crit outline, crit size, smallest crit, where crits show (stay in place, their own box, above their area) and the crit colors were spread over the Text, Motion and Colors tabs. They're all on the Crits tab now.
+- **New Sounds tab: every sound in one place.** The sound volume (was on General), the crit and kill sounds (were on Notifications) and the low health and low mana sounds (were on Incoming) are all on the Sounds tab, each with its switch and its pick of sound. The low health and low mana switches are still on the Incoming tab too, beside the low mana line.
+- Your settings are unchanged; only where you find them moved. Reset colors on the Colors tab now sits under the colors and still resets the crit colors too.
+
 ## 1.57.1
 
 - **Healers: friendly player names stay hidden once you hide them.** BattleText turns on the names over friendly players once, so your heals on players outside your group can show. If you hid them again (Shift-V or the game's options), turning BattleText or "Heals you do" off and on again turned them back on. Now it only turns them on once. To get them back from BattleText, turn "Names over friendly players" off and on again on the Healing tab.

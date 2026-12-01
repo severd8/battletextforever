@@ -52,16 +52,18 @@ The options have the same look as TauntMaster Forever, ToppedOff Forever and Out
 
 | Tab | What's there |
 |---|---|
-| **General** | Show BattleText, move the text areas, hide the game's own numbers, minimap button, remind me to click Start, login message, settings for this character only, sound volume, share settings (export and import). On every tab, beside Close: show sample text, reset positions, reset all |
-| **Text** | Font (a list of 23, plus fonts other addons share through LibSharedMedia), crit font, outline and crit outline (none, thin, thick or shadow), text size, smallest crit, short numbers (12.3k), size by hit, icon zoom |
-| **Motion** | Add up rapid hits, keep Pop numbers apart, time on screen, area height, how long ticks and area hits add up. Crits: crits stay in place, crits in their own box (drag each area's crit box anywhere while the areas are unlocked), crits above their area, crit size (50% to 400%) |
+| **General** | Show BattleText, move the text areas, hide the game's own numbers, minimap button, remind me to click Start, login message, settings for this character only, share settings (export and import). On every tab, beside Close: show sample text, reset positions, reset all |
+| **Text** | Font (a list of 23, plus fonts other addons share through LibSharedMedia), outline (none, thin, thick or shadow), text size, short numbers (12.3k), size by hit, icon zoom |
+| **Motion** | Add up rapid hits, keep Pop numbers apart, time on screen, area height, how long ticks and area hits add up |
+| **Crits** | Everything about crits: crit font, crit outline, crit size (50% to 400%), smallest crit; crits stay in place, crits in their own box (drag each area's crit box anywhere while the areas are unlocked), crits above their area; crit colors for your crits, crit heals and crits on you, each with a switch and its own color |
 | **Outgoing** | Damage, misses, auto attacks, pet, damage shields, name seal hits, icons, names, hide hits below a number, DoTs and area spells, line order; Appearance: size, opacity, movement, alignment, scroll upward and curved scrolling |
-| **Incoming** | Damage, avoids, "(blocked)" on partly blocked hits, power gains, icons, names, damage schools; Warnings: low health and low mana, each with its own sound, and the mana line; Appearance: size, opacity, movement, alignment, scroll upward and curved scrolling |
+| **Incoming** | Damage, avoids, "(blocked)" on partly blocked hits, power gains, icons, names, damage schools; Warnings: low health and low mana (their sounds are on the Sounds tab), and the mana line; Appearance: size, opacity, movement, alignment, scroll upward and curved scrolling |
 | **Healing** | Heals you get, heals you do, show overhealing, icons, names, show who you healed, hide heals below a number, line order; Appearance: size, opacity, movement and scroll upward |
-| **Notifications** | Show: combat, killing blows, experience, reputation, honor, loot, money, skill ups, seals, buffs, ability alerts, combo points, dispels, fight summary, cooldowns ready, interrupts, stealthed (Style: its font, size, color or class color), icons, crit sound and kill sound (each with its own pick of sound). Appearance: size, opacity, movement and scroll upward |
+| **Notifications** | Show: combat, killing blows, experience, reputation, honor, loot, money, skill ups, seals, buffs, ability alerts, combo points, dispels, fight summary, cooldowns ready, interrupts, stealthed (Style: its font, size, color or class color), icons. Appearance: size, opacity, movement and scroll upward |
+| **Sounds** | Sound volume, and every sound with its switch and its own pick of sound: crit, killing blow, low health, low mana |
 | **Layout** | Which area each kind of text shows in: your hits, your misses, heals you do, damage you take, attacks you avoid, heals you get, power gains, notifications. Your hits and misses can also go over the enemy's nameplate, with left/right and up/down sliders |
 | **Spells** | Type a spell's name to put it on your list, then hide it or give it its own color or icon (click its icon to pick another from a grid) |
-| **Colors** | The color of your hits, spells, misses, damage you take, avoids, power gains, heals, notifications, combat and killing blows, experience, loot, seals, buffs, ability alerts, combo points, dispels, low health and low mana. Crit colors: your crits, crit heals and crits on you, each with a switch and its own color; reset colors |
+| **Colors** | The color of your hits, spells, misses, damage you take, avoids, power gains, heals, notifications, combat and killing blows, experience, loot, seals, buffs, ability alerts, combo points, dispels, low health and low mana; reset colors (the crit colors too) |
 
 ### Keybindings
 

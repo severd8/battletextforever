@@ -200,7 +200,7 @@ local function AreaLook(p, y, prefix, curved, enabledIf, offNote)
         function(k) BT.db[style] = k end,
         L["Scroll: lines move up or down the area, one after another. Pop: each one jumps out somewhere in the area "
         .. "and fades. Fountain: thrown up and falling to the side. Horizontal: they slide sideways, away from the "
-        .. "middle. Crits that stay in place (Motion tab) stay put whatever this is."], enabledIf)
+        .. "middle. Crits that stay in place (Crits tab) stay put whatever this is."], enabledIf)
     local function scrolling()
         return (not enabledIf or enabledIf()) and BT:AreaStyle({ def = { prefix = prefix } }) == "scroll"
     end
@@ -345,10 +345,6 @@ local function BuildGeneral(p, refs)
         L["If BattleText couldn't start by itself, a line in chat after your first fight says to click Start BattleText."])
     Setting(card, L["Login message"], 12, -108, "loginMessage",
         L["\"BattleText Forever loaded. Type /btf for options.\" in chat when you log in or /reload."])
-    Slider(card, L["Sound volume"], COL2, -108, "soundVolume", { suffix = "%", step = 5,
-        tip = L["How loud every BattleText sound plays (crit, kill, low health, low mana), with your game's Master "
-            .. "volume on top. The game plays some of its sounds very quietly (Whoosh is nearly silent): here they all "
-            .. "play at the same volume."] })
     local own = T.LabeledSwitch(card, L["Settings for this character only"], COL2, -82)
     own:SetScript("OnClick", function(self)
         BT:SetOwnSettings(not self:IsOn())
@@ -397,52 +393,42 @@ local function BuildGeneral(p, refs)
     refs.exportButton, refs.importButton = export, import
 end
 
-local function BuildText(p, refs)
-    local card = Card(p, L["Font and outline"], 0, 0, PAGE_W, 154)
-    local fontKeys, outlineKeys, outlineNames = {}, {}, {}
-    for _, name in ipairs(BT:FontNames()) do fontKeys[#fontKeys + 1] = name end
-    for _, o in ipairs(BT.OUTLINES) do
-        outlineKeys[#outlineKeys + 1] = o.flags
-        outlineNames[o.flags] = o.name
-    end
-    local function outlineName(flags) return outlineNames[flags] or outlineNames.OUTLINE end
-    local outlineTip = L["None, a thin or thick dark edge round the letters, or a drop shadow instead. "
-        .. "Picking one shows a sample line."]
-
-    -- The lists start after the longest of their labels (Spanish "Contorno de críticos")
-    local rowLabels = { T.RowLabel(card, L["Font"], 12, -30), T.RowLabel(card, L["Outline"], 12, -60),
-        T.RowLabel(card, L["Crit font"], 12, -90), T.RowLabel(card, L["Crit outline"], 12, -120) }
+-- Outlines by name, for the Text and Crits tabs' lists
+local function OutlineName(flags)
+    for _, o in ipairs(BT.OUTLINES) do if o.flags == flags then return o.name end end
+    for _, o in ipairs(BT.OUTLINES) do if o.flags == "OUTLINE" then return o.name end end
+end
+local OUTLINE_TIP = L["None, a thin or thick dark edge round the letters, or a drop shadow instead. "
+    .. "Picking one shows a sample line."]
+-- Where a card's lists start: after the longest of their labels (Spanish "Contorno de críticos")
+local function ListX(labels)
     local dropX = DROP_X
-    for _, fs in ipairs(rowLabels) do
+    for _, fs in ipairs(labels) do
         local w = fs.GetStringWidth and fs:GetStringWidth()
         if type(w) == "number" then dropX = math.max(dropX, 12 + math.ceil(w) + 12) end
     end
+    return dropX
+end
+
+local function BuildText(p, refs)
+    local card = Card(p, L["Font and outline"], 0, 0, PAGE_W, 94)
+    local fontKeys, outlineKeys = {}, {}
+    for _, name in ipairs(BT:FontNames()) do fontKeys[#fontKeys + 1] = name end
+    for _, o in ipairs(BT.OUTLINES) do outlineKeys[#outlineKeys + 1] = o.flags end
+
+    -- The lists start after the longest of their labels
+    local dropX = ListX({ T.RowLabel(card, L["Font"], 12, -30), T.RowLabel(card, L["Outline"], 12, -60) })
     refs.fontDropdown = Dropdown(card, dropX, -30, 220, fontKeys, function(k) k = BT:FontShown(k) return k == "Default" and L["Default"] or k end, "font",
         function(name) BT:SetFont(name) end, L["The letters of every line. Picking one shows a sample line in it. "
         .. "Fonts your other addons share (through LibSharedMedia, like many UI packs) are at the end of the list. "
         .. "On a Russian, Korean or Chinese game, only the fonts that have its letters are listed."])
     refs.fontDropdown.menuScroll = 20 * 12   -- twelve rows, then it scrolls
-    refs.outlineDropdown = Dropdown(card, dropX, -60, 220, outlineKeys, outlineName, "outline",
-        function(flags) BT:SetOutline("outline", flags) end, L["Normal lines: %s"]:format(outlineTip))
-    local critFontKeys = { "" }
-    for _, k in ipairs(fontKeys) do critFontKeys[#critFontKeys + 1] = k end
-    refs.critFontDropdown = Dropdown(card, dropX, -90, 220, critFontKeys, function(k)
-            if k == "" then return L["Same as other lines"] end
-            k = BT:FontShown(k)
-            return k == "Default" and L["Default"] or k
-        end, "critFont", function(name) BT:SetCritFont(name) end,
-        L["A font of their own for crits, so they stand out from the rest. Picking one shows a crit in it."])
-    refs.critFontDropdown.menuScroll = 20 * 12
-    refs.critOutlineDropdown = Dropdown(card, dropX, -120, 220, outlineKeys, outlineName, "critOutline",
-        function(flags) BT:SetOutline("critOutline", flags) end, L["Crits: %s"]:format(outlineTip))
+    refs.outlineDropdown = Dropdown(card, dropX, -60, 220, outlineKeys, OutlineName, "outline",
+        function(flags) BT:SetOutline("outline", flags) end, L["Normal lines: %s"]:format(OUTLINE_TIP))
 
-    local size = Card(p, L["Size"], 0, -164, PAGE_W, 164)
+    local size = Card(p, L["Size"], 0, -104, PAGE_W, 164)
     Slider(size, L["Text size"], 12, -30, "fontSize",
         { tip = L["The size of normal lines. Each area can make its own bigger or smaller (Appearance, on its tab)."] })
-    Slider(size, L["Smallest crit"], COL2, -30, "minCrit", { step = 10, zero = L["Off"],
-        tip = L["A crit for less than this shows as a normal line: normal size, no crit outline, it doesn't hold "
-            .. "in place and it plays no crit sound, so only the big ones stand out. A number the game hides "
-            .. "still shows as a crit. Off: every crit stands out."] })
     Setting(size, L["Short numbers"], 12, -82, "shortNumbers",
         L["Big numbers in short: 12,345 shows as 12.3k, 1,234,567 as 1.2m. Below 10,000 they stay as they are."])
     Setting(size, L["Size by hit"], COL2, -82, "sizeByHit",
@@ -450,7 +436,7 @@ local function BuildText(p, refs)
         .. "a smaller one smaller (down to three quarters). A number the game hides keeps the usual size."])
     Setting(size, L["Icon zoom"], 12, -108, "iconZoom",
         L["Crops the thin border round spell and item icons, so the picture fills its square and looks bigger."])
-    CardNote(size, L["Crit size and where crits show are on the Motion tab."], -136)
+    CardNote(size, L["Everything about crits (font, size, where they show, colors) is on the Crits tab."], -136)
 end
 
 local function BuildMotion(p)
@@ -474,7 +460,32 @@ local function BuildMotion(p)
     CardNote(card, L["How each area's lines move (Scroll, Pop, Fountain or Horizontal), which way, and whether they "
         .. "curve, is under Appearance on that area's own tab."], -156)
 
-    local crits = Card(p, L["Crits"], 0, -206, PAGE_W, 150)
+end
+
+-- Everything about crits on one tab (1.58.0): their look, where they show and their colors
+local function BuildCrits(p, refs)
+    local look = Card(p, L["Crit look"], 0, 0, PAGE_W, 140)
+    local fontKeys, outlineKeys = { "" }, {}
+    for _, name in ipairs(BT:FontNames()) do fontKeys[#fontKeys + 1] = name end
+    for _, o in ipairs(BT.OUTLINES) do outlineKeys[#outlineKeys + 1] = o.flags end
+    local dropX = ListX({ T.RowLabel(look, L["Crit font"], 12, -30), T.RowLabel(look, L["Crit outline"], 12, -60) })
+    refs.critFontDropdown = Dropdown(look, dropX, -30, 220, fontKeys, function(k)
+            if k == "" then return L["Same as other lines"] end
+            k = BT:FontShown(k)
+            return k == "Default" and L["Default"] or k
+        end, "critFont", function(name) BT:SetCritFont(name) end,
+        L["A font of their own for crits, so they stand out from the rest. Picking one shows a crit in it."])
+    refs.critFontDropdown.menuScroll = 20 * 12
+    refs.critOutlineDropdown = Dropdown(look, dropX, -60, 220, outlineKeys, OutlineName, "critOutline",
+        function(flags) BT:SetOutline("critOutline", flags) end, L["Crits: %s"]:format(OUTLINE_TIP))
+    Slider(look, L["Crit size"], 12, -94, "critScale", { suffix = "%", step = 10,
+        tip = L["Crits, as a percent of the text size."] })
+    Slider(look, L["Smallest crit"], COL2, -94, "minCrit", { step = 10, zero = L["Off"],
+        tip = L["A crit for less than this shows as a normal line: normal size, no crit outline, it doesn't hold "
+            .. "in place and it plays no crit sound, so only the big ones stand out. A number the game hides "
+            .. "still shows as a crit. Off: every crit stands out."] })
+
+    local crits = Card(p, L["Where crits show"], 0, -150, PAGE_W, 124)
     Setting(crits, L["Crits stay in place"], 12, -30, "sticky",
         L["Critical hits jump out and stay in place for a moment instead of moving with the rest, "
         .. "whatever the area's movement."])
@@ -482,14 +493,31 @@ local function BuildMotion(p)
         L["Each area's crits hold in a box of their own that you can put anywhere. Turn on \"Move the text areas\" "
         .. "(General) and drag that area's crit box, or click it and use the arrow keys. Moving an area takes "
         .. "its crit box along. Needs Crits stay in place."], function() return BT.db.sticky end)
-    Slider(crits, L["Crit size"], 12, -64, "critScale", { suffix = "%", step = 10,
-        tip = L["Crits, as a percent of the text size."] })
-    Setting(crits, L["Crits above their area"], COL2, -66, "critsAbove",
+    Setting(crits, L["Crits above their area"], 12, -56, "critsAbove",
         L["Crits that stay in place hold just above their area, clear of the lines scrolling through it. "
         .. "Off: halfway down a side area, beside its lines. A crit box you've moved stays where you put it. "
         .. "Needs Crits stay in place."], function() return BT.db.sticky end)
     CardNote(crits, L["With \"Move the text areas\" on, each area's crit box shows where its crits hold: drag it "
-        .. "anywhere. Reset positions puts them back."], -112)
+        .. "anywhere. Reset positions puts them back."], -84)
+
+    -- Crits in colors of their own (GitHub #56; heals and crits on you since 1.52.0): a switch,
+    -- its name and right after it the color it turns on, so the two read as one
+    local colors = Card(p, L["Crit colors"], 0, -284, PAGE_W, 92)
+    local list = {
+        { "critColor", "crit", L["Your crits"], L["Your crits (melee, abilities and spells) show in this color, "
+            .. "over their school's color and the Spells tab's. Your pet's crits keep theirs."] },
+        { "healCritColor", "healCrit", L["Crit heals"], L["Crit heals, yours and the ones you get, show in this color."] },
+        { "inCritColor", "inCrit", L["Crits on you"], L["Crits and crushing blows on you show in this color, over their "
+            .. "school's color."] },
+    }
+    for i, c in ipairs(list) do
+        local x, y = (i % 2 == 1) and 12 or COL2, -30 - math.floor((i - 1) / 2) * 26
+        local tip = c[4] .. " " .. L["Off: their usual color. Crits below \"Smallest crit\" (above) always keep it."]
+        local sw = Setting(colors, c[3], x, y + 2, c[1], tip)
+        local at = AfterLabel(sw, x, 0, x + 240, 0)
+        local b = Swatch(colors, "", at, y, c[2])
+        T.Tooltip(b, c[3], L["Click to pick a color. It shows while the switch beside it is on."])
+    end
 end
 
 local function BuildOutgoing(p)
@@ -536,6 +564,15 @@ local function SoundName(k) return BT:SoundName(k) end
 local PICK_TIP = L["Picking a sound plays it. If this game doesn't have it, chat says so. Sounds your other addons share "
     .. "(through LibSharedMedia) are at the end of the list."]
 
+-- Every sound and how loud they play, on one tab (1.58.0). The low health and low mana switches are
+-- the same settings as on the Incoming tab (the warning's text goes with them).
+local LOW_HEALTH_TIP = L["\"Low health!\" and a sound when your health drops to 35%. It warns again once you've healed "
+    .. "back up. The game hides your health from addons, so this goes by its own warning, the red screen edges: it "
+    .. "can't warn if you've turned those off in the game's options, or while the map is open in a fight."]
+local LOW_MANA_TIP = L["\"Low mana!\" and a sound when your mana drops to the line set on the Incoming tab. It warns "
+    .. "again once your mana is 10% above it. If the game hides your mana from addons (it does for some players), "
+    .. "BattleText can't tell when it drops, so instead a steady \"Low mana\" shows above the notifications while "
+    .. "you're under the line, with no sound."]
 local function BuildIncoming(p, refs)
     local card = Card(p, L["What happens to you"], 0, 0, PAGE_W, 142)
     Setting(card, L["Damage"], 12, -30, "inDamage", L["The damage you take."])
@@ -552,23 +589,8 @@ local function BuildIncoming(p, refs)
         .. "purple), so you know when to use a Shadow Ward or a resistance potion. Physical hits stay in the "
         .. "damage color."], function() return BT.db.inDamage end)
     local warn = Card(p, L["Warnings"], 0, -152, PAGE_W, 106)
-    local lowHealth = Setting(warn, L["Low health"], 12, -32, "warnHealth",
-        L["\"Low health!\" and a sound when your health drops to 35%. It warns again once you've healed back up. "
-        .. "The game hides your health from addons, so this goes by its own warning, the red screen edges: it can't "
-        .. "warn if you've turned those off in the game's options, or while the map is open in a fight. "
-        .. "Pick the sound in the list beside it."])
-    local dx, dw = AfterLabel(lowHealth, 12, 130, 256, 80)
-    refs.lowHealthDropdown = Dropdown(warn, dx, -30, dw, SoundKeys(), SoundName, "lowHealthSound",
-        function(k) BT:SetAlertSound("lowHealth", k) end, PICK_TIP, function() return BT.db.warnHealth end)
-    local lowMana = Setting(warn, L["Low mana"], COL2, -32, "warnMana",
-        L["\"Low mana!\" and a sound when your mana drops to the line below. It warns again once your mana is 10% "
-        .. "above it. Pick the sound in the list beside it. If the game hides your mana from addons (it does for "
-        .. "some players), BattleText can't tell when it drops, so instead a steady \"Low mana\" shows above the "
-        .. "notifications while you're under the line, with no sound."])
-    dx, dw = AfterLabel(lowMana, COL2, COL2 + 118, COL2 + 244, 80)
-    refs.lowManaDropdown = Dropdown(warn, dx, -30, dw, SoundKeys(), SoundName, "lowManaSound",
-        function(k) BT:SetAlertSound("lowMana", k) end, PICK_TIP, function() return BT.db.warnMana end)
-    refs.lowHealthDropdown.menuScroll, refs.lowManaDropdown.menuScroll = 20 * 12, 20 * 12
+    Setting(warn, L["Low health"], 12, -32, "warnHealth", LOW_HEALTH_TIP .. " " .. L["Pick its sound on the Sounds tab."])
+    Setting(warn, L["Low mana"], COL2, -32, "warnMana", LOW_MANA_TIP .. " " .. L["Pick its sound on the Sounds tab."])
     T.Note(warn, L["Low health goes by the game's red screen edges, at 35% health."], 12, -62, COL2 - 36)
     Slider(warn, L["Low mana at"], COL2, -66, "lowManaAt", { suffix = "%", step = 5,
         enabledIf = function() return BT.db.warnMana end,
@@ -622,7 +644,7 @@ local STEALTH_TIP = L["A steady \"Stealthed\" while you're in stealth or prowlin
     .. "anywhere, turn on \"Move the text areas\" (General) and drag its box."]
 
 local function BuildNotifications(p, refs)
-    local card = Card(p, L["Show"], 0, 0, PAGE_W, 284)
+    local card = Card(p, L["Show"], 0, 0, PAGE_W, 258)
     Setting(card, L["Combat"], 12, -30, "nCombat", L["+Combat and -Combat as you enter and leave a fight."])
     Setting(card, L["Killing blows"], COL2, -30, "nKill",
         L["\"Killing blow!\" when your hit kills. Alone: a mob you've been hitting that dies right after a hit "
@@ -674,30 +696,52 @@ local function BuildNotifications(p, refs)
     Setting(extras, L["Interrupts"], COL2, -212, "nInterrupts",
         L["\"Interrupted Frostbolt\" when you or your pet stop an enemy's cast. If the game hides who stopped it, "
         .. "BattleText goes by your interrupt (Kick, Pummel, Counterspell...) landing just as your target's cast stopped."])
-    local stealth = Setting(extras, L["Stealthed"], COL2, -264, "nStealth", STEALTH_TIP)
+    local stealth = Setting(extras, L["Stealthed"], COL2, -238, "nStealth", STEALTH_TIP)
     -- (its look, in a small window of its own: the page has no room for it, 1.53.0)
     local sx = AfterLabel(stealth, COL2, COL2 + 118, COL2 + 244, 80)
     local style = FlatButton(extras, L["Style"], 80, 18)
-    style:SetPoint("TOPLEFT", sx, -262)
+    style:SetPoint("TOPLEFT", sx, -236)
     style:SetScript("OnClick", function() BT:OpenStealthStyle() end)
     T.Tooltip(style, L["Stealthed"], L["The sign's font, size and color, and how to put it anywhere."])
     refs.stealthStyleButton = style
-    Setting(extras, L["Icons"], 12, -264, "nIcons",
+    Setting(extras, L["Icons"], 12, -238, "nIcons",
         L["Shows the icon beside loot, skill ups, seals, buffs, ability alerts, cooldowns, interrupts and dispels."],
         Either("nLoot", "nSkill", "nSeals", "nBuffs", "nAlerts", "nDispels", "nCooldowns", "nInterrupts"))
+    AreaLook(p, -268, "n", false, function() return BT:AreaUsed("notify") end, L["Nothing shows here (Layout tab)"])
+end
+
+local function BuildSounds(p, refs)
+    local card = Card(p, L["Sounds"], 0, 0, PAGE_W, 176)
+    Slider(card, L["Sound volume"], 12, -30, "soundVolume", { suffix = "%", step = 5,
+        tip = L["How loud every BattleText sound plays (crit, kill, low health, low mana), with your game's Master "
+            .. "volume on top. The game plays some of its sounds very quietly (Whoosh is nearly silent): here they all "
+            .. "play at the same volume."] })
     local soundKeys, soundName, pickTip = SoundKeys(), SoundName, PICK_TIP
-    local critSound = Setting(extras, L["Crit sound"], 12, -238, "soundCrit", L["A sound when you crit. Pick it in the list beside it."])
+    local critSound = Setting(card, L["Crit sound"], 12, -84, "soundCrit", L["A sound when you crit. Pick it in the list beside it."])
     local dx, dw = AfterLabel(critSound, 12, 130, 256, 80)
-    refs.critSoundDropdown = Dropdown(extras, dx, -236, dw, soundKeys, soundName, "critSound",
+    refs.critSoundDropdown = Dropdown(card, dx, -82, dw, soundKeys, soundName, "critSound",
         function(k) BT:SetAlertSound("crit", k) end, pickTip)
-    local killSound = Setting(extras, L["Kill sound"], COL2, -238, "soundKill",
+    local killSound = Setting(card, L["Kill sound"], COL2, -84, "soundKill",
         L["A sound on your killing blows (alone; in a group only when the game lets BattleText read its combat "
         .. "lines). Pick it in the list beside it."])
     dx, dw = AfterLabel(killSound, COL2, COL2 + 118, COL2 + 244, 80)
-    refs.killSoundDropdown = Dropdown(extras, dx, -236, dw, soundKeys, soundName, "killSound",
+    refs.killSoundDropdown = Dropdown(card, dx, -82, dw, soundKeys, soundName, "killSound",
         function(k) BT:SetAlertSound("kill", k) end, pickTip)
-    refs.critSoundDropdown.menuScroll, refs.killSoundDropdown.menuScroll = 20 * 12, 20 * 12
-    AreaLook(p, -294, "n", false, function() return BT:AreaUsed("notify") end, L["Nothing shows here (Layout tab)"])
+    local lowHealth = Setting(card, L["Low health"], 12, -112, "warnHealth",
+        LOW_HEALTH_TIP .. " " .. L["Pick the sound in the list beside it."])
+    dx, dw = AfterLabel(lowHealth, 12, 130, 256, 80)
+    refs.lowHealthDropdown = Dropdown(card, dx, -110, dw, soundKeys, soundName, "lowHealthSound",
+        function(k) BT:SetAlertSound("lowHealth", k) end, pickTip, function() return BT.db.warnHealth end)
+    local lowMana = Setting(card, L["Low mana"], COL2, -112, "warnMana",
+        LOW_MANA_TIP .. " " .. L["Pick the sound in the list beside it."])
+    dx, dw = AfterLabel(lowMana, COL2, COL2 + 118, COL2 + 244, 80)
+    refs.lowManaDropdown = Dropdown(card, dx, -110, dw, soundKeys, soundName, "lowManaSound",
+        function(k) BT:SetAlertSound("lowMana", k) end, pickTip, function() return BT.db.warnMana end)
+    for _, d in ipairs({ refs.critSoundDropdown, refs.killSoundDropdown, refs.lowHealthDropdown, refs.lowManaDropdown }) do
+        d.menuScroll = 20 * 12
+    end
+    CardNote(card, L["Each switch turns its sound on. Low health and Low mana also show their warning; the low mana "
+        .. "line is on the Incoming tab."], -142)
 end
 
 -- Which area each kind of text shows in. Areas are named for where they start on screen.
@@ -736,7 +780,7 @@ end
 
 local function BuildColors(p)
     local rows = math.ceil(#BT.COLOR_CHOICES / 2)
-    local colorsH = 40 + rows * 26 + 26
+    local colorsH = 40 + rows * 26 + 26 + 30
     local card = Card(p, L["Colors"], 0, 0, PAGE_W, colorsH)
     for i, choice in ipairs(BT.COLOR_CHOICES) do
         local col, row = (i - 1) % 2, math.floor((i - 1) / 2)
@@ -745,26 +789,8 @@ local function BuildColors(p)
     CardNote(card, L["Spells that do Holy, Fire, Nature, Frost, Shadow or Arcane damage keep their school's color."],
         -34 - rows * 26)
 
-    -- Crits in colors of their own (GitHub #56; heals and crits on you since 1.52.0): a switch,
-    -- its name and right after it the color it turns on, so the two read as one
-    local crits = Card(p, L["Crit colors"], 0, -colorsH - 10, PAGE_W, 92)
-    local list = {
-        { "critColor", "crit", L["Your crits"], L["Your crits (melee, abilities and spells) show in this color, "
-            .. "over their school's color and the Spells tab's. Your pet's crits keep theirs."] },
-        { "healCritColor", "healCrit", L["Crit heals"], L["Crit heals, yours and the ones you get, show in this color."] },
-        { "inCritColor", "inCrit", L["Crits on you"], L["Crits and crushing blows on you show in this color, over their "
-            .. "school's color."] },
-    }
-    for i, c in ipairs(list) do
-        local x, y = (i % 2 == 1) and 12 or COL2, -30 - math.floor((i - 1) / 2) * 26
-        local tip = c[4] .. " " .. L["Off: their usual color. Crits below \"Smallest crit\" (Text tab) always keep it."]
-        local sw = Setting(crits, c[3], x, y + 2, c[1], tip)
-        local at = AfterLabel(sw, x, 0, x + 240, 0)
-        local b = Swatch(crits, "", at, y, c[2])
-        T.Tooltip(b, c[3], L["Click to pick a color. It shows while the switch beside it is on."])
-    end
-    local reset = FlatButton(crits, L["Reset colors"], 120)
-    reset:SetPoint("TOPLEFT", COL2, -54)
+    local reset = FlatButton(card, L["Reset colors"], 120)
+    reset:SetPoint("TOPLEFT", 12, -34 - rows * 26 - 28)
     reset:SetScript("OnClick", function()
         BT:Confirm(L["Put every text color back to how it started?"], L["Reset colors"], function()
             wipe(BT.db.colors)
@@ -772,7 +798,7 @@ local function BuildColors(p)
             BT:RefreshConfig()
         end)
     end)
-    T.Tooltip(reset, nil, L["Every color on this tab back to how it started."])
+    T.Tooltip(reset, nil, L["Every text color back to how it started, the crit colors on the Crits tab too."])
 end
 
 -- Spells you hide, recolor or give an icon: type a name and Add; each one on the list has its icon
@@ -923,10 +949,12 @@ local TABS = {
     { key = "general",  label = L["General"],       icon = "Interface\\Icons\\INV_Misc_Gear_01",                build = BuildGeneral },
     { key = "text",     label = L["Text"],          icon = "Interface\\Icons\\INV_Misc_Note_01",                build = BuildText },
     { key = "scroll",   label = L["Motion"],        icon = "Interface\\Icons\\INV_Misc_Spyglass_03",            build = BuildMotion },
+    { key = "crits",    label = L["Crits"],         icon = "Interface\\Icons\\Ability_Rogue_Eviscerate",        build = BuildCrits },
     { key = "outgoing", label = L["Outgoing"],      icon = "Interface\\Icons\\INV_Sword_04",                    build = BuildOutgoing },
     { key = "incoming", label = L["Incoming"],      icon = "Interface\\Icons\\Ability_Warrior_DefensiveStance", build = BuildIncoming },
     { key = "healing",  label = L["Healing"],       icon = "Interface\\Icons\\Spell_Holy_Heal",                 build = BuildHealing },
     { key = "notify",   label = L["Notifications"], icon = "Interface\\Icons\\INV_Misc_Bag_08",                 build = BuildNotifications },
+    { key = "sounds",   label = L["Sounds"],        icon = "Interface\\Icons\\Ability_Warrior_BattleShout",     build = BuildSounds },
     { key = "layout",   label = L["Layout"],        icon = "Interface\\Icons\\INV_Misc_Map_01",                 build = BuildLayout },
     { key = "spells",   label = L["Spells"],        icon = "Interface\\Icons\\INV_Misc_Book_09",                build = BuildSpells },
     { key = "colors",   label = L["Colors"],        icon = "Interface\\Icons\\INV_Misc_Gem_Variety_01",         build = BuildColors },
@@ -1075,7 +1103,7 @@ function BT:OpenStealthStyle()
             end, "stealthFont", function(name)
                 BT.db.stealthFont = name
                 BT:UpdateStealthSign()
-            end, L["The sign's letters. Same as crits: the crit font on the Text tab."], on)
+            end, L["The sign's letters. Same as crits: the crit font on the Crits tab."], on)
         f.fontDropdown.menuScroll = 20 * 12
         Slider(card, L["Size"], 12, -64, "stealthSize", { suffix = L[" px"], enabledIf = on,
             tip = L["How big the sign is. It doesn't change with the text or crit size."] })
