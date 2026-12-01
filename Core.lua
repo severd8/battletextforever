@@ -44,6 +44,7 @@ BT.TEXT_COLORS = {
     healCrit  = { 0.85, 1.00, 0.30 },   -- crit heals, with "Crit heals" on (db.healCritColor)
     inCrit    = { 1.00, 0.20, 0.60 },   -- crits on you, with "Crits on you" on (db.inCritColor)
     stealth   = { 1.00, 0.85, 0.40 },   -- the "Stealthed" sign (Stealthed tab; the notifications' color until 1.53.0)
+    pet       = { 0.95, 0.60, 0.95 },   -- your pet's and hawks' hits, with "Pet in its own color" on (db.petColor)
 }
 -- What they start as; db.colors holds the ones you've changed (ApplyColors)
 BT.DEFAULT_COLORS = {}
@@ -138,6 +139,8 @@ local DEFAULTS = {
     outStyle = "scroll", inStyle = "scroll", healStyle = "scroll", nStyle = "scroll",
     outDamage = true, outHeals = true, outMisses = true, outPet = true, outShields = true,
     outSeals = true,          -- name a seal's hit beside your swing
+    petTag = true,            -- your pet's hits marked with its name ("(Fluffy)"), a hawk's with "(Hawk)" (GitHub #76)
+    petColor = false,         -- your pet's and hawks' hits and misses in TEXT_COLORS.pet (GitHub #76)
     outSwings = true,         -- your auto attacks (white swings)
     outTicks = true,          -- the ticks of your DoTs and lingering area spells (Consecration, Blizzard...)
     shieldAmounts = {},       -- learned: what each damage shield of yours hits for (by its name)

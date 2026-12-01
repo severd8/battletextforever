@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.59.0
+
+- **Hide your pet's name from its hits.** New "Show pet name" switch in the new Your pet card on the Colors tab. Turn it off and your pet's hits show as just the number, without "(Fluffy)" in front, and a hunter's hawks without "(Hawk)". On by default, so nothing changes unless you turn it off. The fight summary still lists your pet's hits under its name.
+- **Your pet's hits in a color of their own.** New "Pet in its own color" switch with its color square, beside it. Your pet's and hawks' hits and misses then show in that color, so you can tell them apart from yours at a glance, with or without the name. Off by default. A color you gave a spell on the Spells tab still wins. Thanks to vitamanic for the idea (GitHub #76).
+
 ## 1.58.0
 
 - **New Crits tab: every crit setting in one place.** Crit font, crit outline, crit size, smallest crit, where crits show (stay in place, their own box, above their area) and the crit colors were spread over the Text, Motion and Colors tabs. They're all on the Crits tab now.

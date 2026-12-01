@@ -2831,7 +2831,7 @@ function BT:ShowUnitHit(h, what, spell, area)
     local name
     icon, name = self:SpellParts(h.kind == "heal" and "heal" or "out", icon, spellName)
     -- The text before the number and after it, in the order you set (Line order)
-    local pre, post = self:LineParts(h.kind == "heal" and "healFormat" or "outFormat", icon, name, petSwing)
+    local pre, post = self:LineParts(h.kind == "heal" and "healFormat" or "outFormat", icon, name, self:PetMark(petSwing))
     if h.kind == "damage" then
         if what == "shield" and not db.outShields then return "damage shields are turned off" end
         if not db.outDamage then return "damage is turned off" end
@@ -2841,7 +2841,7 @@ function BT:ShowUnitHit(h, what, spell, area)
         local mask = Num(h.school)
         local color = (rule and rule.color) or MASK_COLORS[mask or 1]
             or ((spellName or (mask and mask ~= 1)) and C.spell) or C.melee
-        if not petSwing then color = self:OutCritColor(color, h.crit, h.n) end
+        if petSwing then color = self:PetHitColor(color, rule) else color = self:OutCritColor(color, h.crit, h.n) end
         local note = FLAG_NOTES[h.flag or ""]
         note = note and (" |cffb0b0b0(" .. self:HitNote(note) .. ")|r") or ""
         if self:BigCrit(h.crit, h.n) and db.soundCrit then self:PlayAlert("crit") end
@@ -2878,7 +2878,8 @@ function BT:ShowUnitHit(h, what, spell, area)
         -- A wound for nothing says how in its flag; a plain miss has none
         local how = h.action
         if how == "WOUND" then how = (h.flag and MISS_TEXT[h.flag]) and h.flag or "MISS" end
-        self:Emit(self:Area("OutMisses"), pre .. MissText(how) .. post, C.miss, { unit = h.unit })
+        self:Emit(self:Area("OutMisses"), pre .. MissText(how) .. post,
+            petSwing and self:PetHitColor(C.miss, rule) or C.miss, { unit = h.unit })
     end
     return nil
 end

@@ -63,7 +63,7 @@ The options have the same look as TauntMaster Forever, ToppedOff Forever and Out
 | **Sounds** | Sound volume, and every sound with its switch and its own pick of sound: crit, killing blow, low health, low mana |
 | **Layout** | Which area each kind of text shows in: your hits, your misses, heals you do, damage you take, attacks you avoid, heals you get, power gains, notifications. Your hits and misses can also go over the enemy's nameplate, with left/right and up/down sliders |
 | **Spells** | Type a spell's name to put it on your list, then hide it or give it its own color or icon (click its icon to pick another from a grid) |
-| **Colors** | The color of your hits, spells, misses, damage you take, avoids, power gains, heals, notifications, combat and killing blows, experience, loot, seals, buffs, ability alerts, combo points, dispels, low health and low mana; reset colors (the crit colors too) |
+| **Colors** | The color of your hits, spells, misses, damage you take, avoids, power gains, heals, notifications, combat and killing blows, experience, loot, seals, buffs, ability alerts, combo points, dispels, low health and low mana; reset colors (the crit colors too); Your pet: show pet name, pet in its own color |
 
 ### Keybindings
 

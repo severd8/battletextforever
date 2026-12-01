@@ -180,6 +180,20 @@ function BT:PetLabel()
     return "(" .. self:PetName() .. ") "
 end
 
+-- The mark a line of your pet's (or hawk's) shows: label ("(Fluffy) ", "(Hawk) "), or nothing with
+-- "Show pet name" off (GitHub #76). The fight summary keeps the label either way.
+function BT:PetMark(label)
+    if not label or self.db.petTag == false then return "" end
+    return label
+end
+
+-- The color of a hit or miss of your pet's (or hawk's): its own with "Pet in its own color" on
+-- (GitHub #76), else the usual one. A color the Spells tab gives the spell still wins.
+function BT:PetHitColor(color, rule)
+    if self.db.petColor and not (rule and rule.color) then return self.TEXT_COLORS.pet end
+    return color
+end
+
 -- Your pet's line: the one who did it is your pet (the line's link says who)
 function BT:IsPetLine(info)
     if info.fromMe or not info.srcGUID or not UnitGUID then return false end
@@ -566,7 +580,8 @@ function BT:ShowCombat(info)
     local pet = not mine and self:IsPetLine(info)
     local petTag = pet and self:PetLabel() or ""
     -- Your line: the text before its number and after it, in the order you set
-    local outPre, outPost = self:LineParts(info.kind == "heal" and "healFormat" or "outFormat", icon, name, petTag)
+    local outPre, outPost = self:LineParts(info.kind == "heal" and "healFormat" or "outFormat", icon, name,
+        self:PetMark(pet and petTag))
 
     if info.kind == "damage" then
         if not info.amount then return false end
@@ -598,6 +613,7 @@ function BT:ShowCombat(info)
             if self:BigCrit(info.crit, info.amount) and db.soundCrit then self:PlayAlert("crit") end
             local color = (rule and rule.color) or (info.spell and (self:SchoolColor(info.unit) or C.spell)) or C.melee
             if mine then color = self:OutCritColor(color, info.crit, info.amount) end
+            if pet then color = self:PetHitColor(color, rule) end
             self:Emit(self:Area("OutDamage"), outPre .. Commas(info.amount) .. outPost .. Partials(info), color, {
                 crit = info.crit,
                 key = (pet and "pet:" or "") .. (info.periodic and "tick:" or "") .. (info.spellId or info.spell or "melee"),
@@ -661,7 +677,8 @@ function BT:ShowCombat(info)
             if mine and (info.melee or self:IsRangedName(info.spell)) and not db.outSwings then return true end
             local rule = self:SpellRule(info.spell)
             if rule and rule.hide then return true end
-            if db.outMisses then self:Emit(self:Area("OutMisses"), outPre .. word .. outPost, C.miss, { guid = info.destGUID }) end
+            local color = pet and self:PetHitColor(C.miss, rule) or C.miss
+            if db.outMisses then self:Emit(self:Area("OutMisses"), outPre .. word .. outPost, color, { guid = info.destGUID }) end
             return true
         end
     elseif info.kind == "energize" then

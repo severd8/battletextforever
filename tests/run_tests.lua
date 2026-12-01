@@ -5557,7 +5557,7 @@ for _, f in ipairs(ALL_FRAMES) do
         end
     end
 end
-assertEq(switches, 71, "the switches are there (Low health and Low mana on both Incoming and Sounds, 1.58.0)")
+assertEq(switches, 73, "the switches are there (Low health and Low mana on both Incoming and Sounds, 1.58.0; Show pet name and Pet in its own color, 1.59.0)")
 do   -- The two copies of a switch show the same setting
     local copies = {}
     for _, f in ipairs(ALL_FRAMES) do
@@ -7628,6 +7628,95 @@ do
     assertEq(#BT.hawks, 2, "two hawks out at most")
     STATE.pet, STATE.unit.pet, STATE.unit.mobA.target = false, nil, "me"
     SetIcons(false)
+    BT.hands, BT.meleeAt, BT.swungAt, BT.hawks, BT.petName, BT.flying = nil, nil, nil, nil, nil, nil
+    BT.db.merge = true
+    clear()
+end
+
+step("your pet's hits without its name, and in a color of their own (GitHub #76)")
+-- vitamanic: "the ability to disable having the (pet) and (hawk) text in front of their damage ...
+-- and INSTEAD differentiate it through its own custom color."
+do
+    STATE.who.target = "mobA"
+    freshFight()
+    BT.db.merge = false
+    STATE.spellNames[75] = "Auto Shot"
+    STATE.spellNames[1293241] = "Summon Hawk"
+    BT.iconCache, BT.periodic = nil, nil
+    BT.hands, BT.meleeAt, BT.swungAt, BT.flying, BT.hawks, BT.petName = nil, nil, nil, nil, nil, nil
+    fire("PLAYER_SWING", 2.8, 2)
+    STATE.pet, STATE.unit.pet = true, { name = "Fluffy" }
+    STATE.unit.mobA.target = "pet"
+    local function color()
+        last("outgoing")   -- (shows what's waiting first)
+        local a = BT.areas.outgoing.active
+        return table.concat(a[#a].text.__color, ",")
+    end
+    local PET_C = table.concat(BT.TEXT_COLORS.pet, ",")
+    local MELEE_C = table.concat(BT.TEXT_COLORS.melee, ",")
+    -- As before: with its name, in the usual color
+    Advance(0.3)
+    wound(21, 1)
+    assertEq(last("outgoing"), "(Fluffy) 21", "your pet's hit, with its name (as before)")
+    assertEq(color(), MELEE_C, "in the usual color (as before)")
+    -- Show pet name off
+    BT.db.petTag = false
+    local counted, realCount = {}, BT.CountSpell
+    BT.CountSpell = function(self, name, ...) counted[#counted + 1] = name return realCount(self, name, ...) end
+    Advance(0.3)
+    wound(22, 1)
+    assertEq(last("outgoing"), "22", "Show pet name off: just the hit")
+    log(real("pet's spell"))
+    assertEq(last("outgoing"), "Bite 20", "and a readable line of your pet's: no name either")
+    log(real("pet's swing"))
+    assertEq(last("outgoing"), "20", "its readable swing")
+    -- (the fight summary still says whose it was)
+    BT.CountSpell = realCount
+    assertEq(table.concat(counted, "|"), "(Fluffy) Auto attack|(Fluffy) Bite|(Fluffy) Auto attack",
+        "the fight summary keeps the pet's name")
+    -- Pet in its own color
+    BT.db.petColor = true
+    Advance(0.3)
+    wound(23, 1)
+    assertEq(last("outgoing") .. " " .. color(), "23 " .. PET_C, "Pet in its own color: an unnamed hit of your pet's")
+    log(real("pet's swing"))
+    assertEq(color(), PET_C, "a readable swing of your pet's")
+    log(real("pet's spell"))
+    assertEq(color(), PET_C, "a readable spell of your pet's, over its school's color")
+    -- A color the Spells tab gives the spell still wins
+    BT.db.spellRules = { { name = "Bite", color = { 0.1, 0.2, 0.3 } } }
+    BT.rulesByName = nil
+    log(real("pet's spell"))
+    assertEq(color(), "0.1,0.2,0.3", "the Spells tab's color for Bite wins")
+    BT.db.spellRules, BT.rulesByName = {}, nil
+    -- Your own hits keep theirs
+    STATE.unit.mobA.target = "me"
+    Advance(1.5)
+    wound(50, 1, true)
+    assert(color() ~= PET_C, "your own swing isn't in the pet color")
+    -- The hawk: no "(Hawk)", in the pet color, its dodge too
+    fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-hawk", 1293241)
+    Advance(0.5)
+    wound(120, 1)
+    Advance(1.5)
+    wound(30, 1)
+    assertEq(last("outgoing"), "30", "the hawk's hit: no (Hawk)")
+    assertEq(color(), PET_C, "in the pet color")
+    Advance(0.3)
+    fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+    assertEq(last("outgoing"), "Dodge", "its dodged attack: no (Hawk)")
+    assertEq(color(), PET_C, "in the pet color too")
+    -- Name on and color on together
+    BT.db.petTag = true
+    Advance(0.3)
+    wound(31, 1)
+    assertEq(last("outgoing"), "(Hawk) 31", "Show pet name back on: (Hawk)")
+    assertEq(color(), PET_C, "and the color stays")
+    BT.db.petColor = false
+    Advance(0.3)
+    wound(32, 1)
+    assertEq(last("outgoing") .. " " .. color(), "(Hawk) 32 " .. MELEE_C, "Pet in its own color off: the usual color")
+    STATE.pet, STATE.unit.pet, STATE.unit.mobA.target = false, nil, "me"
     BT.hands, BT.meleeAt, BT.swungAt, BT.hawks, BT.petName, BT.flying = nil, nil, nil, nil, nil, nil
     BT.db.merge = true
     clear()

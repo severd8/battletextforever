@@ -532,7 +532,8 @@ local function BuildOutgoing(p)
         .. "lines, a physical hit BattleText can't name counts as a swing."], Either("outDamage", "outMisses"))
     Setting(card, L["Pet"], COL2, -56, "outPet",
         L["Your pet's hits and heals, marked with its name, and a hunter's hawks (Summon Hawk), marked (Hawk). This only works when the game lets BattleText read its combat "
-        .. "lines; when it doesn't, your pet's hits can't be told from yours and show with them."])
+        .. "lines; when it doesn't, your pet's hits can't be told from yours and show with them."]
+        .. " " .. L["To hide the name or give your pet's hits a color of their own: Colors tab."])
     Setting(card, L["Damage shields"], 12, -82, "outShields",
         L["What your damage shields do to whoever hits you: buffs like Thorns, Lightning Shield and Retribution Aura "
         .. "(named as soon as they hit), and gear that stings back. Off: hidden."], damage)
@@ -799,6 +800,21 @@ local function BuildColors(p)
         end)
     end)
     T.Tooltip(reset, nil, L["Every text color back to how it started, the crit colors on the Crits tab too."])
+
+    -- Your pet's hits (GitHub #76): without its name in front, and/or in a color of their own, so the
+    -- color can tell them apart instead of the name. The switch, its name and right after it the color
+    -- it turns on, as on the Crits tab's Crit colors card.
+    local pet = Card(p, L["Your pet"], 0, -colorsH - 10, PAGE_W, 66)
+    Setting(pet, L["Show pet name"], 12, -28, "petTag",
+        L["Your pet's hits and misses show its name, \"(Fluffy)\", and a hunter's hawks' show \"(Hawk)\". Off: "
+        .. "just the hit, like yours. Turn on Pet in its own color to still tell them apart."],
+        function() return BT.db.outPet end)
+    local sw = Setting(pet, L["Pet in its own color"], COL2, -28, "petColor",
+        L["Your pet's and hawks' hits and misses show in this color, over their school's color. A color the "
+        .. "Spells tab gives a spell still wins. Off: their usual color."], function() return BT.db.outPet end)
+    local at = AfterLabel(sw, COL2, 0, COL2 + 240, 0)
+    local b = Swatch(pet, "", at, -30, "pet")
+    T.Tooltip(b, L["Pet in its own color"], L["Click to pick a color. It shows while the switch beside it is on."])
 end
 
 -- Spells you hide, recolor or give an icon: type a name and Add; each one on the list has its icon
