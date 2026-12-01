@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.59.1
+
+- **Other players' spells no longer show as your white hits in a group.** When a party member's spell (a mage's Frostbolt, a warlock's Shadow hit) landed on your mob at the very moment you swung or used an ability, BattleText could take it for your auto attack and show its number. Now the combat log line that comes with your swing or your ability counts only for that swing or ability, never for someone else's spell.
+- Your auto attack's blow that kills the mob can show again in that case: the other player's spell had been using up its line.
+
 ## 1.59.0
 
 - **Hide your pet's name from its hits.** New "Show pet name" switch in the new Your pet card on the Colors tab. Turn it off and your pet's hits show as just the number, without "(Fluffy)" in front, and a hunter's hawks without "(Hawk)". On by default, so nothing changes unless you turn it off. The fight summary still lists your pet's hits under its name.

@@ -4705,6 +4705,54 @@ do
     STATE.who = {}
     clear()
 end
+step("an eighteenth real fight: a mage's and a warlock's spells in the frame of your swing (the author, cat druid)")
+-- tests/real_fight18.txt (1.59.0, the author's cat druid in a group, Combat Log on "My actions"). A mage
+-- (Frost, Fire) and a warlock (Shadow, its heals on party1) hit the same mob. At 240.937 a Frostbolt crit
+-- came first in the frame of his SWING and Claw, ahead of both their lines, and took one of them: it
+-- showed as his white hit. At 248.054 a Shadow hit did the same with his swing's line. Now the line
+-- right behind your swing is the swing's, and the line ahead of your cast's hit is the cast's: no
+-- spell's hit takes them.
+do
+    freshFight()
+    STATE.class, STATE.group = "DRUID", true
+    local namesBefore = {}
+    for id, name in pairs({ [1823] = "Rake", [5201] = "Claw", [6783] = "Prowl" }) do
+        namesBefore[id] = rawget(STATE.spellNames, id) or false
+        STATE.spellNames[id] = name
+    end
+    fire("PLAYER_REGEN_ENABLED")
+    BT:RemakeSpellLists()
+    BT.flying, BT.swings, BT.swungAt, BT.meleeAt, BT.unnamed, BT.tickLines = nil, nil, nil, nil, nil, nil
+    BT.reservedLines, BT.swingLineDue = nil, nil
+    BT.db.debug, BT.recorded = true, {}
+    BT.hiddenSeen = true
+
+    replay("real_fight18.txt", nil, function(who)
+        who.party1, who.party2, who.party3, who.partypet1, who.targettarget = "friend", "friend", "friend", "friend", "friend"
+        who.nameplate2, who.nameplate4, who.nameplate5, who.nameplate6 = "friend", "friend", "friend", "friend"
+    end, { nameplate2 = true, nameplate4 = true, nameplate5 = true, nameplate6 = true })
+    if os.getenv("DUMP") then for _, r in ipairs(BT.recorded) do io.stderr:write(r, "\n") end end
+    local by = verdicts(BT.recorded, 232.544)   -- (the first cast: Prowl)
+    assertEq(table.concat(by["240.937 nameplate3"] or {}, " / "), "cast of Claw / no line of yours with it",
+        "the Frostbolt crit in the frame of the swing and Claw isn't yours (in 1.59.0: shown)")
+    assertEq(table.concat(by["241.051 nameplate3"] or {}, " / "), "no line of yours with it",
+        "nor the Shadow hit right after it, with the swing's line still about")
+    assertEq(table.concat(by["248.054 nameplate3"] or {}, " / "), "no line of yours with it",
+        "the Shadow hit in the frame of the swing isn't yours (in 1.59.0: shown)")
+    assertEq(table.concat(by["248.417 nameplate3"] or {}, " / "), "shown",
+        "the swing's blow, with its line still there, is (in 1.59.0 the Shadow hit had taken it)")
+    for _, at in ipairs({ "241.388", "243.077", "244.603", "246.690" }) do
+        assertEq(table.concat(by[at .. " nameplate3"] or {}, " / "), "shown", "your white hit at " .. at .. ", as before")
+    end
+    assertEq(table.concat(by["242.311 nameplate3"] or {}, " / "), "cast of Rake", "Rake as before")
+    assertEq(table.concat(by["247.520 nameplate3"] or {}, " / "), "cast of Claw / no line of yours with it",
+        "Claw as before, the Fire crit with it not yours")
+    BT.db.debug, BT.recorded = false, nil
+    STATE.class, STATE.group = "DRUID", false
+    for id, name in pairs(namesBefore) do STATE.spellNames[id] = name or nil end
+    STATE.who = {}
+    clear()
+end
 step("a fifteenth real fight: two kills with no kill line (the author, cat druid)")
 -- tests/real_fight15.txt (1.51.0 with kill-check debug lines; times past 999.999 carry on from 1000).
 -- Two mobs killed alone, nameplates on. Neither kill has a "You killed" line (PARTY_KILL), hidden or

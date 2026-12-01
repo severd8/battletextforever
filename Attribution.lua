@@ -637,7 +637,58 @@ function BT:NoteHiddenLine(now)
     self.credits = credits
     while credits[1] and (now - credits[1] > CREDIT_TIME or #credits >= 20) do table.remove(credits, 1) end
     credits[#credits + 1] = now
+    -- (the first line after a swing of yours, in its frame, is that swing's: see ReserveLine)
+    if self.swingLineDue == now then
+        self.swingLineDue = nil
+        self:ReserveLine(now)
+    end
     self:Queue({ line = true })
+end
+
+-- A line that's already somebody's: your swing's (it comes right behind PLAYER_SWING, in its frame)
+-- or your cast's (the line just ahead of the cast's hit). Only a physical hit or miss (a swing's
+-- blow, landing up to CREDIT_TIME later) or the cast's own hit may take it, never a spell's hit.
+-- The author's cat druid in a group with a mage (tests/real_fight18.txt): a Frostbolt crit came in the
+-- very frame of his swing and Claw, ahead of both their lines, and took one of them; a Shadow hit
+-- took his swing's line the same way. Both showed as his white hits.
+function BT:ReserveLine(at)
+    local kept = {}
+    for _, t in ipairs(self.reservedLines or {}) do
+        if t <= at and at - t <= CREDIT_TIME then kept[#kept + 1] = t end
+    end
+    kept[#kept + 1] = at
+    self.reservedLines = kept
+end
+
+-- Whether a hit in a group may take only lines nobody has: anything but a physical hit or miss
+local function SpellLike(h)
+    if h.kind ~= "damage" and h.kind ~= "miss" then return true end
+    local mask = Num(h.school)
+    return mask ~= nil and mask ~= 1
+end
+
+-- Whether the line that came at this time is all spoken for: as many of them left as are reserved
+function BT:LineReserved(at)
+    local reserved = 0
+    for _, t in ipairs(self.reservedLines or {}) do
+        if t == at then reserved = reserved + 1 end
+    end
+    if reserved == 0 then return false end
+    local left = 0
+    for _, t in ipairs(self.credits or {}) do
+        if t == at then left = left + 1 end
+    end
+    return left <= reserved
+end
+
+-- A line was taken by a hit that may take a reserved one (its swing's blow, its cast's hit): one
+-- reservation of that time goes with it
+function BT:TookLine(at, h)
+    if h and SpellLike(h) and not h.lineOwner then return end
+    local list = self.reservedLines
+    for i = 1, #(list or {}) do
+        if list[i] == at then table.remove(list, i) return end
+    end
 end
 
 -- The lines can stop after they've started (something turned them off). Then in a group nothing but your casts' own hits and your swings is vouched for: ticks,
@@ -700,7 +751,10 @@ function BT:OnSwing(duration, swingType)
     -- (a wand's swing, in the moment of its Shoot, vouches for no physical hit: its bolt is never
     -- physical. GitHub #52: a party member's white hit on your target just after your Shoot took
     -- it and showed as your auto attack.)
-    if self.wandCastAt ~= now then swings[#swings + 1] = now end
+    if self.wandCastAt ~= now then
+        swings[#swings + 1] = now
+        self.swingLineDue = now   -- (its line, right behind it: NoteHiddenLine)
+    end
     self.swungAt = now
     self.actedInFight = true
     self:NoteAction(now)
@@ -758,6 +812,8 @@ function BT:ClaimExtra(h)
     local since = h.time - e.at
     if since <= 0 or since > EXTRA_TIME then return false end
     if not h.solo then
+        -- (not your swing's or your cast's own line: ReserveLine. Only a spare one is the proc's)
+        if self:LineReserved(e.at) then return false end
         local credits, found = self.credits, nil
         for i = 1, #(credits or {}) do
             if credits[i] == e.at then found = i break end
@@ -825,14 +881,20 @@ function BT:ClaimHit(now, h)
     local credits = self.credits
     while credits and credits[1] and now - credits[1] > CREDIT_TIME do table.remove(credits, 1) end
     if not credits then return false end
+    -- (in a group, a spell's hit can't take a line that's your swing's or your cast's: ReserveLine.
+    -- Alone, the other hits on your mob are your own: those that took such a line still do)
+    local spell = h and not h.solo and SpellLike(h) and not h.lineOwner
     for i = 1, #credits do
-        if credits[i] <= now and now - credits[i] <= LINE_WITH_HIT then
+        local at = credits[i]
+        if at <= now and now - at <= LINE_WITH_HIT and not (spell and self:LineReserved(at)) then
             table.remove(credits, i)
+            self:TookLine(at, h)
             return true
         end
     end
     if credits[1] and credits[1] <= now and self:WideClaim(h) then
-        table.remove(credits, 1)
+        local at = table.remove(credits, 1)
+        self:TookLine(at, h)
         return true
     end
     return false
@@ -2369,6 +2431,7 @@ function BT:ResolveFrame(seq, first, last)
                 if mine then
                     byLine = byLine or {}
                     byLine[i] = true
+                    self:ReserveLine(h.time)   -- (that line is the cast's: no other hit takes it)
                     if h.kind == "damage" then
                         school = school or mask
                         if h.key then struck[h.key] = true end
@@ -2528,6 +2591,7 @@ function BT:ResolveFrame(seq, first, last)
             end
             local claimed = not h.grouped or h.lineFirst == true
             if not claimed and what == "cast" then
+                h.lineOwner = true   -- (it may take the line reserved for it)
                 self:ClaimHit(h.time, h)   -- (its line, if it has one, is used up)
                 claimed = true
             end
