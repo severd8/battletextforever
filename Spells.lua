@@ -188,7 +188,7 @@ local WRACK_SPEEDS = { [172] = true, [980] = true, [18265] = true }
 local AREA_SLACK = 1   -- what's still on its way when a channel stops (Arcane Missiles) lands this late
 -- Abilities you can use only just after something happens: { first rank's ID, English
 -- name, class, what opens it, level it's learned at (none: a talent) }. What opens it:
--- "dodged" your target dodged you; "avoided" you dodged, parried or blocked; "parried" you parried;
+-- "dodged" your target dodged you (or a warrior gained a combo point: Overpower's charge, Alerts.lua); "avoided" you dodged, parried or blocked; "parried" you parried;
 -- "usable" the game says it can be cast (Execute, Hammer of Wrath: the target is low on health).
 local REACTIVE_SPELLS = {
     { 7384, "Overpower", "WARRIOR", "dodged", 12 },

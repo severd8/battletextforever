@@ -370,6 +370,25 @@ function BT:LookUsable(newTarget)
     end
 end
 
+-- With /btf debug on, a warrior's log says each time the game changes its mind on whether Overpower
+-- can be pressed (and why not), to check in game what the game tells addons when it opens
+function BT:NoteOverpowerUsable()
+    if not self.db.debug then return end
+    local okClass, _, class = pcall(UnitClass, "player")
+    if not okClass or Str(class) ~= "WARRIOR" then return end
+    local usable = (C_Spell and C_Spell.IsSpellUsable) or IsUsableSpell
+    if not usable then return end
+    local name = SpellName(7384) or "Overpower"
+    local ok, yes, noPower = pcall(usable, name)
+    local now
+    if not ok then now = "error"
+    elseif IsSecret(yes) or IsSecret(noPower) then now = "hidden"
+    else now = ((yes == true or yes == 1) and "yes" or "no") .. ((noPower == true or noPower == 1) and " (power)" or "") end
+    if now == self.opUsable then return end
+    self.opUsable = now
+    self:Record(("USABLE Overpower %s"):format(now))
+end
+
 -- A spell button lights up, or a proc shows its overlay (Clearcasting): "<name>!".
 -- glow: the button lighting up, which a proc's own overlay has already said.
 function BT:OnSpellOverlay(spellId, glow)
@@ -471,11 +490,25 @@ function BT:QuietComboPoints()
     if n ~= nil then self.combo = n end
 end
 
+-- A warrior's combo points are Overpower's charge: on Forever, Overpower costs "1 to 5 Combo
+-- Points", and the hidden spell that opens it (1282733 "Overpower": Give Power, Combo Points) is
+-- cast both after a dodge (Offensive State) and by the Fury talent Bloodthrill (1289682: main hand
+-- hits on a target with your Rend may open Overpower, GitHub #73). Bloodthrill has no combat line,
+-- so for warriors a combo point coming up is "Overpower!" (once with the dodge's), never "1 CP".
 function BT:OnComboPoints()
     local n, most = ComboPoints()
+    local okClass, _, class = pcall(UnitClass, "player")
+    local warrior = okClass and Str(class) == "WARRIOR"
+    if warrior and self.db.debug then
+        self:Record(("CP warrior %s (was %s)"):format(n == nil and "hidden" or tostring(n), tostring(self.combo)))
+    end
     if n == nil then return end
     local was = self.combo or 0
     self.combo = n
+    if warrior then
+        if n > was then self:React("dodged") end
+        return
+    end
     if not self.db.nCombo or n <= was then return end
     if n >= most then
         self:Notify(L["%d CP: Finish it!"]:format(n), self.TEXT_COLORS.combo, { crit = true })

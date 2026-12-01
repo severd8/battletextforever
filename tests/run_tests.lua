@@ -8341,6 +8341,60 @@ do
     assertEq(cp(4), "4 CP", "the next real one does")
     STATE.combo, BT.combo = 0, 0
     clear()
+    -- A warrior's combo point is Overpower's charge (GitHub #73: Bloodthrill opens Overpower with
+    -- no combat line). Forever's hidden "Overpower" spell gives the point after a dodge and on a proc.
+    STATE.class, STATE.level = "WARRIOR", 40
+    STATE.spellNames[7384] = "Overpower"
+    BT.reactAt = nil
+    assertEq(cp(1), "Overpower!", "a warrior's combo point: Overpower is open, not \"1 CP\"")
+    assertEq(cp(0), "Overpower!", "used or gone: nothing")
+    Advance(1.1)
+    assertEq(cp(1), "Overpower! / Overpower!", "opened again")
+    clear()
+    Advance(1.1)
+    fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+    BT:FlushHits(true)
+    cp(0) cp(1)
+    assertEq(table.concat(lines("notify"), " / "):gsub("Dodge / ", ""), "Overpower!", "a dodge and its combo point: one Overpower")
+    clear()
+    Advance(1.1)
+    cp(0)
+    STATE.cooldowns = { Overpower = { startTime = 1, duration = 5, isEnabled = true, isActive = true, modRate = 1 } }
+    assertEq(cp(1), "", "Overpower on its cooldown: no alert")
+    STATE.cooldowns = {}
+    cp(0)
+    Advance(1.1)
+    STATE.comboHidden = true
+    assertEq(cp(1), "", "hidden by the game: nothing")
+    STATE.comboHidden = nil
+    cp(0)
+    Advance(1.1)
+    BT.db.nAlerts = false
+    assertEq(cp(1), "", "Ability alerts off: nothing (and never \"1 CP\")")
+    BT.db.nAlerts = true
+    cp(0)
+    Advance(1.1)
+    STATE.level = 10
+    assertEq(cp(1), "", "before Overpower is learned: nothing")
+    -- /btf debug notes the points and what the game says about Overpower
+    BT.db.debug, BT.recorded = true, {}
+    cp(2)
+    STATE.usable = { Overpower = { false, true } }
+    fire("SPELL_UPDATE_USABLE")
+    STATE.usable = { Overpower = { true, false } }
+    fire("SPELL_UPDATE_USABLE")
+    fire("SPELL_UPDATE_USABLE")
+    local noted = {}
+    for _, t in ipairs(BT.recorded) do
+        if t:find("CP warrior") or t:find("USABLE Overpower") then noted[#noted + 1] = t:match("^%s*[%d.]+%s+(.*)$") end
+    end
+    assertEq(table.concat(noted, " | "), "CP warrior 2 (was 1) | USABLE Overpower no (power) | USABLE Overpower yes",
+        "debug lines for warriors, each change once")
+    BT.db.debug = false
+    STATE.usable = {}
+    STATE.class, STATE.level = "DRUID", 30
+    STATE.combo, BT.combo = 0, 0
+    clear()
 end
 
 step("hide or recolor a spell")

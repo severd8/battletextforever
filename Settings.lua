@@ -842,6 +842,7 @@ events:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
         BT:CheckLowHealth()
     elseif event == "SPELL_UPDATE_USABLE" or event == "UNIT_HEALTH" then
         BT:CheckUsable()
+        if event == "SPELL_UPDATE_USABLE" then BT:NoteOverpowerUsable() end
     elseif event == "PLAYER_TARGET_CHANGED" then
         BT:QuietComboPoints()
         BT:CheckUsable(true)

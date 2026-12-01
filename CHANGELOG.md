@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.57.0
+
+- **Warriors: "Overpower!" now shows when Bloodthrill opens it** (GitHub #73). The Fury talent Bloodthrill (the one tied to Rend) can make Overpower usable without your target dodging. BattleText only watched for dodges, so those procs never showed. On WoW Forever, Overpower is opened by giving you a hidden combo point, both after a dodge and from Bloodthrill, so BattleText now shows "Overpower!" whenever a warrior gets that point. A dodge still shows it once, not twice. Warriors no longer see a "1 CP" line for it either.
 ## 1.56.1
 
 - **Hunters: your hawk's hits show again** (GitHub #72). With your Combat Log on "My actions", only Summon Hawk's first dive showed, and every hit the hawk made after that went missing. The game sends no combat line for your hawk (on "My actions" it only sends lines for what you do yourself), and BattleText was treating every hit without a line as someone else's. Now, when you're not in a group, a physical hit with no line on a mob your hawk is attacking shows as "(Hawk)". If your pet is on the same mob, those hits still show with your pet's name, because the game doesn't say which of the two hit. In a group they still can't be told from other players' hits, so they aren't shown there.
