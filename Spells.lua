@@ -60,10 +60,10 @@ local FLYING_DOTS = { [1978] = true }
 -- how long it lasts. Rip (GitHub, a ptBR druid's /btf debug: each Rake tick has its hidden line
 -- right behind it, Rip's six ticks have none) went unnamed as "no line of yours with it". Its beat
 -- vouches for it instead, as many ticks as it has (lasts / period), only within that time.
--- Rake (Tyler's druid log, 1.40.2: its three ticks, 3s apart, came with no line while Thorns'
+-- Rake (the author's druid log, 1.40.2: its three ticks, 3s apart, came with no line while Thorns'
 -- lines kept coming, and showed as plain white hits) is on the list too: on a game where its
 -- ticks do have their lines, two ticks named by their lines take it off (BT.tickLines).
--- Rip too (1.55.2, tests/real_fight17.txt: with "My actions" on, Tyler's Rip ticks came with their
+-- Rip too (1.55.2, tests/real_fight17.txt: with "My actions" on, the author's Rip ticks came with their
 -- lines, and a white crit 0.24s ahead of Rip's beat, no line in its frame, was taken for the tick; the
 -- real tick, its line right behind it, then showed as a white hit). Its beat alone now names a tick
 -- only right on it (TICK_CLOSE), and only until its ticks have come with their lines.

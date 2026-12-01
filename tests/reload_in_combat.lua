@@ -23,8 +23,30 @@ print("STEP logging in during a fight, with the Combat Log tab showing")
 ClickTab(ChatFrame2Tab)
 STATE.filterApplied = false
 COMBAT = true
-BattleTextForeverDB = { loginMessage = false, debug = true }   -- (turned off: no line in chat; debug left on last time)
+BattleTextForeverDB = { loginMessage = false, debug = true,   -- (turned off: no line in chat; debug left on last time)
+    -- and a broken save (1.57.1): each of these would break something the first time it's used
+    fontSize = "big", scrollTime = 0 / 0, height = 9999, outStyle = "zoom", nCombat = "yes", routeOutDamage = "nowhere",
+    areas = { incoming = "left", outgoing = { x = "a", y = 40 } }, critSpots = { heal = { x = 1 } },
+    spellRules = { "Fireball", { name = "Frostbolt", color = { "red" }, hide = true } }, colors = 7 }
 fire("ADDON_LOADED", ADDON)
+do
+    local db = BT.db
+    assertEq(db.fontSize, BT.DEFAULTS.fontSize, "broken save: a word for the text size goes back to the usual size")
+    assertEq(db.scrollTime, BT.DEFAULTS.scrollTime, "not a number: the usual one")
+    assertEq(db.height, BT.RANGES.height[2], "out of range: brought into it")
+    assertEq(db.outStyle, BT.DEFAULTS.outStyle, "not one of the styles: the usual one")
+    assertEq(db.nCombat, true, "a word for a switch: the usual one")
+    assertEq(db.routeOutDamage, "outgoing", "an area that doesn't exist: the usual one")
+    assertEq(db.areas.incoming.x, BT.DEFAULTS.areas.incoming.x, "an area's place that isn't one: the usual one")
+    assertEq(db.areas.outgoing.x .. "," .. db.areas.outgoing.y, BT.DEFAULTS.areas.outgoing.x .. ",40",
+        "half a place: the good half kept")
+    assertEq(db.critSpots.heal, nil, "half a crit box spot: dropped")
+    assertEq(#db.spellRules, 1, "a Spells tab rule that isn't one: dropped")
+    assertEq(db.spellRules[1].name .. tostring(db.spellRules[1].color) .. tostring(db.spellRules[1].hide),
+        "Frostboltniltrue", "a good rule kept, without its broken color")
+    assertEq(type(db.colors), "table", "colors that aren't a list: the usual ones")
+    assertEq(db.loginMessage, false, "good settings are kept")
+end
 fire("PLAYER_LOGIN")
 assertEq(BT.db.debug, false, "debug from last session is off again (BT-024)")
 for _, line in ipairs(LOG) do assert(not line:find("loaded. Type /btf", 1, true), "login message turned off: " .. line) end

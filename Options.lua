@@ -81,6 +81,8 @@ local function Setting(parent, text, x, y, key, tip, enabledIf)
         self:SetOn(not self:IsOn())
         if key == "locked" then
             BT:SetLocked(not self:IsOn())
+        elseif key == "friendPlates" then
+            BT:SetFriendPlates(self:IsOn())   -- (turning it on offers the nameplates again)
         else
             BT.db[key] = self:IsOn()
             BT:ApplySettings()

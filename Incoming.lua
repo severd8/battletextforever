@@ -894,10 +894,10 @@ function BT:SelfHotFor(at, school)
     return best
 end
 
--- Thrill of Adventure (a Forever talent, Tyler's tooltip, 1.40.4): "You gain 2% of your maximum
+-- Thrill of Adventure (a Forever talent, the author's tooltip, 1.40.4): "You gain 2% of your maximum
 -- Health and Mana over 10 sec each time you deliver the killing blow to a non-trivial enemy.
 -- Ineffective in dungeons, raids, and battlegrounds." Its heals come on you with no cast and no
--- name, 2s apart, five in all, the first about 2s after the kill (Tyler's druid logs, 1.40.3:
+-- name, 2s apart, five in all, the first about 2s after the kill (the author's druid logs, 1.40.3:
 -- Rake killed at 194.23, heals at 196.26, 198.22, 200.27, 202.32, 204.33; 1.40.4: the first 1.06s
 -- and 1.25s after the killing hit, so it's 0.8s at the least). The killing blow
 -- can't be read, so the first heal must come THRILL_FIRST after a hit of yours on a mob
@@ -955,7 +955,7 @@ end
 -- 4% of your mana, at most once every 3 seconds. The game sends the mana with no spell, a moment
 -- before or after the block, so with the talent a mana gain waits SHIELD_SPEC_WAIT to see a block
 -- within SHIELD_SPEC_NEAR of it. (CurseForge: "mana on block?")
--- On Forever the game sends nothing at all for this mana (Tyler's paladin log, 1.41.0: blocks, no
+-- On Forever the game sends nothing at all for this mana (the author's paladin log, 1.41.0: blocks, no
 -- UNIT_COMBAT ENERGIZE and no combat log line near any of them), so the block itself shows it,
 -- SHIELD_SPEC_LOOK after it (ShieldSpecBlock).
 local SHIELD_SPEC = { 20150, "Shield Specialization" }

@@ -20,7 +20,7 @@ local LIFE_TAP_LOOK, SpellName, DEEP_WOUNDS = S.LIFE_TAP_LOOK, S.SpellName, S.DE
 -- (SEAL_AFTER_SWING, unless frameOnly), and a hit with neither waits for one (WaitForSwing).
 local SEAL_SWING_TIME = 1.2   -- how long a seal's hit waits for the swing's
 local SEAL_AFTER_SWING = 0.5  -- how long after the swing's hit the seal's can come
--- How long after a blow on you your damage shields' hits can come (Tyler's log, 1.28.2: Thorns
+-- How long after a blow on you your damage shields' hits can come (the author's log, 1.28.2: Thorns
 -- and Spiked Shell Band 0.57s after the blow, shown unnamed with the seal's 0.5)
 local SHIELD_AFTER_BLOW = 1.0
 -- With Unsealed Wrath, a Holy hit with your swing that the seal on you doesn't explain (it
@@ -62,7 +62,7 @@ end
 -- amount is often hidden, so it can't be learned (KnownShield). The shield's hit comes with its
 -- line, the mob's blow on you trails it like a swing: a hit of the shield's school that nothing
 -- named, on a mob after you, is the shield's when a blow lands on you just before or soon after.
--- Gear that stings back counts too (Tyler, 1.25.1: Thorns and a Spiked Shell Band, both Nature,
+-- Gear that stings back counts too (the author, 1.25.1: Thorns and a Spiked Shell Band, both Nature,
 -- both hidden; the band's 2 showed unnamed beside "Thorns 9"). ShieldsOn: every shield the hit
 -- can be, buffs first (the game sends the buff's answer first: real_fight3.txt, Thorns then
 -- Sporid Cape), so each one a blow answers names one hit.
@@ -196,7 +196,7 @@ end
 
 -- No blow came for a shield's hit, but it came with one hit for each of your shields of its
 -- school, on the same mob in the same moment (two Nature hits with Thorns and a Spiked Shell Band
--- on: Tyler's log, 1.28.2, where the blow on you came as a miss or too long before): that's
+-- on: the author's log, 1.28.2, where the blow on you came as a miss or too long before): that's
 -- the shields answering, each named in turn. Returns true if it named them.
 function BT:WholeShieldSet(entry)
     local shields = entry.shields
@@ -335,11 +335,11 @@ end
 
 ---------------------------------------------------------------------------
 -- Your killing blows, without the game's "You killed" line (PARTY_KILL). Forever hides or doesn't
--- send it (Tyler's druid /btf debug, 2026-11-29: no line at all at either kill), so the kill sound
+-- send it (the author's druid /btf debug, 2026-11-29: no line at all at either kill), so the kill sound
 -- and "Killing blow!" never came. What the game does say: the mob reads as dead (UnitIsDead) at its
 -- last hit, or when its nameplate goes 0.28s later. Alone, a mob you've been hitting that dies right
 -- after a hit on it is your kill (or your pet's). In a group the game can't say whose hit it was,
--- so there's no kill check there (Tyler's choice): only the readable line, when it comes.
+-- so there's no kill check there (the author's choice): only the readable line, when it comes.
 ---------------------------------------------------------------------------
 local KILL_GAP = 0.5     -- the mob reads as dead within this long of the last hit on it
 local KILL_FOUGHT = 10   -- and a hit of yours on it was shown within this long
@@ -1576,7 +1576,7 @@ end
 
 -- A line in this frame that something else in it accounts for: a damage shield or gear of yours
 -- answering a blow (Thorns, the Spiked Shell Band: their Nature hits come in the line's frame) or a
--- heal on you (Thrill of Adventure). It isn't a tick's own line. Tyler's druid log (1.47.2,
+-- heal on you (Thrill of Adventure). It isn't a tick's own line. The author's druid log (1.47.2,
 -- tests/real_fight11.txt): such lines landing in the frame of a hit on Rake's beat were counted as
 -- Rake's ticks coming with their lines (BT.tickLines); after two, its beat stopped naming its ticks
 -- for the rest of the session, and every tick showed as a plain white hit.
@@ -2185,7 +2185,7 @@ end
 -- One frame's events, in the order they came: seq[first..last]
 -- An attack on your next swing (Heroic Strike) comes as two physical hits on the mob: a part for
 -- nothing first, then the attack. Mostly both are in the cast's frame (see emptyPart in
--- ResolveFrame), but the attack can come a frame later (Tyler's /btf debug: cast and the first
+-- ResolveFrame), but the attack can come a frame later (the author's /btf debug: cast and the first
 -- part at 832.59, the attack 0.15s later with its lines; it showed as a swing and the empty part as
 -- "Heroic Strike 0"). So the cast's only hit on a mob waits PART_WAIT: a physical hit on the same
 -- mob in that time is the attack, and the held one was the empty part. Nothing comes: it was the attack.
@@ -2319,7 +2319,7 @@ function BT:ResolveFrame(seq, first, last)
         return FlightSchool(castFlight, mask) or SPELL_MISSES[how or ""] == true
     end
     -- Touch of the Grave's hit (a magic school, its heal on you in this very frame) after a cast of
-    -- another school doesn't count as a hit after the cast: Tyler's Undead rogue (tests/real_fight16.txt)
+    -- another school doesn't count as a hit after the cast: the author's Undead rogue (tests/real_fight16.txt)
     -- opened with Backstab and the frame held Backstab's hit, the CAST, then the racial's Shadow hit
     -- and heal. The Shadow hit was named Backstab and Backstab's own hit showed as a white hit. Now
     -- Backstab takes the hit just ahead of its cast (castBefore), and its school (Physical) leaves the
@@ -2381,7 +2381,7 @@ function BT:ResolveFrame(seq, first, last)
             end
         end
     end
-    -- No line to go by and no hit after the cast: the cast's hit is the one just ahead of it (Tyler's
+    -- No line to go by and no hit after the cast: the cast's hit is the one just ahead of it (the author's
     -- log, 1.40.4: Ravage from Prowl, its one hit ahead of its CAST with no line, showed as a white
     -- hit with the swing icon). Of the spell's school (Physical when not known), not a tick.
     local castBefore
@@ -2535,7 +2535,7 @@ function BT:ResolveFrame(seq, first, last)
             -- take it. Not when a line comes right behind the hit: that's a tick with its line. Nor
             -- with a line just ahead of it in the frame (a swing landing with its line first).
             -- (alone, also while no line has come for a while: the lines that do come may only be your
-            -- gear's or a heal's, and a bleed's tick never has one. Tyler's log, real_fight15.txt: a
+            -- gear's or a heal's, and a bleed's tick never has one. The author's log, real_fight15.txt: a
             -- Rake tick 12s after the last line went unshown)
             if not spell and (linesFlow or h.solo) and h.kind == "damage" then
                 local lineBehind = false

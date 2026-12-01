@@ -36,7 +36,15 @@ local function secret(v) return setmetatable({ v = v }, SecretMT) end
 -- As in the game, tostring of a secret is a secret string: it can't be joined, formatted or
 -- stored in text an addon reads back (table.concat refuses it)
 SecretMT.__tostring = function(t) return secret("<secret>") end
-function issecretvalue(v) return type(v) == "table" and getmetatable(v) == SecretMT end
+local rawtype = type
+function issecretvalue(v) return rawtype(v) == "table" and getmetatable(v) == SecretMT end
+-- As in the game, type() of a secret is the type of what it hides ("number", "string"...): Blizzard's
+-- own Dump.lua asks type() first and issecretvalue() after. So a type(x) == "number" check does not
+-- keep a hidden number out (1.57.1)
+function type(v)
+    if rawtype(v) == "table" and getmetatable(v) == SecretMT then return rawtype(v.v) end
+    return rawtype(v)
+end
 local function maybeSecret(v) if SECRET_MODE then return secret(v) end return v end
 
 local PROTECTED_WHEN_COMBAT = { SetPoint = true, ClearAllPoints = true, SetSize = true, SetWidth = true,

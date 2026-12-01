@@ -257,6 +257,13 @@ for _, file in ipairs(tocFiles) do
 end
 
 ---------------------------------------------------------------------------
+step("hidden values look like the game's")
+-- type() of a hidden number is "number" in the game (Blizzard's Dump.lua relies on it): the stub
+-- does the same, so a type check can't pass for an issecretvalue check in the tests
+assertEq(type(Secret(5)), "number", "a hidden number's type")
+assertEq(type(Secret("Fireball")), "string", "a hidden name's type")
+assertEq(issecretvalue(Secret(5)), true, "still hidden")
+
 step("load and log in")
 fire("ADDON_LOADED", ADDON)
 fire("PLAYER_LOGIN")
@@ -1748,7 +1755,7 @@ Advance(0.3)
 assertEq(#lines("incoming"), 2, "your own heal still shows: it has a name")
 BT.db.inOtherHeals, BT.db.minHeal = true, 0
 clear()
--- Thrill of Adventure (Tyler's druid logs, 1.40.3): after your killing blow, five unnamed heals on
+-- Thrill of Adventure (the author's druid logs, 1.40.3): after your killing blow, five unnamed heals on
 -- you 2s apart, the first ~2s after your last hit. The kill can't be read: the last hit of yours
 -- on a mob (NoteFought) and the beat name them. Not in dungeons.
 -- (kept short: the group steps later on lean on spells cast earlier, within 45s)
@@ -1756,7 +1763,7 @@ do
 local thrillFought = BT.fought
 BT.selfHots, BT.thrill, BT.fought = nil, nil, nil
 BT:NoteFought("Creature-thrill", GetTime())
-Advance(1.06)   -- (the first heal 1.06s after the killing hit, Tyler's second log)
+Advance(1.06)   -- (the first heal 1.06s after the killing hit, the author's second log)
 local thrillDebug = BT.db.debug
 BT.db.debug, BT.recorded = true, {}
 fire("UNIT_COMBAT", "player", "HEAL", "", Secret(20), 1)
@@ -2706,7 +2713,7 @@ do
 end
 BT.dots = nil
 clear()
--- Tyler's druid log (1.40.2): Rake's three ticks came with no line, 3s apart from the cast, while
+-- The author's druid log (1.40.2): Rake's three ticks came with no line, 3s apart from the cast, while
 -- Thorns' lines kept coming. They showed as plain white hits; its beat names them now, no more
 -- than three, and not past its 9 seconds
 BT.dots, BT.swings, BT.swungAt, BT.tickLines = nil, nil, nil, nil
@@ -3193,7 +3200,7 @@ do
     table.sort(named)
     assertEq(table.concat(named, " / "), "nothing came for it: shown / shield of Thorns",
         "the same shield twice for one blow: the second isn't its answer")
-    -- Thorns and a ring that stings back, both Nature, both hidden (Tyler's debug log, 1.25.1:
+    -- Thorns and a ring that stings back, both Nature, both hidden (the author's debug log, 1.25.1:
     -- every blow had two Nature hits; the Spiked Shell Band's 2 showed unnamed beside Thorns)
     STATE.buffs = { { name = "Thorns", spellId = 782 } }
     fire("PLAYER_REGEN_ENABLED")
@@ -3220,7 +3227,7 @@ do
     wound(Secret(9), 8) wound(Secret(2), 8)
     Advance(1.5)
     assertEq(shieldsNamed(), "shield of Thorns / shield of Spiked Shell Band", "a blow just before names both too")
-    -- Tyler's second log (1.28.2): the blow came 0.57s before, or only as a miss
+    -- The author's second log (1.28.2): the blow came 0.57s before, or only as a miss
     BT.recorded = {}
     Advance(2)
     blow() Advance(0.57)
@@ -3252,7 +3259,7 @@ do
     Advance(0.6) blow() Advance(1.5)
     local shown = table.concat(lines("outgoing"), " / ")
     assert(shown:find("Spiked Shell Band 2", 1, true) and shown:find("Thorns 9", 1, true), "readable: each by its amount (" .. shown .. ")")
-    -- Tyler's druid log (1.40.2): the ring hidden on the Spells tab. Each blow's two hidden Nature
+    -- The author's druid log (1.40.2): the ring hidden on the Spells tab. Each blow's two hidden Nature
     -- hits: Thorns' is shown, the ring's hidden, and the debug log says which one was hidden
     BT.db.shieldAmounts = {}
     BT:AddSpellRule("Spiked Shell Band")
@@ -3882,7 +3889,7 @@ log("|Ky2|k")
 fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
 fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-3-t", 5221)
 assertEq(table.concat(lines("outgoing"), " / "), "Shred Dodge", "a dodged Shred says so")
--- Ravage from Prowl with no line (Tyler's log, 1.40.4, 737.03): SWING, its one hit, then its CAST,
+-- Ravage from Prowl with no line (the author's log, 1.40.4, 737.03): SWING, its one hit, then its CAST,
 -- all in one frame while the lines flow. The hit ahead of the cast is Ravage's, not a white hit
 freshFight()
 STATE.who.target = "mobA"
@@ -4120,7 +4127,7 @@ clear()
 end
 
 step("an eighth real fight: a paladin's blocks give Shield Specialization's mana")
--- tests/real_fight8.txt (1.41.0, Tyler's Protection paladin, every amount hidden): six blocks
+-- tests/real_fight8.txt (1.41.0, the author's Protection paladin, every amount hidden): six blocks
 -- (901.84, 902.10, 903.82, 904.16, 908.16, 920.18) and not one mana line from the game, no
 -- UNIT_COMBAT ENERGIZE and no combat log line near any of them. Until 1.41.1 the talent's mana
 -- waited for an ENERGIZE, so it never showed. The talent gives mana at most once every 3 seconds:
@@ -4299,8 +4306,8 @@ STATE.who = {}
 clear()
 end
 
-step("an eleventh real fight: Tyler's cat druid, Rake's bleed with Thorns and the ring stinging back")
--- tests/real_fight11.txt (1.47.2, Tyler's druid, every amount hidden, SENT lines left out). Rake's
+step("an eleventh real fight: the author's cat druid, Rake's bleed with Thorns and the ring stinging back")
+-- tests/real_fight11.txt (1.47.2, the author's druid, every amount hidden, SENT lines left out). Rake's
 -- ticks come with no line on his game, while Thorns' and the Spiked Shell Band's lines keep coming.
 -- Until 1.47.2 a shield's line landing in the frame of a hit on Rake's beat was counted as Rake's
 -- tick coming with its line (BT.tickLines); after two, Rake's beat named nothing for the rest of the
@@ -4349,7 +4356,7 @@ local ticks, rakes = fight()
 assertEq(shift(ticks), "115.59 121.31 124.34 127.28", "Rake's ticks named by their beat")
 assertEq(rakes, 2 + 4, "on screen: the two Rakes that hit, and four ticks")
 -- The debug log's times have three decimals: hits a few milliseconds apart are seen not to be
--- in the same frame (1.47.2, Tyler's ask)
+-- in the same frame (1.47.2, the author's ask)
 BT.recorded = {}
 BT:Record("x", 123.4567)
 assertEq(BT.recorded[1], " 123.457  x", "debug times to the millisecond")
@@ -4384,7 +4391,7 @@ assertEq((BT.tickLines or {}).Rake, nil, "a tick with no line: this game sends n
 BT.tickLines = { Rake = 2 }
 BT.dots = nil
 ticks = fight()
-assertEq(#ticks, 0, "switched off: no tick by its beat alone (what Tyler saw)")
+assertEq(#ticks, 0, "switched off: no tick by its beat alone (what the author saw)")
 -- (1.55.0) but only for that fight: the next one starts without what this one counted
 fire("PLAYER_REGEN_DISABLED")
 assertEq(BT.tickLines, nil, "a new fight forgets the count")
@@ -4621,8 +4628,8 @@ for _, grouped in ipairs({ false, true }) do
     STATE.who = {}
     clear()
 end
-step("a sixteenth real fight: Backstab and Touch of the Grave in one frame (Tyler, Undead rogue)")
--- tests/real_fight16.txt (1.55.0, Tyler's level 13 Undead rogue, every amount hidden, /btf verify on).
+step("a sixteenth real fight: Backstab and Touch of the Grave in one frame (the author, Undead rogue)")
+-- tests/real_fight16.txt (1.55.0, the author's level 13 Undead rogue, every amount hidden, /btf verify on).
 -- Backstab from stealth (426.369): the frame holds Backstab's physical hit, then its CAST, then
 -- Touch of the Grave's Shadow hit and its heal on him (the game's own line, drawn by /btf verify:
 -- "Your Touch of the Grave healed You 0 Shadow (17 Overhealed)"). 1.55.0 named the Shadow hit
@@ -4652,8 +4659,8 @@ do
     STATE.who = {}
     clear()
 end
-step("a seventeenth real fight: Rip's tick with its line, a white crit just ahead of it (Tyler, cat druid)")
--- tests/real_fight17.txt (1.55.1, Tyler's cat druid with /btf verify, Combat Log on "My actions" at
+step("a seventeenth real fight: Rip's tick with its line, a white crit just ahead of it (the author, cat druid)")
+-- tests/real_fight17.txt (1.55.1, the author's cat druid with /btf verify, Combat Log on "My actions" at
 -- last: his earlier logs were on "What happened to me?", so no line of his own attacks came). Rip's
 -- ticks have their lines here ("Your Rip damaged ... 74", #702, every 2s). Rip cast at 254.917: a white
 -- crit at 256.674 (its swing's line, "Melee ... 83 (Critical)", came with SWING 0 at 255.891) landed
@@ -4698,7 +4705,7 @@ do
     STATE.who = {}
     clear()
 end
-step("a fifteenth real fight: two kills with no kill line (Tyler, cat druid)")
+step("a fifteenth real fight: two kills with no kill line (the author, cat druid)")
 -- tests/real_fight15.txt (1.51.0 with kill-check debug lines; times past 999.999 carry on from 1000).
 -- Two mobs killed alone, nameplates on. Neither kill has a "You killed" line (PARTY_KILL), hidden or
 -- not, so the kill sound and "Killing blow!" never came. Kill 1: the last hit (989.066) comes under
@@ -5087,7 +5094,7 @@ for i = 1, 5501 do BT:Record("line " .. i) end
 assertEq(#BT.recorded, 5000, "only the last 5000 are kept: a whole play session")
 assertEq(BT.recorded[5000]:match("line %d+"), "line 5501", "the newest ones")
 BT.recorded = {}
--- /btf report: only what looks wrong, by kind, with a count and an example (Tyler's logs, 1.40.5)
+-- /btf report: only what looks wrong, by kind, with a count and an example (the author's logs, 1.40.5)
 do
     local list = {
         " 727.35  UNIT_COMBAT player HEAL  (hidden amount) school 1",
@@ -5678,7 +5685,7 @@ assertEq(sliders, 20, "twenty sliders: twelve, and each area's size and opacity"
 for k, v in pairs(before) do
     if type(v) ~= "table" then assertEq(BT.db[k], v, "setting unchanged after the sliders: " .. k) end
 end
--- The Stealthed sign's look: Notifications -> Style opens a small window (1.53.0, Tyler picked B of 4)
+-- The Stealthed sign's look: Notifications -> Style opens a small window (1.53.0, the author picked B of 4)
 do
     local b = BT.config.stealthStyleButton
     assert(b, "a Style button beside Stealthed")
@@ -8463,7 +8470,7 @@ do
     assertEq(win.spellBox:GetText(), "", "the box empties")
     local row = win.spellRows[1]
     assertEq(row.name:GetText(), "Rake", "on the list")
-    -- (Tyler's screenshot, 1.40.2: "Usual color" ran under Remove; it stops short of it now)
+    -- (the author's screenshot, 1.40.2: "Usual color" ran under Remove; it stops short of it now)
     assertEq(row.swatch.label.__point == "RIGHT" and row.swatch.label.__rel == row.remove, true,
         "the color label ends at Remove")
     assertEq(row.hide:IsOn(), false, "not hidden yet")
@@ -10158,6 +10165,7 @@ step("healers get the names over friendly players (GitHub #29)")
     local function fresh(on, names)
         cv[P], cv[N] = on, names
         BT.db.friendPlatesSet, BT.db.savedPlateCVars, BT.db.friendPlates = nil, nil, true
+        BT.db.friendPlatesOffered = nil
     end
     STATE.class = "PRIEST"
     fresh("0", "0")
@@ -10174,7 +10182,38 @@ step("healers get the names over friendly players (GitHub #29)")
     BT.db.friendPlates = false
     BT:ApplySettings()
     assertEq(cv[P] .. cv[N], "00", "the option off: the nameplate settings as they were")
-    assertEq(BT.db.friendPlatesSet, nil, "and on again would turn them on again")
+    assertEq(BT.db.friendPlatesSet, nil, "the option off: nothing left to put back")
+    -- Turning the option back on in the options asks for them again
+    BT:SetFriendPlates(true)
+    assertEq(cv[P] .. cv[N], "11", "the switch turned on again: offered again")
+    -- 1.57.1: hidden by the player, then BattleText off and on again: they stay hidden
+    fresh("0", "0")
+    BT:ApplySettings()
+    cv[P] = "0"   -- (Shift-V)
+    BT.db.enabled = false
+    BT:ApplySettings()
+    assertEq(cv[P] .. cv[N], "00", "BattleText off after the player hid them: still hidden, names-only put back")
+    BT.db.enabled = true
+    BT:ApplySettings()
+    assertEq(cv[P], "0", "and on again: not turned back on")
+    BT.db.outHeals = false
+    BT:ApplySettings()
+    BT.db.outHeals = true
+    BT:ApplySettings()
+    assertEq(cv[P], "0", "\"Heals you do\" off and on: not turned back on either")
+    -- The player shows health bars on them later: the option off leaves that alone too
+    fresh("0", "1")
+    BT:ApplySettings()
+    cv[N] = "0"
+    BT.db.friendPlates = false
+    BT:ApplySettings()
+    assertEq(cv[P] .. cv[N], "00", "the option off: the player's health bars stay (only what BattleText left is put back)")
+    -- A save from before 1.57.1 (set, never marked offered) counts as offered
+    fresh("0", "0")
+    cv[P], cv[N] = "1", "1"
+    BT.db.friendPlatesSet, BT.db.savedPlateCVars = true, { [P] = "0", [N] = "0" }
+    BT:ApplySettings()
+    assertEq(BT.db.friendPlatesOffered, true, "an older save: marked offered")
     -- Already on, with health bars: the player's look is left alone, and so is it when the option goes off
     fresh("1", "0")
     BT:ApplySettings()
@@ -10564,7 +10603,7 @@ step("the lines stop after they've started (review L1), and heals on the group w
     clear()
 end)()
 
-step("a hit for nothing never shows as \"Heroic Strike 0\" (Tyler, in game)")
+step("a hit for nothing never shows as \"Heroic Strike 0\" (the author, in game)")
 ;(function()
     STATE.group = false
     STATE.unit.hsMob = { enemy = true, guid = "Creature-0-1-2-3-100-0000HS", target = "me" }
@@ -10587,7 +10626,7 @@ step("a hit for nothing never shows as \"Heroic Strike 0\" (Tyler, in game)")
     BT:FlushHits(true)
     Advance(0.4)
     assertEq(newest(), "Heroic Strike <secret>", "a hidden hit still shows its number")
-    -- Heroic Strike comes in two parts on Forever: a hit for nothing, then the attack (Tyler's /btf
+    -- Heroic Strike comes in two parts on Forever: a hit for nothing, then the attack (the author's /btf
     -- debug). Mostly in one frame; sometimes the attack comes a frame later, with its lines.
     local function shownSince(n)
         local out, a = {}, BT.areas.outgoing.active
@@ -10989,7 +11028,7 @@ step("your hits and misses over the enemy's nameplate (Layout tab: Enemy namepla
     assert(onPlates[2].py > onPlates[3].py, "one that comes right after another starts below it and pushes it up, so they don't cover each other")
     assertEq(BT:PlateFor(nil, STATE.unit.plateMob.guid), plate4, "a combat log line's mob (its GUID) finds its nameplate too")
     clear()
-    -- A fight's worth of hits, a little apart (Tyler's screenshot: "Claw 36" under "Dodge 58"):
+    -- A fight's worth of hits, a little apart (the author's screenshot: "Claw 36" under "Dodge 58"):
     -- no two lines over one nameplate ever cover each other, while they're on screen
     local function apart()
         local list = {}
@@ -11160,7 +11199,7 @@ step("the Combat Log on another filter than My actions: a warning and a one-clic
     F.currentFilter = 1
     BT:CheckLogFilter()
     assertEq(BT.filterButton == nil or not BT.filterButton:IsShown(), true, "on My actions: no button")
-    -- On "What happened to me?" (Tyler's characters, 2026-11-30)
+    -- On "What happened to me?" (the author's characters, 2026-11-30)
     F.currentFilter = 2
     local before = #LOG
     Advance(3.1)   -- (checked every few seconds: you may change it yourself)
@@ -11222,6 +11261,37 @@ step("the Combat Log on another filter than My actions: a warning and a one-clic
     F.currentFilter = 1
     BT:CheckLogFilter()
     BT.filterSaid = nil
+end)()
+
+step("saved settings are checked as they load (1.57.1)")
+;(function()
+    -- After every step above, the settings the options and fights left must all pass as they are
+    local function Deep(t)
+        if type(t) ~= "table" then return t end
+        local c = {}
+        for k, v in pairs(t) do c[Deep(k)] = Deep(v) end
+        return c
+    end
+    local function Same(a, b, path)
+        if type(a) ~= type(b) then error("CheckSaved changed " .. path, 2) end
+        if type(a) ~= "table" then
+            if a ~= b then error("CheckSaved changed " .. path .. ": " .. tostring(a) .. " -> " .. tostring(b), 2) end
+            return
+        end
+        for k, v in pairs(a) do Same(v, b[k], path .. "." .. tostring(k)) end
+        for k in pairs(b) do if a[k] == nil then error("CheckSaved added " .. path .. "." .. tostring(k), 2) end end
+    end
+    local before = Deep(BT.db)
+    BT:CheckSaved(BT.db)
+    Same(before, BT.db, "db")
+    local fresh = Deep(BT.DEFAULTS)
+    BT:CheckSaved(fresh)
+    Same(Deep(BT.DEFAULTS), fresh, "defaults")
+    -- Shared and own fonts and sounds only show up after login: an unknown one isn't dropped at load
+    local t = { font = "Some Shared Font", critSound = "SOME_SHARED_SOUND", stealthSpot = { x = 1, y = "2" } }
+    BT:CheckSaved(t)
+    assertEq(t.font .. t.critSound, "Some Shared FontSOME_SHARED_SOUND", "fonts and sounds left for later")
+    assertEq(next(t.stealthSpot), nil, "a broken Stealthed spot: back to the usual one")
 end)()
 
 assertClean("by the end")

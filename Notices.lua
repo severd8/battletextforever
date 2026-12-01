@@ -627,7 +627,7 @@ end
 -- "My actions" every attack of yours brings its line (Claw, Rake and Rip ticks,
 -- white hits, "You killed ..."). On another filter, like "What happened to me?",
 -- they don't come, and BattleText has to name your hits by timing alone, which
--- is where most wrong names came from (Tyler's logs, 2026-11-30: on "What happened
+-- is where most wrong names came from (the author's logs, 2026-11-30: on "What happened
 -- to me?" no line for any attack of his; on "My actions" all of them).
 -- An addon can't change the filter (only the game's own code may load one), but
 -- the game's quick button on the Combat Log tab can, and a secure button can click

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.57.1
+
+- **Healers: friendly player names stay hidden once you hide them.** BattleText turns on the names over friendly players once, so your heals on players outside your group can show. If you hid them again (Shift-V or the game's options), turning BattleText or "Heals you do" off and on again turned them back on. Now it only turns them on once. To get them back from BattleText, turn "Names over friendly players" off and on again on the Healing tab.
+- **Turning "Names over friendly players" off no longer undoes your own nameplate changes.** It puts back only the nameplate settings that are still as BattleText left them. If you changed one since, yours stays.
+- **A damaged settings file no longer breaks BattleText.** Settings are now checked as they load. One that isn't the right kind (for example after the file was edited by hand or cut short) goes back to its usual value, and a number out of range is brought into it. Before, a broken color setting could stop BattleText from loading at all.
+- Behind the scenes: notes in the code cleaned up, and the tests now treat hidden game values the way the game does.
+
 ## 1.57.0
 
 - **Warriors: "Overpower!" now shows when Bloodthrill opens it** (GitHub #73). The Fury talent Bloodthrill (the one tied to Rend) can make Overpower usable without your target dodging. BattleText only watched for dodges, so those procs never showed. On WoW Forever, Overpower is opened by giving you a hidden combo point, both after a dodge and from Bloodthrill, so BattleText now shows "Overpower!" whenever a warrior gets that point. A dodge still shows it once, not twice. Warriors no longer see a "1 CP" line for it either.

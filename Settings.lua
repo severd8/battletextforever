@@ -71,6 +71,7 @@ function BT:SetOwnSettings(on)
         local mine = type(char.settings) == "table" and char.settings
         if mine then
             self:MoveOldSettings(mine)
+            self:CheckSaved(mine)
             FillDefaults(mine, DEFAULTS)
         else
             mine = Copy(BattleTextForeverDB)
@@ -353,6 +354,64 @@ function BT:ReadSettings(text)
     return out, count
 end
 
+-- Saved settings are checked as they load (1.57.1), as shared text is: a setting of the wrong kind
+-- (an edited or broken SavedVariables file, a bad copy from another addon) would break BattleText
+-- the first time it's used. One of the wrong kind goes, so FillDefaults puts the usual one back; a
+-- number out of its range is brought into it; one of a fixed list that isn't on it goes. Fonts and
+-- sounds aren't checked: other addons' shared ones are only known after login. Settings BattleText
+-- doesn't have are left alone (MoveOldSettings has dealt with old ones by then).
+local function Finite(v) return type(v) == "number" and v == v and v ~= math.huge and v ~= -math.huge end
+local function GoodSpot(pos) return type(pos) == "table" and Finite(pos.x) and Finite(pos.y) end
+local LATE_CHOICES = { font = true, critFont = true, stealthFont = true }
+function BT:CheckSaved(db)
+    if type(db) ~= "table" then return end
+    for k, default in pairs(DEFAULTS) do
+        local v = db[k]
+        if v == nil then
+            -- (FillDefaults fills it)
+        elseif type(v) ~= type(default) then
+            db[k] = nil
+        elseif type(v) == "number" then
+            local range = self.RANGES[k]
+            if not Finite(v) then db[k] = nil
+            elseif range then db[k] = Clamp(v, range) end
+        elseif type(v) == "string" then
+            local choices = not LATE_CHOICES[k] and not k:match("Sound$") and self:Choices(k)
+            if choices and not choices[v] then db[k] = nil end
+        elseif k == "areas" then
+            for name in pairs(default) do
+                local pos = v[name]
+                if pos ~= nil and type(pos) ~= "table" then v[name] = nil
+                elseif pos then
+                    if not Finite(pos.x) then pos.x = nil end
+                    if not Finite(pos.y) then pos.y = nil end
+                end
+            end
+        elseif k == "critSpots" then
+            for name, pos in pairs(v) do
+                if not GoodSpot(pos) then v[name] = nil end
+            end
+        elseif k == "stealthSpot" then
+            if next(v) ~= nil and not GoodSpot(v) then db[k] = {} end
+        elseif k == "spellRules" then
+            -- (a rule without a name would break the Spells tab and every hit's look-up)
+            local kept = {}
+            for _, r in ipairs(v) do
+                if type(r) == "table" and type(r.name) == "string" and r.name ~= "" then
+                    if r.color ~= nil and not (type(r.color) == "table" and Finite(r.color[1])
+                            and Finite(r.color[2]) and Finite(r.color[3])) then
+                        r.color = nil
+                    end
+                    if r.icon ~= nil then r.icon = BT.SafeIcon(r.icon) end
+                    if r.iconFrom ~= nil and (not r.icon or type(r.iconFrom) ~= "string") then r.iconFrom = nil end
+                    kept[#kept + 1] = r
+                end
+            end
+            db[k] = kept
+        end
+    end
+end
+
 -- Puts read settings (ReadSettings) in place. Where the text areas are on screen
 -- only changes with positionsToo: someone else's screen isn't yours.
 function BT:TakeSettings(t, positionsToo)
@@ -497,7 +556,11 @@ end
 -- bars: Interface > Nameplates "Friendly Players" and "Show Only Name", Gethe forever
 -- Blizzard_SettingsDefinitions_Frame/Nameplates.lua). Once only: a player who turns them off
 -- again (Interface options, Shift-V) keeps them off, and their own look (bars on) is left alone.
--- Turning the option off (or BattleText off) puts back the two settings as they were before.
+-- Turning the option off (or BattleText off) puts back the two settings as they were before, but only
+-- the ones still as BattleText left them: one the player changed since is theirs and stays.
+-- Offered once (db.friendPlatesOffered): turning BattleText or "Heals you do" off and on again
+-- doesn't turn them back on after the player hid them (1.57.1). Turning the option itself on in
+-- the options (SetFriendPlates) or Reset all offers them again.
 -- Nameplate settings can't change in a fight, so it waits for the fight to end.
 local PLATES_ON, PLATES_NAMES = "nameplateShowFriendlyPlayers", "nameplateShowOnlyNameForFriendlyPlayerUnits"
 local HEALER_CLASSES = { PRIEST = true, PALADIN = true, DRUID = true, SHAMAN = true }
@@ -514,10 +577,11 @@ function BT:ApplyFriendPlates(restore)
     local db = self.db
     local want = not restore and db.enabled and db.friendPlates and db.outHeals and self:HealsOthers()
     if want then
-        if db.friendPlatesSet then return end
+        if db.friendPlatesSet then db.friendPlatesOffered = true return end   -- (saves from before 1.57.1)
+        if db.friendPlatesOffered then return end
         local shown = CVarNow(PLATES_ON)
         if not shown then return end   -- (a game without that setting)
-        db.friendPlatesSet = true
+        db.friendPlatesSet, db.friendPlatesOffered = true, true
         if shown == "1" then return end   -- (they're on already, as the player likes them)
         db.savedPlateCVars = { [PLATES_ON] = shown, [PLATES_NAMES] = CVarNow(PLATES_NAMES) }
         if CVarNow(PLATES_NAMES) then pcall(SetCVar, PLATES_NAMES, "1") end
@@ -527,10 +591,20 @@ function BT:ApplyFriendPlates(restore)
     elseif db.friendPlatesSet then
         local saved = db.savedPlateCVars
         if saved then
-            for cvar, value in pairs(saved) do pcall(SetCVar, cvar, value) end
+            -- (BattleText set both to "1": one that isn't "1" now, the player changed)
+            for cvar, value in pairs(saved) do
+                if CVarNow(cvar) == "1" then pcall(SetCVar, cvar, value) end
+            end
         end
         db.friendPlatesSet, db.savedPlateCVars = nil, nil
     end
+end
+
+-- The Healing tab's switch: turning it on is asking for them, so they're offered again
+function BT:SetFriendPlates(on)
+    self.db.friendPlates = on and true or false
+    if on then self.db.friendPlatesOffered = nil end
+    self:ApplySettings()
 end
 
 -- A few sample lines, to see the look and place the areas (spells by ID, so in the game's language)
@@ -759,11 +833,13 @@ events:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
         if a1 ~= ADDON then return end
         BattleTextForeverDB = BattleTextForeverDB or {}
         BT:MoveOldSettings(BattleTextForeverDB)
+        BT:CheckSaved(BattleTextForeverDB)
         FillDefaults(BattleTextForeverDB, DEFAULTS)
         BattleTextForeverCharDB = BattleTextForeverCharDB or {}
         local char = BattleTextForeverCharDB
         if char.own and type(char.settings) == "table" then
             BT:MoveOldSettings(char.settings)
+            BT:CheckSaved(char.settings)
             FillDefaults(char.settings, DEFAULTS)
             BT.db = char.settings
         else
