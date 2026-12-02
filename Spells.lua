@@ -178,6 +178,9 @@ local AREA_SPELLS = {
     { 10797, "Starshards", 64, 6, "single" },
     -- Forever's Penance (issue #29: cast as 402174 and 402289 together, its first heal 0.3s later)
     { 402174, "Penance", 2, 3, "either" },
+    -- Forever's Wild Growth (a druid rune: heals the group, a tick a second for 7s; the author's healer
+    -- log, tests/real_fight19.txt: its ticks went unnamed and their lines vouched for others' hits)
+    { 408120, "Wild Growth", 8, 7, "heal" },
     { 26573, "Consecration", 2, 8 }, { 2120, "Flamestrike", 4, 8 },
     { 8190, "Magma Totem", 4, 20 }, { 1535, "Fire Nova Totem", 4, 6 }, { 3599, "Searing Totem", 4, 55 },
 }

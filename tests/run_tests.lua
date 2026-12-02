@@ -4753,6 +4753,94 @@ do
     STATE.who = {}
     clear()
 end
+step("a nineteenth real fight: a healer's Wild Growth, and a mob that is its own target (the author, druid in a dungeon)")
+-- tests/real_fight19.txt (1.59.0, the author's resto druid in a dungeon group, auto attack on with a
+-- staff; party members' and the nameplates' copies of friendly hits left out). Two causes of other
+-- players' hits on his target showing as his white hits:
+-- 1. Wild Growth (Forever 408120, cast 798.927) ticked on all five of the group each second for 7s,
+-- each tick with its line. It wasn't known, so its ticks were "no heal of yours with it" and their
+-- lines stood as credits: from 800.851 on (over 6s since his last swing, so WideClaim took any
+-- physical hit on the target) every white hit on the target took one and showed.
+-- 2. The mob healed itself (800.273) and was its own target: every hit on it came under
+-- "targettarget" too. In a dungeon the game hides that token's GUID and UnitIsUnit, so it wasn't
+-- known for the same mob, and the splash rule showed it again "with your hit" ("281 281").
+do
+    freshFight()
+    STATE.class, STATE.group, STATE.restrictedMap = "DRUID", true, true
+    local namesBefore = {}
+    for id, name in pairs({ [8910] = "Rejuvenation", [408120] = "Wild Growth" }) do
+        namesBefore[id] = rawget(STATE.spellNames, id) or false
+        STATE.spellNames[id] = name
+    end
+    fire("PLAYER_REGEN_ENABLED")
+    BT:RemakeSpellLists()
+    BT.flying, BT.swings, BT.swungAt, BT.meleeAt, BT.unnamed, BT.tickLines = nil, nil, nil, nil, nil, nil
+    BT.reservedLines, BT.swingLineDue, BT.healLineDue, BT.areaOn = nil, nil, nil, nil
+    BT.db.debug, BT.recorded = true, {}
+    BT.hiddenSeen = true
+    STATE.hiddenGuids = { targettarget = true }   -- (hidden for a unit's target in a dungeon)
+    -- (the replay leaves SENT out: who each Rejuvenation went to, from its ticks' beat)
+    local function sentTo(name)
+        return function() fire("UNIT_SPELLCAST_SENT", "player", name, "Cast-s-" .. GetTime(), 8910) end
+    end
+    replay("real_fight19.txt", { { at = 794.746, fn = sentTo("Mate2") }, { at = 800.656, fn = sentTo("Mate1") } },
+            function(who, target)
+        for i = 1, 4 do
+            STATE.unit["mate" .. i] = STATE.unit["mate" .. i] or { enemy = false, guid = "Player-5555-0MATE0" .. i, name = "Mate" .. i }
+            who["party" .. i] = "mate" .. i
+        end
+        who.targettarget = target   -- (the mob, its own target)
+        for _, id in pairs(who) do   -- (the mobs are on the tank, not on you)
+            if STATE.unit[id] and STATE.unit[id].enemy then STATE.unit[id].target = "mate1" end
+        end
+    end)
+    STATE.hiddenGuids = nil
+    if os.getenv("DUMP") then for _, r in ipairs(BT.recorded) do io.stderr:write(r, "\n") end end
+    -- (by the recording's time and any unit; the first CAST, Rejuvenation at 794.746, sets the clock)
+    local by, offset = {}, nil
+    for _, r in ipairs(BT.recorded) do
+        local t = r:match("^%s*([%d%.]+)%s+CAST ")
+        if t then offset = tonumber(t) - 794.746 break end
+    end
+    for _, r in ipairs(BT.recorded) do
+        local t, unit, what = r:match("^%s*([%d%.]+)%s+(%S+) %(hidden amount%): (.+)$")
+        if t and not what:match("^waiting") then
+            local key = ("%.3f %s"):format(tonumber(t) - offset, unit)
+            by[key] = by[key] or {}
+            table.insert(by[key], what)
+            table.sort(by[key])
+        end
+    end
+    local function on(at, unit) return table.concat(by[at .. " " .. unit] or {}, " / ") end
+    for _, at in ipairs({ "800.851", "800.998", "801.082", "801.949", "802.384", "802.726", "803.066",
+            "804.071", "804.951", "805.218" }) do
+        assertEq(on(at, "nameplate3"), "no line of yours with it",
+            "a party member's hit on the target during Wild Growth isn't yours (in 1.59.0: shown) at " .. at)
+        assertEq(on(at, "targettarget"), "", "nor shown again under targettarget at " .. at)
+    end
+    assertEq(on("800.075", "nameplate3"), "no line of yours with it",
+        "a miss 0.14s after Wild Growth ticked on you doesn't take that tick's line (in 1.59.0: shown)")
+    assertEq(on("792.113", "nameplate3"), "shown", "your own white hit, as before")
+    assertEq(on("794.837", "nameplate3"), "no line of yours with it / shown", "your own white hit, as before")
+    assertEq(on("803.223", "nameplate3"), "shown", "your own white hit after your swing at 803.189")
+    for _, at in ipairs({ "799.933", "800.936", "802.930", "803.923", "805.934" }) do
+        for _, unit in ipairs({ "party1", "party2", "party3", "party4" }) do
+            local got = on(at, unit)
+            assertEq(got == "tick of Wild Growth" or got == "tick of Rejuvenation", true,
+                "Wild Growth's tick on " .. unit .. " at " .. at .. " (got " .. got .. ")")
+        end
+    end
+    local named = 0
+    for _, r in ipairs(BT.recorded) do
+        if r:find("player heal: named Wild Growth", 1, true) then named = named + 1 end
+    end
+    assertEq(named, 7, "Wild Growth's seven ticks on you are named")
+    BT.db.debug, BT.recorded = false, nil
+    STATE.class, STATE.group, STATE.restrictedMap = "DRUID", false, nil
+    for id, name in pairs(namesBefore) do STATE.spellNames[id] = name or nil end
+    STATE.who = {}
+    clear()
+end
 step("a fifteenth real fight: two kills with no kill line (the author, cat druid)")
 -- tests/real_fight15.txt (1.51.0 with kill-check debug lines; times past 999.999 carry on from 1000).
 -- Two mobs killed alone, nameplates on. Neither kill has a "You killed" line (PARTY_KILL), hidden or

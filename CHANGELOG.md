@@ -4,6 +4,10 @@
 
 - **Other players' spells no longer show as your white hits in a group.** When a party member's spell (a mage's Frostbolt, a warlock's Shadow hit) landed on your mob at the very moment you swung or used an ability, BattleText could take it for your auto attack and show its number. Now the combat log line that comes with your swing or your ability counts only for that swing or ability, never for someone else's spell.
 - Your auto attack's blow that kills the mob can show again in that case: the other player's spell had been using up its line.
+- **Healers: party members' hits no longer show as yours.** Your heal-over-time ticks each send a combat log line, and when BattleText didn't use that line up, the next hit on your target (anyone's) could take it and show as your white hit or spell. Fixed for:
+  - **Wild Growth** (druid rune): now known, so its ticks on your group show as "Wild Growth", including the ones on you.
+  - **Your heals over time ticking on you** (Rejuvenation, Regrowth, Wild Growth): their line now counts for that heal only.
+- **A mob no longer shows twice in dungeons.** When your target targets itself (a mob healing itself), every hit on it showed a second time ("281 281"). In dungeons the game hides who your target's target is, and BattleText took it for another mob.
 
 ## 1.59.0
 

@@ -1138,6 +1138,7 @@ function BT:OnUnitCombat(unit, action, flag, amount, school)
         local at = GetTime()
         self:GraveHealLanded(at, Num(school))   -- (Touch of the Grave's hit on the mob comes with it)
         if self:LogCovers("heal") then return end
+        self:HealOnYou(at, Num(school))   -- (a tick of yours: its line is its own)
         -- Your own heals on yourself also come from the combat log, with the
         -- spell's name. Wait a moment to see whether this is one of those.
         -- (Even with "Heals you get" off: a heal of yours still counts in the fight.)

@@ -319,6 +319,8 @@ end
 function UnitGUID(unit)
     if unit == "player" then return "Player-5555-0ABCDEF1" end
     if unit == "pet" and STATE.pet then return "Pet-0-1-2-3-4-000002" end
+    -- (STATE.hiddenGuids: tokens whose GUID the game hides, a unit's target in a dungeon)
+    if STATE.hiddenGuids and STATE.hiddenGuids[unit] then return nil end
     local id = who(unit)
     return id and STATE.unit[id] and STATE.unit[id].guid or nil
 end

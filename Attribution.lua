@@ -425,6 +425,15 @@ function BT:FirstSight(unit, now)
     if not key then
         -- No GUID to go by: your target counts under "target" only
         if unit ~= "target" and Flag(UnitIsUnit, unit, "target") then return false end
+        -- A unit's target ("targettarget", "focustarget") the game won't say anything about (in a
+        -- dungeon its GUID and UnitIsUnit can be hidden): it's somebody already seen under their own
+        -- name (a nameplate, target, party1). The author's healer log (tests/real_fight19.txt): a mob
+        -- healing itself was its own target, and every hit on it came under "targettarget" too, was
+        -- taken for another mob and shown again beside it ("281 281", "197 197").
+        if unit ~= "target" and unit:find("target$") then
+            local okSame, same = pcall(UnitIsUnit, unit, "target")
+            if not okSame or IsSecret(same) then return false end
+        end
         key = unit
     end
     if seen[key] == nil then seen[key] = unit end
@@ -633,6 +642,12 @@ end
 function BT:NoteHiddenLine(now)
     self.hiddenSeen, self.hiddenAt = true, now
     self.dryActs, self.dryFrom = 0, nil
+    -- (the line of your heal over time ticking on you: it's that heal's, no hit takes it. HealOnYou)
+    local due = self.healLineDue
+    if due and due.at == now and due.left > 0 then
+        due.left = due.left - 1
+        return
+    end
     local credits = self.credits or {}
     self.credits = credits
     while credits[1] and (now - credits[1] > CREDIT_TIME or #credits >= 20) do table.remove(credits, 1) end
@@ -643,6 +658,28 @@ function BT:NoteHiddenLine(now)
         self:ReserveLine(now)
     end
     self:Queue({ line = true })
+end
+
+-- A heal of yours over time ticked on you (UNIT_COMBAT player HEAL on its beat: SelfHotFor,
+-- SelfAreaFor). Its line comes with it, and it stood as a credit any hit could take: the author's
+-- healer log (tests/real_fight19.txt), Rejuvenation on himself every 3s, and a party member's Fire
+-- hit 0.12s later and white hits up to 1s later on his target showed as his. The line in the heal's
+-- frame is the heal's: one already there is taken off, else the next one at that time isn't kept.
+function BT:HealOnYou(at, school)
+    if not (self:SelfHotFor(at, school) or self:SelfAreaFor(at, school)) then return end
+    local credits = self.credits
+    for i = #(credits or {}), 1, -1 do
+        if credits[i] == at then
+            table.remove(credits, i)
+            return
+        end
+    end
+    local due = self.healLineDue
+    if due and due.at == at then
+        due.left = due.left + 1
+    else
+        self.healLineDue = { at = at, left = 1 }
+    end
 end
 
 -- A line that's already somebody's: your swing's (it comes right behind PLAYER_SWING, in its frame)
@@ -1843,7 +1880,9 @@ end
 -- (xSky7's logs, 1.49.4: Consecration's ticks came 1.015, 2.033, 3.042, 3.988, 4.990, 5.991, 7.010
 -- and 8.025s after its cast, none in the cast's frame; Retribution Aura's answers between them, 0.2s
 -- or more off the beat, were named Consecration). By the first rank's ID: seconds a beat.
-local AREA_BEATS = { [26573] = 1 }
+-- (Wild Growth, Forever 408120: on every group member, a tick each second from the cast, seven
+-- in all: the author's healer log, tests/real_fight19.txt)
+local AREA_BEATS = { [26573] = 1, [408120] = 1 }
 local BEAT_SLACK = 0.12
 -- Whether a hit at this time can be the area spell's tick, by its beat (no beat known: any time)
 local function OnAreaBeat(a, at)
@@ -1961,7 +2000,9 @@ end
 -- A channel of yours healing you (Penance with no friend or enemy targeted): a heal on you while it lasts
 function BT:SelfAreaFor(at, school)
     for _, a in pairs(self.areaOn or {}) do
-        if a.onSelf and at >= a.at and at <= a.ends and SameHealSchool(school, a.school) then return a end
+        -- (or a heal on the whole group with a beat, on its beat: Wild Growth heals you too)
+        local mine = a.onSelf or (a.heal and not a.single and a.beat and OnAreaBeat(a, at))
+        if mine and at >= a.at and at <= a.ends and SameHealSchool(school, a.school) then return a end
     end
     return nil
 end
