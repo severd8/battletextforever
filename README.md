@@ -20,7 +20,7 @@ BattleText Forever puts the fight on your screen: your hits scroll on one side, 
 - **Combo points**: "2 CP" as they build, "5 CP: Finish it!" when you have them all.
 - **Cooldowns ready**: "Kick ready" when a spell of yours comes off a cooldown of 8 seconds or more.
 - **Interrupts**: "Interrupted Frostbolt" when you or your pet stop an enemy's cast.
-- **Dispels**: "Dispelled Deadly Poison" when you cleanse a friend or yourself, "Purged ..." when you take a buff off an enemy, "Stole ..." with Spellsteal. Tick one box in the Combat Log for it: right-click the Combat Log tab, then Settings, Message Types, Auras, **Dispels**. Without that box, BattleText shows the cure spell you cast ("Cleanse") but can't tell what it took off.
+- **Dispels**: the cure or dispel you cast ("Cure Poison", "Cleanse"). On WoW Forever the game hides from addons what it took off, so BattleText can't say "Dispelled Deadly Poison".
 - **Fight summary**: when a fight ends, your damage, DPS and healing ("4,820 damage (127 DPS), 1,200 healed in 38s"). Type `/btf last` to see that fight spell by spell: hits, crits, total, share and biggest hit.
 - **Your own rules for a spell**: hide a spell you don't want to see, or give it a color or an icon of its own (Spells tab).
 - **Four text areas** you can drag anywhere on screen, each with its own movement (Scroll, Pop, Fountain or Horizontal), and your pick of which kinds of text go to which area.
