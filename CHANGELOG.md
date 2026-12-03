@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.59.3
+
+- **German translation updated** (thanks ogogo1). Everything added since 1.42.0 is now in German: the Crits and Sounds tabs, the Your pet card, the Stealthed sign and its style window, the icon picker, loot quality, the Combat Log check, `/btf mark` and `/btf verify`, and the miss words. Only the new Dispels tooltip from 1.59.2 is still in English.
+
 ## 1.59.2
 
 - **Bash counts as an interrupt.** A druid's Bash stops an enemy's cast with its stun, so "Interrupted <spell>" now shows when your Bash stops your target's cast, like Kick or Pummel.
