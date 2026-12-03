@@ -9622,6 +9622,44 @@ do
     fire("UNIT_SPELLCAST_INTERRUPTED", "target", "Cast-c10", 116, ME_GUID)
     assertEq(said(), "", "Interrupts turned off")
     BT.db.nInterrupts = true
+    -- Bash (druid, a stun on Forever) stopping your target's cast, the game hiding who (GitHub #78)
+    STATE.spellNames[5211] = "Bash"
+    BT.kick = nil
+    fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-b1", 5211)
+    Advance(0.2)
+    fire("UNIT_SPELLCAST_INTERRUPTED", "target", "Cast-c11", 116, Secret(ME_GUID))
+    assertEq(said(), "Interrupted Frostbolt", "hidden, just after your Bash: yours")
+    clear()
+    -- /btf debug records each stopped cast, and what the game said about who (GitHub #78)
+    ;(function()
+    local debugWas = BT.db.debug
+    BT.db.debug, BT.recorded = true, {}
+    fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-k12", 1766)
+    Advance(0.12)
+    fire("UNIT_SPELLCAST_INTERRUPTED", "target", "Cast-c12", 116, Secret(ME_GUID))
+    local rec = table.concat(BT.recorded, "\n")
+    assert(rec:find("INTERRUPTED target spell 116 by hidden %[your target, your Kick 0%.1%ds ago%]"), "hidden who, recorded: " .. rec)
+    BT.recorded = {}
+    fire("UNIT_SPELLCAST_INTERRUPTED", "nameplate5", "Cast-c13", Secret(116), "Player-5555-0FFFFFF2")
+    rec = table.concat(BT.recorded, "\n")
+    assert(rec:find("INTERRUPTED nameplate5 spell hidden by someone else [not your target, no interrupt of yours]", 1, true), "someone else's, recorded: " .. rec)
+    BT.recorded = {}
+    fire("UNIT_SPELLCAST_INTERRUPTED", "target", "Cast-c14", 116, ME_GUID)
+    assert(table.concat(BT.recorded, "\n"):find(" by you [", 1, true), "yours, recorded")
+    BT.recorded = {}
+    BT.db.debug = false
+    fire("UNIT_SPELLCAST_INTERRUPTED", "target", "Cast-c15", 116, ME_GUID)
+    assertEq(#BT.recorded, 0, "nothing recorded with debug off")
+    BT.db.debug = debugWas
+    -- /btf report lists them (not someone else's)
+    local report = table.concat(BT:BuildReport({
+        " 200.000  CAST 5211 Bash",
+        " 200.150  INTERRUPTED target spell 116 by hidden [your target, your Bash 0.15s ago]",
+        " 230.000  INTERRUPTED nameplate5 spell 116 by someone else [not your target, no interrupt of yours]",
+    }), "\n")
+    assert(report:find("== Enemy casts stopped near you (by who, as the game says): 1 ==", 1, true), "report counts them: " .. report)
+    assert(report:find("hidden x1", 1, true), "by who")
+    end)()
     STATE.who, STATE.unit = whoWas, unitWas
     clear()
 end

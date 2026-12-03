@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.59.2
+
+- **Bash counts as an interrupt.** A druid's Bash stops an enemy's cast with its stun, so "Interrupted <spell>" now shows when your Bash stops your target's cast, like Kick or Pummel.
+- **Dispels: the tooltip now says what BattleText can really show.** On WoW Forever the game hides from addons what a cure or dispel took off, so BattleText shows the spell you cast ("Cure Poison", "Cleanse"). The old tooltip promised "Dispelled Deadly Poison" and said to tick a Combat Log box. That box can't change this, so you don't need it for BattleText.
+- For bug reports: `/btf debug` now records every enemy cast that gets stopped and who the game says stopped it, and `/btf report` lists them.
+
 ## 1.59.1
 
 - **Other players' spells no longer show as your white hits in a group.** When a party member's spell (a mage's Frostbolt, a warlock's Shadow hit) landed on your mob at the very moment you swung or used an ability, BattleText could take it for your auto attack and show its number. Now the combat log line that comes with your swing or your ability counts only for that swing or ability, never for someone else's spell.

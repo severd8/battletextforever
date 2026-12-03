@@ -682,9 +682,8 @@ local function BuildNotifications(p, refs)
         L["Rogues and cat druids: \"2 CP\" as your combo points go up, and \"5 CP: Finish it!\" when you have "
         .. "them all."])
     Setting(card, L["Dispels"], 12, -186, "nDispels",
-        L["A line when you take something off: \"Dispelled Deadly Poison\" from a friend or yourself, \"Purged ...\" "
-        .. "from an enemy, \"Stole ...\" with Spellsteal. Needs one box in the Combat Log: right-click its tab, "
-        .. "Settings, Message Types, Auras, tick Dispels. Without it, only the spell you cast shows (\"Cleanse\")."])
+        L["Shows the spell when you cast a cure or dispel, like \"Cure Poison\" or \"Cleanse\". The game hides "
+        .. "from addons what it took off, so BattleText can't say \"Dispelled Deadly Poison\"."])
 
     -- (the extras share the card, so the page still fits with Dispels)
     local extras = card
@@ -1486,6 +1485,7 @@ local REPORT_KINDS = {
     { key = "noSource", title = "Heals on you with no source" },
     { key = "waited", title = "Hits that waited for a seal, shield or gear, and nothing came" },
     { key = "noLine", title = "Hits turned away for want of a line of yours" },
+    { key = "interrupted", title = "Enemy casts stopped near you (by who, as the game says)" },
 }
 -- A recorded line is "%8.3f  text" (two decimals before 1.47.2): its time, and the text after
 -- the two spaces (a line's own indent stays on the text)
@@ -1577,6 +1577,8 @@ function BT:BuildReport(list)
                 add("waited", i)
             elseif text:find(": no line of yours with it$") or text:find(": no heal of yours with it$") then
                 add("noLine", i)
+            elseif text:find("^INTERRUPTED ") and not text:find(" by someone else ", 1, true) then
+                add("interrupted", i, text:match(" by (.-) %[") or "?")
             else
                 local name = text:match("^CAST %d+ (.+)$")
                 if name then

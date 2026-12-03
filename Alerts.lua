@@ -207,10 +207,13 @@ end
 -- stop an enemy's cast. UNIT_SPELLCAST_INTERRUPTED says who did it
 -- (interruptedBy, a GUID). When the game hides that, a cast of one of
 -- INTERRUPT_SPELLS just before your target's cast stopped is taken for it.
+-- Bash (druid) is only a stun on Forever (no interrupt effect), but a stun stops a cast too:
+-- it's here for that fallback (GitHub #78).
 ---------------------------------------------------------------------------
 local INTERRUPT_SPELLS = {
     { 6552, "Pummel" }, { 72, "Shield Bash" }, { 1766, "Kick" }, { 8042, "Earth Shock" },
     { 2139, "Counterspell" }, { 16979, "Feral Charge" }, { 15487, "Silence" },
+    { 5211, "Bash" },
 }
 local INTERRUPT_TIME = 0.5   -- seconds between your interrupt and the cast it stopped
 
@@ -233,7 +236,29 @@ function BT:NoteInterruptCast(spellId)
     if name and self:IsInterruptSpell(name) then self.kick = { id = id, at = GetTime() } end
 end
 
+-- Debug only: what the game gave for a stopped cast (GitHub #78: no record of it before).
+-- "INTERRUPTED nameplate1 spell 116 by you|your pet|someone else|nobody|hidden [your target, your Kick 0.12s ago]"
+function BT:RecordInterrupted(unit, spellId, interruptedBy)
+    if not self.db.debug then return end
+    local u = Str(unit)
+    local by = "hidden"
+    if not IsSecret(interruptedBy) then
+        local g = Str(interruptedBy)
+        local me, myPet = Str(UnitGUID and UnitGUID("player")), Str(UnitGUID and UnitGUID("pet"))
+        if not g or g == "" then by = "nobody"
+        elseif g == me then by = "you"
+        elseif myPet and g == myPet then by = "your pet"
+        else by = "someone else" end
+    end
+    local id = IsSecret(spellId) and "hidden" or tostring(spellId)
+    local k = self.kick
+    local kick = k and ("your %s %.2fs ago"):format(SpellName(k.id) or tostring(k.id), GetTime() - k.at) or "no interrupt of yours"
+    local target = u and Flag(UnitIsUnit, u, "target") and "your target" or "not your target"
+    self:Record(("INTERRUPTED %s spell %s by %s [%s, %s]"):format(u or "(hidden unit)", id, by, target, kick))
+end
+
 function BT:OnInterrupted(unit, castGUID, spellId, interruptedBy)
+    self:RecordInterrupted(unit, spellId, interruptedBy)
     if not self.db.nInterrupts then return end
     unit = Str(unit)
     if not unit or Flag(UnitIsUnit, unit, "player") or Flag(UnitIsUnit, unit, "pet") then return end
