@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.60.0
+
+- **Windfury hits add up.** With "Add up rapid hits" on, the extra hits from Windfury Weapon now add onto the white hit that gave them, so a swing and its two Windfury hits show as one number like "245 (x3)" instead of three numbers flooding the screen. After a Stormstrike, the Windfury hits share a line of their own. Your other white hits still show one by one, and crits still get their own big line. This works for other extra attacks too, like Hand of Justice and Sword Specialization. Thanks to omegadonut-beep for the idea (GitHub #79).
+
 ## 1.59.3
 
 - **German translation updated** (thanks ogogo1). Everything added since 1.42.0 is now in German: the Crits and Sounds tabs, the Your pet card, the Stealthed sign and its style window, the icon picker, loot quality, the Combat Log check, `/btf mark` and `/btf verify`, and the miss words. Only the new Dispels tooltip from 1.59.2 is still in English.

@@ -2527,8 +2527,8 @@ Advance(0.3)
 fire("UNIT_COMBAT", "target", "WOUND", "", 41, 1)
 Advance(0.9)
 fire("UNIT_COMBAT", "target", "WOUND", "", 42, 1)
-assertEq(table.concat(lines("outgoing"), " / "), "40 / 41",
-    "alone: Windfury's hit after your white hit shows; a hit a second later doesn't")
+assertEq(table.concat(lines("outgoing"), " / "), "81 |cffb0b0b0(x2)|r",
+    "alone: Windfury's hit after your white hit shows, added up with it (GitHub #79); a hit a second later doesn't")
 clear()
 -- GitHub #25 (1.29.0, a shaman's log): Stormstrike and a swing in one frame, the swing's hit 0.4s
 -- later, then Windfury's two hits 0.36s and 0.94s after it. The second was "no line of yours with it".
@@ -2545,8 +2545,53 @@ Advance(0.36)
 fire("UNIT_COMBAT", "target", "WOUND", "", 87, 1)
 Advance(0.58)
 fire("UNIT_COMBAT", "target", "WOUND", "", 88, 1)
-assertEq(table.concat(lines("outgoing"), " / "), "Stormstrike 62 / 44 / 87 / 88",
-    "alone: Windfury's second hit, 0.94s after your swing's, shows")
+assertEq(table.concat(lines("outgoing"), " / "), "Stormstrike 62 / 219 |cffb0b0b0(x3)|r",
+    "alone: Windfury's second hit, 0.94s after your swing's, shows (added up with the swing, GitHub #79)")
+clear()
+-- GitHub #79: Windfury's hits add up with the white hit that gave them, but two white hits of
+-- yours never do (each swing is its own line), and with "Add up rapid hits" off each shows alone
+Advance(2)
+fire("PLAYER_SWING", 2.6, 0)
+Advance(0.5)
+fire("UNIT_COMBAT", "target", "WOUND", "", 40, 1)
+Advance(0.3)
+fire("UNIT_COMBAT", "target", "WOUND", "", 41, 1)
+Advance(0.5)
+fire("UNIT_COMBAT", "target", "WOUND", "", 42, 1)
+assertEq(table.concat(lines("outgoing"), " / "), "123 |cffb0b0b0(x3)|r", "#79: a swing and its two Windfury hits on one line")
+Advance(0.4)
+fire("PLAYER_SWING", 2.6, 0)
+Advance(0.5)
+fire("UNIT_COMBAT", "target", "WOUND", "", 50, 1)
+assertEq(table.concat(lines("outgoing"), " / "), "123 |cffb0b0b0(x3)|r / 50", "#79: the next swing is a line of its own")
+clear()
+fire("PLAYER_SWING", 2.6, 0)
+fire("PLAYER_SWING", 2.6, 0)
+Advance(0.5)
+fire("UNIT_COMBAT", "target", "WOUND", "", 30, 1)
+fire("UNIT_COMBAT", "target", "WOUND", "", 31, 1)
+assertEq(#lines("outgoing"), 2, "#79: two white hits in one moment are still two lines")
+clear()
+BT.db.merge = false
+Advance(2)
+fire("PLAYER_SWING", 2.6, 0)
+Advance(0.5)
+fire("UNIT_COMBAT", "target", "WOUND", "", 40, 1)
+Advance(0.3)
+fire("UNIT_COMBAT", "target", "WOUND", "", 41, 1)
+assertEq(table.concat(lines("outgoing"), " / "), "40 / 41", "#79: with Add up rapid hits off, Windfury's hit shows alone")
+BT.db.merge = true
+clear()
+-- (a Windfury crit is still a crit of its own; a plain one after it adds up with the swing)
+Advance(2)
+fire("PLAYER_SWING", 2.6, 0)
+Advance(0.5)
+fire("UNIT_COMBAT", "target", "WOUND", "", 40, 1)
+Advance(0.3)
+fire("UNIT_COMBAT", "target", "WOUND", "CRITICAL", 90, 1)
+Advance(0.3)
+fire("UNIT_COMBAT", "target", "WOUND", "", 42, 1)
+assertEq(table.concat(lines("outgoing"), " / "), "82 |cffb0b0b0(x2)|r / 90", "#79: a Windfury crit stays its own line")
 clear()
 -- In a group a party member's white hit can follow your blow: an extra attack also takes a spare
 -- line of yours from the blow's own frame (Windfury's lines come with it)
@@ -4338,7 +4383,8 @@ local function fight()
         local cast = r:match("^%s*([%d%.]+)%s+nameplate1 [^:]+: cast of Rake$")
         if cast and not zero then zero = tonumber(cast) - 110.80 end
         local at = r:match("^%s*([%d%.]+)%s+nameplate1 [^:]+: tick of Rake$")
-        if at then ticks[#ticks + 1] = string.format("%.2f", tonumber(at) - zero) end
+        -- (debug times wrap at 1000 seconds: a replay can start just before the wrap)
+        if at then ticks[#ticks + 1] = string.format("%.2f", (tonumber(at) - zero) % 1000) end
     end
     BT.db.debug, BT.recorded = false, nil
     local rakes = 0

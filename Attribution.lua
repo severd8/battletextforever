@@ -837,7 +837,7 @@ end
 -- (the proc's lines come with it), so a party member's white hit after your blow isn't yours.
 function BT:OpenExtra(h)
     if not h.key or h.extra then return end
-    self.extra = { key = h.key, at = h.time, left = EXTRA_HITS }
+    self.extra = { key = h.key, at = h.time, left = EXTRA_HITS, blow = h }
 end
 
 function BT:ClaimExtra(h)
@@ -859,7 +859,7 @@ function BT:ClaimExtra(h)
         table.remove(credits, found)
     end
     e.left = e.left - 1
-    h.extra = true
+    h.extra, h.extraOf = true, e.blow   -- (its line adds up with the blow's: ShowUnitHit)
     return true
 end
 
@@ -2952,6 +2952,14 @@ function BT:ShowUnitHit(h, what, spell, area)
         if self:BigCrit(h.crit, h.n) and db.soundCrit then self:PlayAlert("crit") end
         local key = spell and (what .. ":" .. tostring(spell.id or spellName)) or nil
         local window = (what == "tick" or area) and db.tickMerge or nil
+        -- Extra attacks (Windfury, GitHub #79) add up with the white hit that gave them: a swing's
+        -- key is the swing itself, and its extra hits (ClaimExtra) carry the blow they came from.
+        -- After a Stormstrike they share a line of their own. Two swings never share a key, so
+        -- plain white hits still show one by one.
+        if swing and not petSwing then
+            key = "blow:" .. tostring(h.extraOf or h)
+            if h.extraOf then window = EXTRA_TIME end
+        end
         if h.secret then
             -- Hidden amounts can't be added up, but hits of one spell together still share a line
             self:Emit(self:Area("OutDamage"), pre, color, { crit = h.crit, secret = h.amount, after = post .. note,
