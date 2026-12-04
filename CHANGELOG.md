@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.61.0
+
+- **Lacerate ticks are named.** A bear's Lacerate ticks showed as plain numbers. They now show as "Lacerate", also when you stack it again (the ticks keep their beat when you recast it).
+- **White hits that land late show again.** An auto attack's hit can land up to 1.5 seconds after your swing. BattleText waited only 1.2 seconds, so some of your white hits were dropped. Now they show.
+- **In a group, a tick no longer takes your swing's line.** When a dot of yours ticked right after a swing, it could use up the swing's combat log line, and your white hit was then dropped.
+- **The Combat Log's "My actions" lines are now coloured by what they are**: spell hits gold, ticks purple, white hits light grey, heals green, misses in paler shades. This is written when you log out or `/reload`, so it shows after one `/reload`. Other filters aren't touched. It lets BattleText tell later which kind of hit each line was.
+- For bug reports: `/btf debug` now writes each line's colour and what kind of hit it means.
+
 ## 1.60.0
 
 - **Windfury hits add up.** With "Add up rapid hits" on, the extra hits from Windfury Weapon now add onto the white hit that gave them, so a swing and its two Windfury hits show as one number like "245 (x3)" instead of three numbers flooding the screen. After a Stormstrike, the Windfury hits share a line of their own. Your other white hits still show one by one, and crits still get their own big line. This works for other extra attacks too, like Hand of Justice and Sword Specialization. Thanks to omegadonut-beep for the idea (GitHub #79).

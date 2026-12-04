@@ -293,9 +293,9 @@ BT.db.healArea = false
 -- A combat log line reaches addons only when the game is writing them: its
 -- filter is loaded and the lines are turned on
 local function flowing() return STATE.filterApplied and STATE.filteredEvents and not STATE.logBroken end
-local function log(line, order)
+local function log(line, order, r, g, b)
     if not flowing() then return false end
-    fire("COMBAT_LOG_MESSAGE", line, 1, 1, 1, order or Enum.CombatLogMessageOrder.Newest)
+    fire("COMBAT_LOG_MESSAGE", line, r or 1, g or 1, b or 1, order or Enum.CombatLogMessageOrder.Newest)
     return true
 end
 
@@ -2324,7 +2324,7 @@ fire("UNIT_COMBAT", "target", "WOUND", "", 99, 1)
 Advance(0.1)
 hidden(10)
 assertEq(#lines("outgoing"), 0, "a hit left waiting is forgotten by the next frame")
-Advance(1.3)
+Advance(1.7)   -- (a swing's hit can land 1.5s after its line: SWING_LAND)
 fire("UNIT_COMBAT", "target", "WOUND", "", 99, 1)
 assertEq(#lines("outgoing"), 0, "a line from long ago vouches for nothing")
 Advance(0.1)
@@ -2374,7 +2374,7 @@ fire("UNIT_COMBAT", "nameplate7", "WOUND", "", 99, 1)
 fire("UNIT_COMBAT", "nameplate7", "MISS", "", 0, 1)
 assertEq(last("outgoing"), "Dodge", "nor for a hit on another mob (you only swing at your target)")
 STATE.who.nameplate7, STATE.unit.swingMob = nil, nil
-Advance(1.3)
+Advance(1.7)   -- (SWING_LAND)
 fire("UNIT_COMBAT", "target", "WOUND", "", 99, 1)
 assertEq(last("outgoing"), "Dodge", "a swing from long ago vouches for nothing")
 clear()
@@ -2486,6 +2486,21 @@ STATE.pet, STATE.unit.pet = false, nil
 Advance(1.3)
 fire("UNIT_COMBAT", "target", "WOUND", "", 96, 1)
 assertEq(last("outgoing"), "21", "pet gone: back to needing a line or a swing")
+-- A swing's hit can land 1.5s after the swing and its line (the author's bear, 2026-12-04, checked
+-- against the game's combat log file: 4 white hits 1.26 to 1.50s late were dropped in 1.60.0)
+Advance(1.3)
+fire("PLAYER_SWING", 2.6, 0)
+hidden(51)
+Advance(1.45)
+fire("UNIT_COMBAT", "target", "WOUND", "", 38, 1)
+assertEq(last("outgoing"), "38", "alone: a white hit 1.45s after your swing is still yours")
+Advance(1.7)
+clear()
+fire("PLAYER_SWING", 2.6, 0)
+hidden(52)
+Advance(1.7)
+fire("UNIT_COMBAT", "target", "WOUND", "", 95, 1)
+assertEq(#lines("outgoing"), 0, "but not 1.7s after")
 -- Before any line has arrived (Start not clicked), alone, every hit on your target is yours, as before
 BT.hiddenSeen, BT.hiddenAt, BT.credits, BT.swings = nil, nil, nil, nil
 Advance(1.3)
@@ -2691,6 +2706,31 @@ cast(1079) hidden(44)
 Advance(2)
 wound(9) hidden(45)
 assertEq(last("outgoing"), "Rip 9", "Rip dead on its beat, Rake a little off: Rip")
+BT.dots = nil
+clear()
+-- Lacerate (Forever 1328616) stacks: cast again, it keeps ticking on its first beat (the author's
+-- bear, 2026-12-04, with the game's combat log file: cast at 639.7 and 641.5, ticks at 642.6,
+-- 645.6, 648.6; in 1.60.0 every tick showed with no name)
+STATE.spellNames[1328616] = "Lacerate"
+cast(1328616) hidden(46) wound(69)
+assertEq(last("outgoing"), "Lacerate 69", "Lacerate's own hit")
+Advance(1.8)
+cast(1328616) hidden(47) wound(70)
+Advance(1.2)
+wound(14) hidden(48)
+assertEq(last("outgoing"), "Lacerate 14", "a tick 3s after the first cast, 1.2s after the second: on its old beat")
+Advance(3)
+wound(15) hidden(49)
+assertEq(last("outgoing"), "Lacerate 15", "and on from there")
+Advance(16)
+cast(1328616) hidden(50) wound(71)
+Advance(1)
+wound(16) hidden(51)
+assertEq(last("outgoing"), "16", "worn off (nothing for 15s): a new cast starts a new beat")
+Advance(2)
+wound(17) hidden(52)
+assertEq(last("outgoing"), "Lacerate 17", "3s after that cast")
+STATE.spellNames[1328616] = nil
 BT.dots = nil
 clear()
 -- A cast that's parried put nothing on the mob
@@ -3715,7 +3755,8 @@ function replay(file, happenings, whoToo, friends)
                 if dead then mobs[token], seen[token] = nil, nil end
             end
         elseif e.what:find("^hidden") then
-            assertEq(log(e.what:match("(|K.-|k)")), true, "the line arrives")
+            local r, g, b = e.what:match(" color (%S+) (%S+) (%S+)")
+            assertEq(log(e.what:match("(|K.-|k)"), nil, tonumber(r), tonumber(g), tonumber(b)), true, "the line arrives")
         elseif e.what:find("^CAST") then
             fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-3-r", tonumber(e.what:match("^CAST (%d+)")))
         elseif e.what:find("^SWING") then
@@ -5578,6 +5619,18 @@ assertEq(STATE.cvars.floatingCombatTextCombatDamage, "0", "and go again")
 -- GitHub #50: logging out (and /reload) put them back on, undoing a player's own "off" and
 -- showing them until BattleText hid them again (a whole fight after a /reload in one)
 fire("PLAYER_LOGOUT")
+do
+    -- Line kinds: "My actions" is set to colour each kind of line in its own colour as you log out
+    local mine = Blizzard_CombatLog_Filters.filters[1]
+    assertEq(mine.settings and mine.settings.lineColorPriority, 3, "logging out: My actions colours lines by event type")
+    assertEq(mine.settings.lineColoring, true, "whole lines")
+    assertEq(mine.colors.eventColoring.SWING_DAMAGE.r, 0.85, "a white hit's colour")
+    assertEq(#BT:KindPalette(mine), 13, "every kind can be told apart")
+    assertEq(Blizzard_CombatLog_Filters.filters[2].settings, nil, "the other filters are left alone")
+    assertEq(BT:ColourLinesByKind(), false, "written once: already done")
+    -- (the rest of the tests are on an uncoloured "My actions")
+    mine.settings, mine.colors = nil, nil
+end
 assertEq(STATE.cvars.floatingCombatTextCombatDamage, "0", "logging out or /reload leaves them hidden")
 assertEq(BT.db.savedCVars.floatingCombatTextCombatDamage, "1", "what to put back is still kept")
 BT:ApplySettings()   -- (logging back in)
@@ -11621,6 +11674,79 @@ step("saved settings are checked as they load (1.57.1)")
     BT:CheckSaved(t)
     assertEq(t.font .. t.critSound, "Some Shared FontSOME_SHARED_SOUND", "fonts and sounds left for later")
     assertEq(next(t.stealthSpot), nil, "a broken Stealthed spot: back to the usual one")
+end)()
+
+
+step("line kinds: each combat log line's colour says what it was (1.61.0)")
+;(function()
+    local mine = Blizzard_CombatLog_Filters.filters[1]
+    local coloring = {}
+    for event, kind in pairs(BT.LINE_KIND_EVENTS) do
+        local c = BT.LINE_KIND_COLORS[kind]
+        coloring[event] = { r = c[1], g = c[2], b = c[3] }
+    end
+    mine.settings = { lineColoring = true, lineColorPriority = 3 }
+    mine.colors = { eventColoring = coloring, highlightedEvents = {} }
+    BT:ReadKindPalette()
+    -- (as the game sends them: 8-bit values)
+    assertEq(BT:LineKind(0.851, 0.851, 0.851), "swing", "a white hit's line")
+    assertEq(BT:LineKind(0.749, 0.549, 1.000), "tick", "a tick's")
+    assertEq(BT:LineKind(1.000, 0.851, 0.251), "direct", "a spell's hit")
+    assertEq(BT:LineKind(0.549, 0.851, 0.549), "hot", "a heal over time's tick")
+    assertEq(BT:LineKind(0.502, 0.502, 0.502), "other", "an event with no colour of its own (mana gained)")
+    coloring.SPELL_ENERGIZE = { r = 0.75, g = 0.55, b = 1 }
+    BT:ReadKindPalette()
+    assertEq(BT:LineKind(0.749, 0.549, 1.000), "other", "a kind another event shares a colour with can't be told")
+    coloring.SPELL_ENERGIZE = nil
+    mine.settings.lineColorPriority = 1
+    BT:ReadKindPalette()
+    assertEq(BT:LineKind(0.702, 0.702, 0.702), nil, "lines coloured by who did it: the colour says nothing")
+    mine.settings.lineColorPriority = 3
+    BT:ReadKindPalette()
+    BT.db.debug, BT.recorded = true, {}
+    log("|Ky9|k", nil, 0.851, 0.851, 0.851)
+    assert(BT.recorded[#BT.recorded]:find("hidden  |Ky9|k color 0.851 0.851 0.851 (swing)", 1, true),
+        "/btf debug writes each line's colour and kind")
+    BT.db.debug, BT.recorded = false, nil
+    -- Naming by kind (off for now: BT.useKinds). A swing's line and Rake's line in Rake's frame,
+    -- with only Rake's hit: Rake's (the author's druid, 2026-12-04: the swing's line took it)
+    BT.useKinds = true
+    clear()
+    BT.hiddenSeen, BT.hiddenAt, BT.credits, BT.swings, BT.dots = true, GetTime(), nil, nil, nil
+    STATE.unit.kindMob = { enemy = true, guid = "Creature-0-1-2-3-100-0000K1", target = "me" }
+    STATE.who.target = "kindMob"
+    Advance(2)
+    fire("PLAYER_SWING", 2.6, 0)
+    log("|Ky10|k", nil, 0.851, 0.851, 0.851)
+    fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-kind", 1822)
+    log("|Ky11|k", nil, 1.000, 0.851, 0.251)
+    fire("UNIT_COMBAT", "target", "WOUND", "", 82, 1)
+    assertEq((last("outgoing"):gsub("^|T.-|t ", "")), "Rake 82", "named by kind: Rake's hit takes Rake's line, not the swing's")
+    Advance(0.8)
+    fire("UNIT_COMBAT", "target", "WOUND", "", 57, 1)
+    assertEq((last("outgoing"):gsub("^|T.-|t ", "")), "57", "and the white hit after it takes the swing's")
+    BT.useKinds = false
+    STATE.who, STATE.unit.kindMob = {}, nil
+    BT.dots = nil
+    mine.settings, mine.colors = nil, nil
+    BT:ReadKindPalette()
+    clear()
+end)()
+
+step("the combat log file checker reads the game's lines (tests/tools/check_combatlog.lua)")
+;(function()
+    local CL = dofile("tests/tools/check_combatlog.lua")
+    local e = CL.parseLine('12/3/2026 23:11:48.322-5  SPELL_DAMAGE,Player-1-0000000A,"Someone",0x511,0x80000000,'
+        .. 'Creature-0-1-2-3-4-0000000B,"A Mob",0x10a48,0x80000000,6787,"Ravage",0x1,477,-1,1,0,0,0,nil,nil,nil')
+    assertEq(e and e.kind, "damage", "a spell's hit")
+    assertEq(e.spell .. " " .. e.amount .. " " .. e.srcWho, "Ravage 477 you", "its spell, amount and whose")
+    assertEq(math.floor(e.t % 60 * 1000 + 0.5), 48322, "its time")
+    local tick = CL.parseLine('12/3/2026 23:11:51.322-5  SPELL_PERIODIC_DAMAGE,Player-1-0000000A,"Someone",0x511,'
+        .. '0x80000000,Creature-0-1-2-3-4-0000000B,"A Mob",0x10a48,0x80000000,1822,"Rake",0x1,77,-1,1,0,0,0,nil,nil,nil')
+    assertEq(tick.periodic, true, "a tick")
+    local offset = CL.offset({ { t = 100.0, spellID = 6787 }, { t = 103.0, spellID = 1822 } },
+        { { kind = "cast", srcWho = "you", spellID = 6787, t = 5100.02 }, { kind = "cast", srcWho = "you", spellID = 1822, t = 5103.02 } })
+    assertEq(math.floor(offset * 100 + 0.5) / 100, 5000.02, "the two clocks lined up by your casts")
 end)()
 
 assertClean("by the end")

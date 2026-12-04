@@ -756,8 +756,51 @@ end
 
 -- Shows the button (and once a session, a line in chat) while the filter isn't "My actions".
 -- Checked at login, after each fight and every few seconds (you may change it yourself).
+-- Line kinds (Attribution.lua BT:LineKind): "My actions" is made to colour whole lines by event
+-- type, each kind of hit in its own colour, so a hidden line's colour says what it was. Only the
+-- game's own code may load a filter, and one an addon changes mid-session can taint the Combat
+-- Log, so the colours are written into the game's saved filters (Blizzard_CombatLog_Filters) as you
+-- log out or reload, and the game loads them itself the next time (as Zore's Scrolling Battle Text
+-- writes its filter). Only the colours change: what the filter sends stays as it is. A filter that
+-- already colours by event type in colours that can be told apart (another addon's) is left as it is.
+function BT:ColourLinesByKind()
+    if not self.db.enabled or self.db.lineKinds == false then return false end
+    local saved = _G.Blizzard_CombatLog_Filters
+    local mine = self:LogFilters()
+    if not mine then return false end
+    local filter = saved.filters[mine]
+    local palette = self:KindPalette(filter)
+    if palette and #palette >= 13 then return false end
+    if type(filter.settings) ~= "table" then filter.settings = {} end
+    if type(filter.colors) ~= "table" then filter.colors = {} end
+    local colors = filter.colors
+    if type(colors.eventColoring) ~= "table" then colors.eventColoring = {} end
+    if type(colors.highlightedEvents) ~= "table" then colors.highlightedEvents = {} end
+    filter.settings.lineColoring = true
+    filter.settings.lineColorPriority = 3
+    for event, kind in pairs(self.LINE_KIND_EVENTS) do
+        local c = self.LINE_KIND_COLORS[kind]
+        colors.eventColoring[event] = { r = c[1], g = c[2], b = c[3], a = 1 }
+        colors.highlightedEvents[event] = nil
+    end
+    -- (another event already in a kind's colour would pass for it: back to the game's grey)
+    for event, c in pairs(colors.eventColoring) do
+        if not self.LINE_KIND_EVENTS[event] and type(c) == "table" then
+            for _, k in pairs(self.LINE_KIND_COLORS) do
+                if type(c.r) == "number" and type(c.g) == "number" and type(c.b) == "number"
+                        and math.abs(c.r - k[1]) <= 0.04 and math.abs(c.g - k[2]) <= 0.04 and math.abs(c.b - k[3]) <= 0.04 then
+                    colors.eventColoring[event] = nil
+                    break
+                end
+            end
+        end
+    end
+    return true
+end
+
 function BT:CheckLogFilter()
     if not self.built then return end
+    self:ReadKindPalette()
     local mine, current, name = self:LogFilters()
     local wrong = self.db.enabled and mine and mine ~= current or false
     if mine and mine == current then self.db.filterIgnored = nil end

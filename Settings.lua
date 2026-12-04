@@ -792,7 +792,7 @@ events:RegisterEvent("ADDON_LOADED")
 events:RegisterEvent("PLAYER_LOGIN")
 -- Registered one by one, in case this client doesn't have one of them
 for _, e in ipairs({ "COMBAT_LOG_MESSAGE", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED",
-    "CVAR_UPDATE",
+    "CVAR_UPDATE", "PLAYER_LOGOUT",
     "PLAYER_XP_UPDATE", "CHAT_MSG_LOOT", "CHAT_MSG_MONEY", "CHAT_MSG_SKILL", "CHAT_MSG_COMBAT_FACTION_CHANGE",
     "CHAT_MSG_COMBAT_HONOR_GAIN" }) do
     pcall(events.RegisterEvent, events, e)
@@ -966,6 +966,8 @@ events:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
         BT:UpdateStealthSign()
     elseif event == "CVAR_UPDATE" then
         BT:OnCVarChanged(a1, a2)
+    elseif event == "PLAYER_LOGOUT" then
+        BT:ColourLinesByKind()   -- (the game saves its filters after this, and loads them next time)
     elseif event == "PLAYER_ENTERING_WORLD" then
         BT:ScanShield()
         BT:ScanItemShields()

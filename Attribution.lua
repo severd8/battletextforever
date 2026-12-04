@@ -7,6 +7,7 @@ local BT, Parser, L, Print, MASK_COLORS, InSchool = S.BT, S.Parser, S.L, S.Print
 local IsSecret, Num, Str, AmountText, Flag, TargetIs = S.IsSecret, S.Num, S.Str, S.AmountText, S.Flag, S.TargetIs
 local TargetsYou, PetsTarget, IsEnglish, Commas, SpellAfter, MISS_TEXT = S.TargetsYou, S.PetsTarget, S.IsEnglish, S.Commas, S.SpellAfter, S.MISS_TEXT
 local MissText, UnnamedHit, HEAL_CAST_TIME, SameHealSchool, CREDIT_TIME, LINE_WITH_HIT = S.MissText, S.UnnamedHit, S.HEAL_CAST_TIME, S.SameHealSchool, S.CREDIT_TIME, S.LINE_WITH_HIT
+local SWING_LAND = S.SWING_LAND
 local SWING_RECENT, EXTRA_TIME, EXTRA_HITS, TICK_SLACK, TICK_CLOSE, DOT_TIME = S.SWING_RECENT, S.EXTRA_TIME, S.EXTRA_HITS, S.TICK_SLACK, S.TICK_CLOSE, S.DOT_TIME
 local UNNAMED_KEEP, BEAT_LEAST, BEAT_MOST, FLAG_NOTES, STING_FLIGHT, UNSEALED_WRATH = S.UNNAMED_KEEP, S.BEAT_LEAST, S.BEAT_MOST, S.FLAG_NOTES, S.STING_FLIGHT, S.UNSEALED_WRATH
 local FLIGHT_TIME, HAWK_TIME, HAWK_MOST, RANGED_SPELLS, MAIN_HAND, ATTACK_SPELL = S.FLIGHT_TIME, S.HAWK_TIME, S.HAWK_MOST, S.RANGED_SPELLS, S.MAIN_HAND, S.ATTACK_SPELL
@@ -573,7 +574,7 @@ function BT:SwingHand(h)
     local hands = self.hands
     if not hands or not hands[1] or not h or not h.time then return nil end
     if not (Flag(UnitIsUnit, h.unit, "target") or (h.key and h.key == UnitKey("target"))) then return nil end
-    while hands[1] and h.time - hands[1].at > CREDIT_TIME do table.remove(hands, 1) end
+    while hands[1] and h.time - hands[1].at > SWING_LAND do table.remove(hands, 1) end
     if hands[1] and hands[1].at <= h.time then return table.remove(hands, 1).hand end
     return nil
 end
@@ -639,25 +640,62 @@ end
 -- read, but with the "My actions" filter each one is something you did. So a
 -- hit is taken for yours only if a line came with it or shortly before it,
 -- and each line vouches for one hit. (credits: when those lines arrived.)
-function BT:NoteHiddenLine(now)
+-- kind: what the line's colour says it is (BT:LineKind), nil when not known. A kill line, or a
+-- line of no hit (a cast, an aura, mana gained), vouches for no hit: only lines of hits are kept.
+function BT:NoteHiddenLine(now, kind)
     self.hiddenSeen, self.hiddenAt = true, now
     self.dryActs, self.dryFrom = 0, nil
+    if kind == "kill" or kind == "other" then return end
     -- (the line of your heal over time ticking on you: it's that heal's, no hit takes it. HealOnYou)
     local due = self.healLineDue
-    if due and due.at == now and due.left > 0 then
+    if due and due.at == now and due.left > 0 and (kind == nil or kind == "heal" or kind == "hot") then
         due.left = due.left - 1
         return
     end
     local credits = self.credits or {}
     self.credits = credits
-    while credits[1] and (now - credits[1] > CREDIT_TIME or #credits >= 20) do table.remove(credits, 1) end
+    local kinds = self:CreditKinds()
+    while credits[1] and (now - credits[1] > SWING_LAND or #credits >= 20) do
+        table.remove(credits, 1)
+        table.remove(kinds, 1)
+    end
     credits[#credits + 1] = now
+    local rec = kind and { kind = kind, at = now } or false
+    kinds[#kinds + 1] = rec
     -- (the first line after a swing of yours, in its frame, is that swing's: see ReserveLine)
-    if self.swingLineDue == now then
+    if self.swingLineDue == now and (kind == nil or kind == "swing" or kind == "swingMiss") then
         self.swingLineDue = nil
         self:ReserveLine(now)
     end
-    self:Queue({ line = true })
+    self:Queue({ line = true, kind = kind, rec = rec or nil })
+end
+
+-- The kind of each line in self.credits, in the same places (false: not known). Anything that
+-- changes self.credits without it (a test, a reset) leaves them all not known.
+function BT:CreditKinds()
+    local credits, kinds = self.credits or {}, self.creditKinds
+    if not kinds or #kinds ~= #credits then
+        kinds = {}
+        for i = 1, #credits do kinds[i] = false end
+        self.creditKinds = kinds
+    end
+    return kinds
+end
+
+-- Takes the line at place i off: its time and kind
+function BT:DropCredit(i)
+    local kinds = self:CreditKinds()
+    local rec = table.remove(kinds, i)
+    return table.remove(self.credits, i), rec and rec.kind or nil
+end
+
+-- Whether the line at place i can be this hit's
+-- (a line set aside for another hit by its kind, KindHints, isn't this one's)
+function BT:CreditFits(i, h)
+    local rec = self:CreditKinds()[i]
+    if not rec then return true end
+    if rec.hint and rec.hint ~= h then return false end
+    return BT.KindFits(rec.kind, h)
 end
 
 -- A heal of yours over time ticked on you (UNIT_COMBAT player HEAL on its beat: SelfHotFor,
@@ -669,8 +707,8 @@ function BT:HealOnYou(at, school)
     if not (self:SelfHotFor(at, school) or self:SelfAreaFor(at, school)) then return end
     local credits = self.credits
     for i = #(credits or {}), 1, -1 do
-        if credits[i] == at then
-            table.remove(credits, i)
+        if credits[i] == at and self:CreditFits(i, { kind = "heal" }) then
+            self:DropCredit(i)
             return
         end
     end
@@ -691,7 +729,7 @@ end
 function BT:ReserveLine(at)
     local kept = {}
     for _, t in ipairs(self.reservedLines or {}) do
-        if t <= at and at - t <= CREDIT_TIME then kept[#kept + 1] = t end
+        if t <= at and at - t <= SWING_LAND then kept[#kept + 1] = t end
     end
     kept[#kept + 1] = at
     self.reservedLines = kept
@@ -784,7 +822,7 @@ function BT:OnSwing(duration, swingType)
     if self.db.debug then self:Record("SWING " .. tostring(Num(swingType))) end
     local swings = self.swings or {}
     self.swings = swings
-    while swings[1] and (now - swings[1] > CREDIT_TIME or #swings >= 6) do table.remove(swings, 1) end
+    while swings[1] and (now - swings[1] > SWING_LAND or #swings >= 6) do table.remove(swings, 1) end
     -- (a wand's swing, in the moment of its Shoot, vouches for no physical hit: its bolt is never
     -- physical. GitHub #52: a party member's white hit on your target just after your Shoot took
     -- it and showed as your auto attack.)
@@ -803,7 +841,7 @@ function BT:OnSwing(duration, swingType)
     if hand == 0 or hand == 1 then
         local hands = self.hands or {}
         self.hands = hands
-        while hands[1] and (now - hands[1].at > CREDIT_TIME or #hands >= 6) do table.remove(hands, 1) end
+        while hands[1] and (now - hands[1].at > SWING_LAND or #hands >= 6) do table.remove(hands, 1) end
         hands[#hands + 1] = { at = now, hand = hand }
         if self.meleeAt ~= now then self.meleeBefore = self.meleeAt end
         self.meleeAt = now
@@ -853,10 +891,10 @@ function BT:ClaimExtra(h)
         if self:LineReserved(e.at) then return false end
         local credits, found = self.credits, nil
         for i = 1, #(credits or {}) do
-            if credits[i] == e.at then found = i break end
+            if credits[i] == e.at and self:CreditFits(i, h) then found = i break end
         end
         if not found then return false end
-        table.remove(credits, found)
+        self:DropCredit(found)
     end
     e.left = e.left - 1
     h.extra, h.extraOf = true, e.blow   -- (its line adds up with the blow's: ShowUnitHit)
@@ -870,7 +908,8 @@ function BT:ClaimSwing(h)
     if h.kind ~= "damage" and h.kind ~= "miss" then return false end
     if mask ~= nil and mask ~= 1 then return false end
     if not (Flag(UnitIsUnit, h.unit, "target") or (h.key and h.key == UnitKey("target"))) then return false end
-    while swings[1] and h.time - swings[1] > CREDIT_TIME do table.remove(swings, 1) end
+    local reach = h.solo and SWING_LAND or CREDIT_TIME   -- (in a group, as before: see ClaimHit)
+    while swings[1] and h.time - swings[1] > reach do table.remove(swings, 1) end
     if swings[1] and swings[1] <= h.time then
         table.remove(swings, 1)
         return true
@@ -906,8 +945,9 @@ function BT:ClaimFlight(h)
     if not (f and f.auto) then return false end
     local credits = self.credits
     for i = 1, #(credits or {}) do
-        if credits[i] >= f.at and credits[i] <= h.time then
-            table.remove(credits, i)
+        if credits[i] >= f.at and credits[i] <= h.time and self:CreditFits(i, h) then
+            local _, kind = self:DropCredit(i)
+            h.lineKind = h.lineKind or kind
             return true
         end
     end
@@ -916,23 +956,47 @@ end
 
 function BT:ClaimHit(now, h)
     local credits = self.credits
-    while credits and credits[1] and now - credits[1] > CREDIT_TIME do table.remove(credits, 1) end
+    while credits and credits[1] and now - credits[1] > SWING_LAND do self:DropCredit(1) end
     if not credits then return false end
     -- (in a group, a spell's hit can't take a line that's your swing's or your cast's: ReserveLine.
     -- Alone, the other hits on your mob are your own: those that took such a line still do)
     local spell = h and not h.solo and SpellLike(h) and not h.lineOwner
-    for i = 1, #credits do
-        local at = credits[i]
-        if at <= now and now - at <= LINE_WITH_HIT and not (spell and self:LineReserved(at)) then
-            table.remove(credits, i)
-            self:TookLine(at, h)
-            return true
+    -- (a line whose kind is known goes only to a hit it can be: a white hit's line never to a
+    -- spell's hit, a tick's never to a miss. The line set aside for the hit (KindLines) first.)
+    local want = h and h.lineRec
+    -- (and for a tick of yours, a line in its own frame before one just ahead of it: a tick's line
+    -- comes with it. The author's bear in a group, 2026-12-04, checked against the game's combat log
+    -- file: a Lacerate tick took his swing's line from 0.1s before, and the swing's hit was dropped.)
+    local tick = h and self:TickFor(h) ~= nil
+    for pass = want and 1 or (tick and 2 or 3), 3 do
+        for i = 1, #credits do
+            local at = credits[i]
+            if at <= now and now - at <= LINE_WITH_HIT and not (spell and self:LineReserved(at))
+                    and self:CreditFits(i, h) and (pass ~= 1 or self:CreditKinds()[i] == want)
+                    and (pass ~= 2 or at == now) then
+                local _, kind = self:DropCredit(i)
+                self:TookLine(at, h)
+                if h then h.lineKind = h.lineKind or kind end
+                return true
+            end
         end
     end
+    -- (a line older than CREDIT_TIME: only a white hit's line by its colour. A swing's hit can land
+    -- up to SWING_LAND after it, but any line that old let a party member's hit take it
+    -- (tests/real_fight19.txt), and alone a nearby player's (NameplateSCT Reforged's recordings).
+    -- Your own swing on your target goes by PLAYER_SWING: ClaimSwing.)
     if credits[1] and credits[1] <= now and self:WideClaim(h) then
-        local at = table.remove(credits, 1)
-        self:TookLine(at, h)
-        return true
+        for i = 1, #credits do
+            if credits[i] > now then break end
+            local rec = self:CreditKinds()[i]
+            local reach = (rec and rec.kind == "swing") and SWING_LAND or CREDIT_TIME
+            if now - credits[i] <= reach and self:CreditFits(i, h) then
+                local at, kind = self:DropCredit(i)
+                self:TookLine(at, h)
+                if h then h.lineKind = h.lineKind or kind end
+                return true
+            end
+        end
     end
     return false
 end
@@ -1115,7 +1179,12 @@ function BT:OnSpellcast(spellId)
     if key then
         self.dots = self.dots or {}
         self.dots[key] = self.dots[key] or {}
-        self.dots[key][name] = { id = id, name = name, at = GetTime(), period = dot.period, school = dot.school,
+        local was = self.dots[key][name]
+        local now = GetTime()
+        -- (one that stacks keeps its beat while it lasts: counted from its last tick, or its first cast)
+        local keep = dot.stacks and was and now - (was.last or was.at) <= dot.period * 5
+        self.dots[key][name] = { id = id, name = name, at = keep and was.at or now, last = keep and was.last or nil,
+            period = dot.period, school = dot.school, stacks = dot.stacks,
             heal = dot.heal, wrack = dot.wrack, flies = dot.flies, noLine = dot.noLine, lineUnsure = dot.lineUnsure }
     end
     if shields[name] then
@@ -1960,11 +2029,12 @@ function BT:WaitForLine(h, fallback)
     local function over()
         local credits, found = BT.credits, nil
         for i = 1, #(credits or {}) do
-            if credits[i] > h.time and credits[i] - h.time <= wait and not acted(credits[i]) then found = i break end
+            if credits[i] > h.time and credits[i] - h.time <= wait and not acted(credits[i])
+                    and BT:CreditFits(i, h) then found = i break end
         end
         local why
         if found then
-            table.remove(credits, found)
+            BT:DropCredit(found)
             if dot then
                 dot.tick = h.n or dot.tick
                 dot.last = h.time
@@ -2393,6 +2463,107 @@ function BT:MarkShieldSets(seq, first, last)
     end
 end
 
+-- With line kinds known (BT:LineKind), which line each hit in the frame is, by kind: a tick on its
+-- dot's beat takes the frame's tick line, a spell's hit its direct (or shot) line, a white hit the
+-- frame's swing line or one that came ahead of it (a swing's line comes as the swing starts, its
+-- hit up to SWING_LINE_EARLY later). The hit's kindHint then says what it is (ResolveFrame), and
+-- the line is set aside for it (rec.hint: ClaimHit gives it no other hit). A hit with no line of
+-- a kind it can be gets no hint and is named as before.
+local SWING_LINE_EARLY = 1.6
+local HINT_ORDER = {
+    damage = { "direct", "shot", "tick", "swing", "shield" },
+    miss = { "directMiss", "shotMiss", "tickMiss", "swingMiss", "shieldMiss" },
+    heal = { "heal", "hot" },
+}
+function BT:KindHints(seq, first, last, castInFrame)
+    if not (self.useKinds and self.kindPalette) then return end
+    local recs = self:CreditKinds()
+    local now = seq[first].time
+    local function hint(h, rec)
+        rec.hint, h.kindHint, h.lineRec = h, rec.kind, rec
+    end
+    local function open(h)
+        return h.hit and HINT_ORDER[h.kind] and not h.kindHint
+    end
+    -- In the frame, a hit's line comes right ahead of it (your spell's hit, a white hit, a heal),
+    -- except a tick's (and a heal over time's), which comes right behind it. Ticks on their beat
+    -- are matched first, then the rest; a line with no hit where it should be goes to the nearest
+    -- hit on the other side.
+    local function behind(rec) return rec.kind == "tick" or rec.kind == "tickMiss" or rec.kind == "hot" end
+    local lines = {}
+    for i = first, last do
+        local e = seq[i]
+        if e.line and e.rec and not e.rec.hint then lines[#lines + 1] = i end
+    end
+    local function pick(j, wanted)
+        local rec = seq[j].rec
+        local step = behind(rec) and -1 or 1
+        for _, dir in ipairs({ step, -step }) do
+            local k = j + dir
+            while k >= first and k <= last do
+                local h = seq[k]
+                if open(h) and BT.KindFits(rec.kind, h) and (not wanted or wanted(h)) then
+                    hint(h, rec)
+                    return true
+                end
+                k = k + dir
+            end
+        end
+        return false
+    end
+    for _, j in ipairs(lines) do
+        if behind(seq[j].rec) then
+            local _ = pick(j, function(h) return self:TickFor(h) ~= nil end)
+        end
+    end
+    -- Each other hit takes the nearest free line ahead of it: one of a spell's hit (or a heal, a
+    -- miss) first, then a white hit's. A white hit's line usually comes ahead of its hit's frame
+    -- (the author's druid: the swing's line, then Rake's, then only Rake's hit in the frame).
+    for k = first, last do
+        local h = seq[k]
+        if open(h) then
+            for pass = 1, 2 do
+                local done = false
+                for j = k - 1, first, -1 do
+                    local rec = seq[j].line and seq[j].rec
+                    if rec and not rec.hint and not behind(rec) and BT.KindFits(rec.kind, h)
+                            and ((rec.kind == "swing" or rec.kind == "swingMiss") == (pass == 2)) then
+                        hint(h, rec)
+                        done = true
+                        break
+                    end
+                end
+                if done then break end
+            end
+        end
+    end
+    for _, j in ipairs(lines) do
+        if not seq[j].rec.hint then local _ = pick(j) end
+    end
+    local hits = {}
+    for i = first, last do
+        if open(seq[i]) then hits[#hits + 1] = seq[i] end
+    end
+    -- A white hit (or shot) with no line in its frame: the oldest swing line ahead of it. (Not in
+    -- the frame of a cast of yours: its hits' lines can come a frame late, NameplateSCT Reforged's
+    -- warrior recording: Whirlwind's lines 0.11s behind its hits, which took older swing lines.)
+    if castInFrame then return end
+    for _, h in ipairs(hits) do
+        if not h.kindHint and h.kind ~= "heal" then
+            local credits = self.credits or {}
+            for i = 1, #credits do
+                local rec = recs[i]
+                if credits[i] < now and now - credits[i] <= SWING_LINE_EARLY and rec and not rec.hint
+                        and (rec.kind == "swing" or rec.kind == "swingMiss" or rec.kind == "shot" or rec.kind == "shotMiss")
+                        and BT.KindFits(rec.kind, h) then
+                    rec.hint, h.kindHint, h.lineRec = h, rec.kind, rec
+                    break
+                end
+            end
+        end
+    end
+end
+
 function BT:ResolveFrame(seq, first, last)
     local periodic = self:SpellLists()
     local cast, castAt, casts = nil, nil, 0
@@ -2435,6 +2606,7 @@ function BT:ResolveFrame(seq, first, last)
     end
     -- While the lines are arriving, a tick is known by its line: it comes right behind the hit
     local linesFlow = self.hiddenAt ~= nil and seq[first].time - self.hiddenAt < 10
+    self:KindHints(seq, first, last, cast ~= nil)
     local lineInFrame, blowInFrame = false, false
     for i = first, last do
         if seq[i].line then lineInFrame = true end
@@ -2570,6 +2742,12 @@ function BT:ResolveFrame(seq, first, last)
         elseif h.hit and not h.splash then
             local mask = Num(h.school)
             local what, spell = "hit", nil
+            -- (what its line's colour says it is, when that's known: KindHints)
+            local hint = h.kindHint
+            local hintSwing = hint == "swing" or hint == "swingMiss"
+            local hintTick = hint == "tick" or hint == "tickMiss" or hint == "hot"
+            local hintDirect = hint == "direct" or hint == "directMiss" or hint == "heal" or hint == "shot" or hint == "shotMiss"
+            local hintShield = hint == "shield" or hint == "shieldMiss"
             -- Light's Vigil's heals on the party, set off by your Holy Shock in this frame or just before
             local vigil = self:VigilFor(h)
             local second = not vigil and self:SecondPart(h)
@@ -2579,7 +2757,9 @@ function BT:ResolveFrame(seq, first, last)
                 what, spell = "cast", second
             -- Without a line to go by, the cast's hit comes after the cast (a hit ahead of it in
             -- the frame is something else)
-            elseif cast and ((byLine and byLine[i]) or (not byLine and (i > castAt or i == castBefore))) then
+            elseif cast and ((byLine and byLine[i]) or (not byLine and (i > castAt or i == castBefore)))
+                    and not hintSwing and not hintShield
+                    and not (hintTick and not periodic[cast.name or ""]) then
                 local info = periodic[cast.name or ""]
                 if h.kind ~= "damage" then
                     if not (castFlight and h.kind == "miss" and not flightMiss(h)) then spell = cast end
@@ -2642,7 +2822,8 @@ function BT:ResolveFrame(seq, first, last)
             -- (alone, also while no line has come for a while: the lines that do come may only be your
             -- gear's or a heal's, and a bleed's tick never has one. The author's log, real_fight15.txt: a
             -- Rake tick 12s after the last line went unshown)
-            if not spell and (linesFlow or h.solo) and h.kind == "damage" then
+            if not spell and (linesFlow or h.solo) and h.kind == "damage" and not hintSwing and not hintDirect
+                    and not hintShield and not hintTick then
                 local lineBehind = false
                 local accounted = LineAccounted(seq, first, last, i)   -- (a shield's line isn't the hit's)
                 for j = first, last do
@@ -2683,7 +2864,7 @@ function BT:ResolveFrame(seq, first, last)
             end
             -- A spell of yours that was on its way to the unit. A tick of yours on its beat
             -- comes first, unless its amount isn't what that spell's ticks have been.
-            if not spell and claimed then
+            if not spell and claimed and not hintSwing and not hintTick and not hintShield then
                 local f, at = self:FlightFor(h)
                 local dot = f and self:TickFor(h, true)
                 if dot and not (dot.tick and h.n and h.n ~= dot.tick) then f = nil end
@@ -2698,7 +2879,7 @@ function BT:ResolveFrame(seq, first, last)
                 end
             end
             -- Something you threw going off. As above, a tick of yours on its beat comes first.
-            if not spell and claimed then
+            if not spell and claimed and not hintSwing and not hintTick and not hintShield then
                 local t = self:ThrownFor(h)
                 local dot = t and self:TickFor(h, true)
                 if dot and not (dot.tick and h.n and h.n ~= dot.tick) then t = nil end
@@ -2708,11 +2889,13 @@ function BT:ResolveFrame(seq, first, last)
                     t.landed = h.time
                 end
             end
-            if not spell then
+            if not spell and not hintSwing and not hintDirect and not hintShield then
                 local dot = self:TickFor(h)
                 if dot then
                     local vouched
-                    if linesFlow then
+                    if hintTick then
+                        vouched = true
+                    elseif linesFlow then
                         for j = i + 1, last do
                             if seq[j].line and not seq[j].used then
                                 seq[j].used, vouched = true, true
@@ -2739,15 +2922,15 @@ function BT:ResolveFrame(seq, first, last)
                     end
                 end
             end
-            if not spell then
+            if not spell and not hintSwing and not hintTick and not hintDirect then
                 local shield = self:ShieldFor(h, lineInFrame)
                 if shield then what, spell = "shield", shield end
             end
-            if not spell then
+            if not spell and not hintSwing and not hintTick and not hintShield then
                 local seal = self:SealFor(h, seq, first, last, i)
                 if seal then what, spell = "seal", seal end
             end
-            if not spell and claimed then
+            if not spell and claimed and not hintSwing and not hintShield then
                 local area = self:AreaFor(h)
                 if area then what, spell = "tick", area end
             end
@@ -2755,16 +2938,16 @@ function BT:ResolveFrame(seq, first, last)
                 local mending = self:MendingFor(h)
                 if mending then what, spell = "proc", mending end
             end
-            if not spell and claimed then
+            if not spell and claimed and not hintSwing and not hintTick and not hintShield then
                 local proc = self:ProcFor(h, seq, first, last, i)
                 -- (Deadly Poison's hits are ticks: "DoT ticks" off hides them, and the tick window adds them up)
                 if proc then what, spell = proc.dot and "tick" or "proc", proc end
             end
-            if not spell and claimed then
+            if not spell and claimed and not hintSwing and not hintTick and not hintShield then
                 local each = self:EveryHitFor(h, seq, first, last, i)
                 if each then what, spell = "proc", each end
             end
-            if not spell and claimed then
+            if not spell and claimed and not hintSwing and not hintTick and not hintShield then
                 local grave = self:GraveFor(h)
                 if grave then what, spell = "proc", grave end
             end
@@ -3202,8 +3385,132 @@ function BT:ShowStrangerLine(w)
     self:Emit(self:HealArea("outgoing"), icon .. w.line, (rule and rule.color) or self.TEXT_COLORS.heal)
 end
 
+-- Line kinds. A hidden line can't be read, but its colour can (COMBAT_LOG_MESSAGE's r, g, b
+-- are plain values). With the Combat Log's filter colouring whole lines by event type
+-- (settings.lineColorPriority 3), each event has its colour in colors.eventColoring, so the colour
+-- says what the line is: your spell's hit, a tick, a white hit, a shot, a damage shield, a miss of
+-- each of those, a heal, a heal over time's tick or a kill. BattleText writes these colours into
+-- "My actions" (BT:ColourLinesByKind, at logout); another addon's colours by event type are read
+-- the same way. Every event without a colour of its own comes in Blizzard's 0.5 grey.
+local LINE_KIND_EVENTS = {
+    SPELL_DAMAGE = "direct", SPELL_LEECH = "direct", SPELL_DRAIN = "direct",
+    SPELL_PERIODIC_DAMAGE = "tick", SPELL_PERIODIC_LEECH = "tick", SPELL_PERIODIC_DRAIN = "tick",
+    SWING_DAMAGE = "swing", RANGE_DAMAGE = "shot", DAMAGE_SHIELD = "shield",
+    SPELL_MISSED = "directMiss", SPELL_PERIODIC_MISSED = "tickMiss", SWING_MISSED = "swingMiss",
+    RANGE_MISSED = "shotMiss", DAMAGE_SHIELD_MISSED = "shieldMiss",
+    SPELL_HEAL = "heal", SPELL_PERIODIC_HEAL = "hot", PARTY_KILL = "kill",
+}
+-- The colours written for them: each 0.1 or more from every other one and from the 0.5 grey
+-- (the same ones NameplateSCT Reforged writes, so the two addons don't take turns rewriting them)
+BT.LINE_KIND_COLORS = {
+    direct = { 1.00, 0.85, 0.25 }, tick = { 0.75, 0.55, 1.00 }, swing = { 0.85, 0.85, 0.85 },
+    shot = { 0.90, 0.70, 0.45 }, shield = { 1.00, 0.55, 0.20 },
+    directMiss = { 0.55, 0.65, 0.85 }, tickMiss = { 0.65, 0.50, 0.85 }, swingMiss = { 0.60, 0.60, 0.60 },
+    shotMiss = { 0.75, 0.60, 0.50 }, shieldMiss = { 0.70, 0.55, 0.35 },
+    heal = { 0.30, 1.00, 0.40 }, hot = { 0.55, 0.85, 0.55 }, kill = { 1.00, 1.00, 1.00 },
+}
+BT.LINE_KIND_EVENTS = LINE_KIND_EVENTS
+-- Whether the kinds are used to name hits (NoteHiddenLine, KindHints). Off for now: each line's
+-- colour and kind is only written into /btf debug, so recordings with them can be checked against
+-- the game's own combat log file (tests/tools/check_combatlog.lua) before they decide anything.
+BT.useKinds = false
+-- The colours come as 8-bit values (0.70196 for 0.7)
+local KIND_CLOSE = 0.02
+local GREY = { r = 0.5, g = 0.5, b = 0.5 }
+local function ColorNear(r, g, b, c, close)
+    close = close or KIND_CLOSE
+    return math.abs(r - c.r) <= close and math.abs(g - c.g) <= close and math.abs(b - c.b) <= close
+end
+local function SavedColor(c)
+    if type(c) == "table" and type(c.r) == "number" and type(c.g) == "number" and type(c.b) == "number" then
+        return c
+    end
+end
+-- A colour as the game draws a highlighted event's line: half again as bright, at most white
+local function Highlighted(c)
+    return { r = math.min(c.r * 1.5, 1), g = math.min(c.g * 1.5, 1), b = math.min(c.b * 1.5, 1) }
+end
+-- The colour each line kind comes in under a saved filter, or nil when that filter doesn't colour
+-- lines by event type. A kind two events give near the same colour (or one any other event's lines
+-- come in) can't be told: it's left out, and its lines are "other".
+function BT:KindPalette(filter)
+    local settings = type(filter) == "table" and filter.settings
+    if type(settings) ~= "table" or settings.lineColoring ~= true or settings.lineColorPriority ~= 3 then return nil end
+    local colors = type(filter.colors) == "table" and filter.colors or {}
+    local coloring = type(colors.eventColoring) == "table" and colors.eventColoring or {}
+    local lit = type(colors.highlightedEvents) == "table" and colors.highlightedEvents or {}
+    local highlight = settings.lineHighlighting == true
+    local function shown(event)
+        local c = SavedColor(coloring[event]) or GREY
+        if highlight and lit[event] then c = Highlighted(c) end
+        return c
+    end
+    local byKind, clash = {}, {}
+    for event, kind in pairs(LINE_KIND_EVENTS) do
+        local c = shown(event)
+        local had = byKind[kind]
+        if had and not ColorNear(c.r, c.g, c.b, had, 0.005) then clash[kind] = true end
+        byKind[kind] = had or c
+    end
+    -- (any other event's colour, or the grey of one with none, near a kind's: that kind can't be told)
+    local others = { GREY }
+    for event in pairs(coloring) do
+        if type(event) == "string" and not LINE_KIND_EVENTS[event] then others[#others + 1] = shown(event) end
+    end
+    for kind, c in pairs(byKind) do
+        for _, o in ipairs(others) do
+            if ColorNear(c.r, c.g, c.b, o, 2 * KIND_CLOSE) then clash[kind] = true end
+        end
+        for other, o in pairs(byKind) do
+            if other ~= kind and ColorNear(c.r, c.g, c.b, o, 2 * KIND_CLOSE) then clash[kind] = true end
+        end
+    end
+    local palette = {}
+    for kind, c in pairs(byKind) do
+        if not clash[kind] then palette[#palette + 1] = { kind = kind, r = c.r, g = c.g, b = c.b } end
+    end
+    return palette
+end
+
+-- The palette of the filter the Combat Log is on now (BT:LogFilters), or nil
+function BT:ReadKindPalette()
+    local saved = _G.Blizzard_CombatLog_Filters
+    local current = type(saved) == "table" and type(saved.filters) == "table" and Num(saved.currentFilter)
+    self.kindPalette = current and self:KindPalette(saved.filters[current]) or nil
+    return self.kindPalette
+end
+
+-- What a line in this colour is: a kind, "other", or nil when its colour says nothing
+function BT:LineKind(r, g, b)
+    local palette = self.kindPalette
+    r, g, b = Num(r), Num(g), Num(b)
+    if not palette or not (r and g and b) then return nil end
+    for _, c in ipairs(palette) do
+        if ColorNear(r, g, b, c) then return c.kind end
+    end
+    return "other"
+end
+
+-- Whether a line of this kind can be this hit's (nil: not known, it can)
+local MISS_KINDS = { directMiss = true, tickMiss = true, swingMiss = true, shotMiss = true, shieldMiss = true }
+local function KindFits(kind, h)
+    if not kind then return true end
+    if not h then return false end
+    if h.kind == "heal" then return kind == "heal" or kind == "hot" end
+    if h.kind == "miss" then return MISS_KINDS[kind] == true end
+    if h.kind == "damage" then
+        if kind == "swing" then
+            local mask = Num(h.school)
+            return mask == nil or mask == 1
+        end
+        return kind == "direct" or kind == "tick" or kind == "shot" or kind == "shield"
+    end
+    return false
+end
+BT.KindFits = KindFits
+
 -- A finished combat log line from the game
-function BT:OnCombatLogMessage(message, _, _, _, order)
+function BT:OnCombatLogMessage(message, r, g, b, order)
     -- Old lines replayed when the Combat Log window refills aren't news
     local oldest = Enum and Enum.CombatLogMessageOrder and Enum.CombatLogMessageOrder.Oldest
     if oldest ~= nil and not IsSecret(order) and order == oldest then return end
@@ -3218,9 +3525,15 @@ function BT:OnCombatLogMessage(message, _, _, _, order)
     local hidden = IsSecret(message)
     if not hidden and (type(message) ~= "string" or message:find("|K", 1, true)) then hidden = true end
     if hidden then
-        if self.db.debug then self:Record("hidden  " .. (Str(message) or "(a hidden value)")) end
+        local kind = self:LineKind(r, g, b)
+        if self.db.debug then
+            local nr, ng, nb = Num(r), Num(g), Num(b)
+            self:Record("hidden  " .. (Str(message) or "(a hidden value)")
+                .. (nr and ng and nb and (" color %.3f %.3f %.3f"):format(nr, ng, nb) or "")
+                .. (kind and (" (" .. kind .. ")") or ""))
+        end
         if self.verifyOn then self:VerifyLine(message, GetTime()) end   -- (/btf verify: the game draws it)
-        self:NoteHiddenLine(GetTime())
+        self:NoteHiddenLine(GetTime(), self.useKinds and kind or nil)
         self:StrangerLine(message, GetTime())
         return
     end

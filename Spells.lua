@@ -20,6 +20,10 @@ local SameHealSchool = S.SameHealSchool
 -- (ResolveFrame): what comes before and after a hit says what it was.
 ---------------------------------------------------------------------------
 local CREDIT_TIME = 1.2   -- a hit can follow its combat log line by this long (a swing lands with its animation)
+-- A swing's hit can land this long after the swing (PLAYER_SWING, and its line): the author's bear,
+-- 2026-12-04, checked against the game's combat log file: 4 white hits landed 1.26 to 1.50s after
+-- their swing and were dropped as "no line of yours with it" (NameplateSCT Reforged's recordings: up to 1.47s)
+local SWING_LAND = 1.6
 local LINE_WITH_HIT = 0.15  -- a line this close before a hit is its own (spells, ticks, procs, heals: in its frame or just ahead)
 local SWING_RECENT = 6      -- PLAYER_SWING this recent: your swings are vouched for by it, not by their lines
 -- An extra attack (Windfury) lands this soon after the blow that gave it. GitHub #25 (1.29.0, a
@@ -43,6 +47,7 @@ local PERIODIC_SPELLS = {
     { 8921, "Moonfire", 3, 64, true }, { 5570, "Insect Swarm", 2, 8 }, { 339, "Entangling Roots", 3, 8 },
     { 772, "Rend", 3, 1 }, { 703, "Garrote", 3, 1 }, { 1943, "Rupture", 2, 1 },
     { 1978, "Serpent Sting", 3, 8 },
+    { 1328616, "Lacerate", 3, 1, true },
     { 172, "Corruption", 3, 32 }, { 348, "Immolate", 3, 4, true }, { 980, "Bane of Agony", 2, 32 },
     { 18265, "Siphon Life", 3, 32 },
     { 589, "Shadow Word: Pain", 3, 32 }, { 2944, "Devouring Plague", 3, 32 }, { 14914, "Holy Fire", 2, 2, true },
@@ -68,6 +73,10 @@ local FLYING_DOTS = { [1978] = true }
 -- real tick, its line right behind it, then showed as a white hit). Its beat alone now names a tick
 -- only right on it (TICK_CLOSE), and only until its ticks have come with their lines.
 local NO_LINE_DOTS = { [1079] = 12, [1822] = 9 }
+-- Damage over time that stacks: casting it again adds a stack and keeps it ticking on its old beat
+-- (Lacerate, Forever 1328616: the author's bear, 2026-12-04, with the game's combat log file: cast
+-- at 639.7, again at 641.5, ticks at 642.6, 645.6, 648.6 ... every 3s from the first cast)
+local STACKING_DOTS = { [1328616] = true }
 local LINE_UNSURE_DOTS = { [1079] = true, [1822] = true }
 -- Deep Wounds (warrior talent, WoW Forever spell 12834, "Your critical strikes cause your opponent
 -- to Bleed ... over 12 sec"): the bleed is cast by the game's server (12162, a script with no aura),
@@ -266,7 +275,7 @@ function BT:SpellLists()
         for _, name in ipairs(names(e)) do
             self.periodic[name] = { period = e[3], school = e[4], direct = e[5] or false, heal = e[6] or false,
                 wrack = WRACK_SPEEDS[e[1]] or nil, flies = FLYING_DOTS[e[1]] or nil, noLine = NO_LINE_DOTS[e[1]],
-                lineUnsure = LINE_UNSURE_DOTS[e[1]] }
+                lineUnsure = LINE_UNSURE_DOTS[e[1]], stacks = STACKING_DOTS[e[1]] }
         end
     end
     for _, e in ipairs(SHIELD_SPELLS) do
@@ -630,7 +639,7 @@ end
 -- Shared with the files loaded after this one
 S.RANGED_SPELLS, S.REACTIVE_SPELLS, S.REACT_GAP, S.DISPEL_SPELLS, S.DISPEL_WAIT, S.SpellName = RANGED_SPELLS, REACTIVE_SPELLS, REACT_GAP, DISPEL_SPELLS, DISPEL_WAIT, SpellName
 S.CREDIT_TIME, S.LINE_WITH_HIT, S.SWING_RECENT, S.EXTRA_TIME, S.EXTRA_HITS, S.TICK_SLACK = CREDIT_TIME, LINE_WITH_HIT, SWING_RECENT, EXTRA_TIME, EXTRA_HITS, TICK_SLACK
-S.TICK_CLOSE, S.DOT_TIME, S.UNNAMED_KEEP, S.BEAT_LEAST, S.BEAT_MOST, S.FLAG_NOTES = TICK_CLOSE, DOT_TIME, UNNAMED_KEEP, BEAT_LEAST, BEAT_MOST, FLAG_NOTES
+S.SWING_LAND, S.TICK_CLOSE, S.DOT_TIME, S.UNNAMED_KEEP, S.BEAT_LEAST, S.BEAT_MOST, S.FLAG_NOTES = SWING_LAND, TICK_CLOSE, DOT_TIME, UNNAMED_KEEP, BEAT_LEAST, BEAT_MOST, FLAG_NOTES
 S.STING_FLIGHT, S.UNSEALED_WRATH, S.FLIGHT_TIME, S.HAWK_TIME, S.HAWK_MOST, S.MAIN_HAND = STING_FLIGHT, UNSEALED_WRATH, FLIGHT_TIME, HAWK_TIME, HAWK_MOST, MAIN_HAND
 S.ATTACK_SPELL, S.THROW_TIME, S.AREA_SLACK, S.VIGIL_TIME, S.LIFE_TAP, S.LIFE_TAP_TIME = ATTACK_SPELL, THROW_TIME, AREA_SLACK, VIGIL_TIME, LIFE_TAP, LIFE_TAP_TIME
 S.LIFE_TAP_BEFORE, S.LIFE_TAP_LOOK, S.PERIODIC_SPELLS, S.NEXT_SWING_SPELLS, S.SHIELD_SPELLS, S.SEAL_SPELLS = LIFE_TAP_BEFORE, LIFE_TAP_LOOK, PERIODIC_SPELLS, NEXT_SWING_SPELLS, SHIELD_SPELLS, SEAL_SPELLS
