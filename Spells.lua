@@ -422,6 +422,39 @@ function BT:MendingFor(h, peek)
     return m
 end
 
+-- Bloom (a Forever druid talent, 1328622, Nature): when your Rejuvenation or Regrowth runs out, its
+-- target gets a heal in the same frame as the last tick (the author's resto druid in a group,
+-- 2026-12-04, with the game's combat log file: 17 Blooms, each with a HoT's last tick, Rejuvenation
+-- after 12s, Regrowth after 21s; its line is a direct heal's). Until 1.61.2 it showed unnamed.
+local BLOOM_ID = 1328622
+local BLOOM_AFTER = { Rejuvenation = 12, Regrowth = 21 }
+local function Bloom()
+    return { id = BLOOM_ID, name = SpellName(BLOOM_ID) or "Bloom" }
+end
+-- A heal on someone else in the frame your heal over time on them ticked for the last time
+function BT:BloomFor(h)
+    local dots = h.kind == "heal" and h.key and self.dots and self.dots[h.key]
+    if not dots then return nil end
+    for name, dot in pairs(dots) do
+        local after = BLOOM_AFTER[name]
+        if after and dot.heal and dot.last == h.time and math.abs(h.time - dot.at - after) <= 0.3 then
+            return Bloom()
+        end
+    end
+    return nil
+end
+-- A heal on you in the frame your heal over time on you ticked for the last time (its tick
+-- already named: SelfHotFor's beat)
+function BT:BloomOnYou(at)
+    for name, hot in pairs(self.selfHots or {}) do
+        local after = BLOOM_AFTER[name]
+        if after and hot.beat and hot.beatAt == at and math.abs(at - hot.at - after) <= 0.3 then
+            return Bloom()
+        end
+    end
+    return nil
+end
+
 -- A heal on someone else (a hit from ResolveFrame) that's Light's Vigil's
 function BT:VigilFor(h)
     local v = self.vigilHeal

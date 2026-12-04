@@ -2948,6 +2948,10 @@ function BT:ResolveFrame(seq, first, last)
                 local mending = self:MendingFor(h)
                 if mending then what, spell = "proc", mending end
             end
+            if not spell and claimed and h.kind == "heal" then
+                local bloom = self:BloomFor(h)
+                if bloom then what, spell = "proc", bloom end
+            end
             if not spell and claimed and not hintSwing and not hintTick and not hintShield then
                 local proc = self:ProcFor(h, seq, first, last, i)
                 -- (Deadly Poison's hits are ticks: "DoT ticks" off hides them, and the tick window adds them up)

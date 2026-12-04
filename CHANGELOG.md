@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.61.2
+
+- **Bloom heals are named.** Resto druids with Bloom get an extra heal when Rejuvenation or Regrowth runs out. It showed as a heal with no name; now it shows as "Bloom", on your group and on you.
+
 ## 1.61.1
 
 - **Thrill of Adventure heals are named again when your heals over time tick.** When one of its heals landed in the same moment as a Rejuvenation or Regrowth tick on you, both heals took the HoT's name, and Thrill's remaining heals then showed with no name. A heal over time now names one heal per tick.

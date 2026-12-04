@@ -126,4 +126,4 @@
 805.934 player heal: named Wild Growth
 806.663 party1 (hidden amount): tick of Rejuvenation
 806.765 party2 (hidden amount): tick of Rejuvenation
-806.765 party2 (hidden amount): shown
+806.765 party2 (hidden amount): proc of Bloom

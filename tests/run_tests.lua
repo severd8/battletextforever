@@ -11822,5 +11822,37 @@ step("a damage shield's hit ahead of its blow waits for it (Thorns, 2026-12-04)"
     clear()
 end)()
 
+step("Bloom: a heal with your heal over time's last tick (1.61.2)")
+;(function()
+    -- The author's resto druid in a group, with the game's combat log file: Bloom (1328622) heals in
+    -- the frame Rejuvenation (12s) or Regrowth (21s) ticks for the last time
+    clear()
+    BT.selfHots, BT.thrill, BT.fought = nil, nil, nil
+    STATE.spellNames[774], STATE.spellIcons[774] = "Rejuvenation", 136081
+    STATE.spellNames[1328622] = "Bloom"
+    STATE.helpful = STATE.helpful or {}
+    STATE.helpful[774] = true
+    BT.iconCache = nil
+    fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-bloom", 774)
+    for k = 1, 3 do
+        Advance(k == 1 and 3 or 2.7)
+        fire("UNIT_COMBAT", "player", "HEAL", "", 30, 8)
+        fire("UNIT_COMBAT", "player", "HEAL", "", 40, 1)   -- (someone else's heal, beside a tick that isn't the last)
+        Advance(0.3)
+        local inc = lines("incoming")
+        assertEq(inc[#inc], "+40", "beside tick " .. k .. ": not Bloom")
+    end
+    Advance(2.7)   -- (12s: the last tick, and Bloom)
+    fire("UNIT_COMBAT", "player", "HEAL", "", 30, 8)
+    fire("UNIT_COMBAT", "player", "HEAL", "", 160, 8)
+    Advance(0.3)
+    local inc = lines("incoming")
+    assertEq(inc[#inc - 1], "+30 |T136081:0|t Rejuvenation", "the last tick")
+    assert(inc[#inc]:find("+160", 1, true) and inc[#inc]:find("Bloom", 1, true), "and Bloom (got " .. tostring(inc[#inc]) .. ")")
+    BT.selfHots = nil
+    STATE.helpful[774] = nil
+    clear()
+end)()
+
 assertClean("by the end")
 print("ALL TESTS PASSED")
