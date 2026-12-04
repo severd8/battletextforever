@@ -11,5 +11,6 @@
 422.664 nameplate1 (hidden amount): tick of Consecration
 422.664 nameplate1 (hidden amount): shield of Retribution Aura
 422.664 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
-423.041 nameplate2 (hidden amount): shown
+423.041 nameplate2 (hidden amount): waiting: your seal's, your shield's or your gear's?
+423.041 nameplate2 (hidden amount): shield of Retribution Aura
 423.271 nameplate1 (hidden amount): shown

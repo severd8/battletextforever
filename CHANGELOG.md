@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.61.1
+
+- **Thrill of Adventure heals are named again when your heals over time tick.** When one of its heals landed in the same moment as a Rejuvenation or Regrowth tick on you, both heals took the HoT's name, and Thrill's remaining heals then showed with no name. A heal over time now names one heal per tick.
+- **Thorns hits that land ahead of the blow are named.** Thorns hits back before the mob's blow shows up on you. When a blow had just been answered, the next Thorns hit showed with no name. Now it waits for the blow that follows.
+
 ## 1.61.0
 
 - **Lacerate ticks are named.** A bear's Lacerate ticks showed as plain numbers. They now show as "Lacerate", also when you stack it again (the ticks keep their beat when you recast it).

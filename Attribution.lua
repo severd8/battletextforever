@@ -131,14 +131,16 @@ function BT:WaitForSwing(h, late)
     local shield = shields and shields[1]
     local every = h.key and not seal and not h.everyUnsure and self:EveryOn(h)
     -- (a blow just before: each of its shields names one hit, the oldest blow first)
-    local blowNear = false
+    local blowNear, answeredNow = false, false
     if shield and not seal and not every then
         for _, b in ipairs(self.recentBlows or {}) do
             if (h.time - b.at >= 0 or late) and h.time - b.at <= SHIELD_AFTER_BLOW then
                 blowNear = true
+                answeredNow = answeredNow or b.answeredAt == h.time
                 local fresh = Unanswered(shields, b.names)
                 if fresh then
                     b.names[fresh.name] = true
+                    b.answeredAt = h.time
                     local why = self:ShowUnitHit(h, "shield", fresh)
                     if self.db.debug then
                         self:Record(("  %s %s: %s"):format(h.unit, AmountText(h.amount), why or ("shield of " .. fresh.name)), h.time)
@@ -153,7 +155,15 @@ function BT:WaitForSwing(h, late)
     -- (GitHub #25: Sporid Cape, unknown on a Russian client, named Lightning Shield).
     -- (late: a blow still to come may be this hit's: it waits for one, as below. Until 1.49.5 it was
     -- named the area spell's tick at once, when the blow just before was another mob's: xSky7's log)
-    if blowNear and not late then return self:AreaInstead(h) end
+    -- (But one in a later frame than the shields' answers waits for the next blow on you, as below:
+    -- a shield answers before the blow shows on you. The author's druid in a group, 2026-12-04, with
+    -- the game's combat log file: Thorns answered a blow at 605.260 and the next at 605.404, and that
+    -- blow showed on him at 606.004; seven Thorns hits like it were left unnamed, 0.15-0.67s ahead of
+    -- their blow. A hit in the answers' own frame is still something else's: Sporid Cape's.)
+    if blowNear and not late then
+        if self:AreaInstead(h) then return true end
+        if answeredNow then return false end
+    end
     if not seal and not shield and not every then return false end
     self.sealWait = self.sealWait or {}
     local entry = { h = h, seal = seal and { id = seal.id, name = seal.name }, shield = shield, shields = shields,

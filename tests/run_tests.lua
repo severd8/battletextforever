@@ -11749,5 +11749,78 @@ step("the combat log file checker reads the game's lines (tests/tools/check_comb
     assertEq(math.floor(offset * 100 + 0.5) / 100, 5000.02, "the two clocks lined up by your casts")
 end)()
 
+step("a heal over time on you names one heal per beat (Thrill of Adventure, 2026-12-04)")
+;(function()
+    -- The author's druid in a group, with the game's combat log file: Regrowth took Thrill of
+    -- Adventure's first heal in its tick's frame, so Thrill's next four were left unnamed
+    clear()
+    BT.selfHots, BT.thrill, BT.fought = nil, nil, nil
+    STATE.spellNames[774], STATE.spellIcons[774] = "Rejuvenation", 136081
+    STATE.helpful = STATE.helpful or {}
+    STATE.helpful[774] = true
+    BT.iconCache = nil
+    fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-beat", 774)
+    Advance(1)
+    BT:NoteFought("Creature-beat", GetTime())   -- (the killing blow)
+    Advance(2)   -- (3s after the cast: the tick, and Thrill's first heal in the same frame)
+    fire("UNIT_COMBAT", "player", "HEAL", "", 30, 8)
+    fire("UNIT_COMBAT", "player", "HEAL", "", 25, 1)
+    Advance(0.3)
+    local inc = lines("incoming")
+    assertEq(inc[#inc - 1], "+30 |T136081:0|t Rejuvenation", "the tick")
+    assert(inc[#inc]:find("+25", 1, true) and inc[#inc]:find("Thrill of Adventure", 1, true),
+        "the second heal on that beat isn't Rejuvenation's: Thrill's (got " .. tostring(inc[#inc]) .. ")")
+    Advance(1.7)
+    fire("UNIT_COMBAT", "player", "HEAL", "", 26, 1)
+    Advance(0.3)
+    assert(last("incoming"):find("Thrill of Adventure", 1, true), "and Thrill's next heal on its beat")
+    BT.selfHots, BT.thrill, BT.fought = nil, nil, nil
+    STATE.helpful[774] = nil
+    clear()
+end)()
+
+step("a damage shield's hit ahead of its blow waits for it (Thorns, 2026-12-04)")
+;(function()
+    -- The author's druid in a group, with the game's combat log file: Thorns answered a blow at
+    -- 605.260 and the next at 605.404, a frame later, and that blow showed on him at 606.004
+    clear()
+    local wasShields, wasMin = BT.buffShields, BT.db.minDamage
+    BT.buffShields = { Thorns = { name = "Thorns", id = 9756, school = 8 } }
+    BT.recentBlows, BT.sealWait, BT.hiddenSeen = nil, nil, nil
+    BT.db.minDamage = 0
+    STATE.unit.thornsMob = { enemy = true, guid = "Creature-0-1-2-3-200-0000T1", target = "me" }
+    STATE.who.target = "thornsMob"
+    BT.db.debug, BT.recorded = true, {}
+    local function blow() fire("UNIT_COMBAT", "player", "WOUND", "", 20, 1) end
+    local function thorns() fire("UNIT_COMBAT", "target", "WOUND", "", Secret(15), 8) end
+    Advance(3)
+    blow()
+    thorns()
+    Advance(0.15)
+    thorns()
+    local function named()
+        local n = 0
+        for _, r in ipairs(BT.recorded) do if r:find("shield of Thorns", 1, true) then n = n + 1 end end
+        return n
+    end
+    assertEq(named(), 1, "the first answers the blow just before")
+    Advance(0.6)
+    blow()
+    assertEq(named(), 2, "the second waited for the blow that showed on you after it")
+    -- Two in the same frame as the answer: the other is something else's (Sporid Cape, GitHub #25)
+    Advance(3)
+    BT.recorded = {}
+    blow()
+    thorns()
+    thorns()
+    Advance(1.3)
+    assertEq(named(), 1, "one blow, one Thorns")
+    BT.db.debug, BT.recorded = false, nil
+    BT.buffShields, BT.db.minDamage = wasShields, wasMin
+    STATE.who, STATE.unit.thornsMob = {}, nil
+    BT.recentBlows, BT.sealWait = nil, nil
+    clear()
+end)()
+
 assertClean("by the end")
 print("ALL TESTS PASSED")

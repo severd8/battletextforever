@@ -894,8 +894,13 @@ local SELF_HOT_TIME = 25
 local function SameHealSchool(school, hotSchool)
     return not school or school == hotSchool or school <= 1
 end
-function BT:SelfHotFor(at, school)
-    local best, bestOff
+-- One heal per beat: a heal over time ticks once on each (the author's druid in a group, 2026-12-04,
+-- with the game's combat log file: Rejuvenation's tick at 1088.850 and Thrill of Adventure's heal at
+-- 1088.984 were both named Rejuvenation, and Regrowth took both heals in its tick's frame at 1106.343,
+-- one of them Thrill's first, so Thrill's next heals were left unnamed). Only naming a heal (take)
+-- uses up the beat: asking whether a heal is a tick of yours doesn't.
+function BT:SelfHotFor(at, school, take)
+    local best, bestOff, bestBeat
     for name, hot in pairs(self.selfHots or {}) do
         local since = at - hot.at
         if since > SELF_HOT_TIME then
@@ -903,11 +908,14 @@ function BT:SelfHotFor(at, school)
         else
             local beats = math.floor(since / hot.period + 0.5)
             local off = math.abs(since - beats * hot.period)
-            if beats >= 1 and off <= 0.25 and SameHealSchool(school, hot.school) and (not best or off < bestOff) then
-                best, bestOff = hot, off
+            local taken = take and hot.beat == beats
+            if beats >= 1 and off <= 0.25 and not taken and SameHealSchool(school, hot.school)
+                    and (not best or off < bestOff) then
+                best, bestOff, bestBeat = hot, off, beats
             end
         end
     end
+    if best and take then best.beat = bestBeat end
     return best
 end
 
@@ -1149,7 +1157,7 @@ function BT:OnUnitCombat(unit, action, flag, amount, school)
             -- then (Holy Light): named after it
             -- (Light's Vigil's heal, set off by your Holy Shock: the first heal on you is the Holy Shock's
             -- when you Holy Shocked yourself)
-            local cast = BT:GraveHealFor(at) or BT:VigilOnYou(at) or BT:TakeHealCast(at) or BT:SelfHotFor(at, Num(school))
+            local cast = BT:GraveHealFor(at) or BT:VigilOnYou(at) or BT:TakeHealCast(at) or BT:SelfHotFor(at, Num(school), true)
                 or BT:SelfAreaFor(at, Num(school)) or BT:ThrillFor(at, Num(school))
             if BT.db.debug then BT:Record("  player heal: " .. (cast and ("named " .. tostring(cast.name)) or "no cast of yours with it"), at) end
             local after, color = "", C.heal
