@@ -2,6 +2,7 @@
 
 ## 1.61.2
 
+- **Hunters: your pet's blows no longer take Auto Shot's name.** When your pet hit the mob while an Auto Shot was on its way, the pet's blow was named Auto Shot, and the real shot landed right after with no name. Each Auto Shot's combat log line comes in its own colour (since 1.61.0), so now only the hit that comes with that line is named Auto Shot. This needs the coloured "My actions" lines, which BattleText sets up for you after one `/reload`.
 - **Bloom heals are named.** Resto druids with Bloom get an extra heal when Rejuvenation or Regrowth runs out. It showed as a heal with no name; now it shows as "Bloom", on your group and on you.
 
 ## 1.61.1

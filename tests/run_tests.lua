@@ -11854,5 +11854,46 @@ step("Bloom: a heal with your heal over time's last tick (1.61.2)")
     clear()
 end)()
 
+step("Auto Shot names only a hit with the shot's line (lines coloured by kind, 2026-12-04)")
+;(function()
+    -- The author's hunter with his pet, with the game's combat log file: the pet's blow at 808.411
+    -- took Auto Shot's name, and the shot with its line landed at 808.488
+    local mine = Blizzard_CombatLog_Filters.filters[1]
+    local coloring = {}
+    for event, kind in pairs(BT.LINE_KIND_EVENTS) do
+        local c = BT.LINE_KIND_COLORS[kind]
+        coloring[event] = { r = c[1], g = c[2], b = c[3] }
+    end
+    mine.settings = { lineColoring = true, lineColorPriority = 3 }
+    mine.colors = { eventColoring = coloring, highlightedEvents = {} }
+    BT:ReadKindPalette()
+    STATE.unit.shotMob = { enemy = true, guid = "shot-mob" }
+    BT.flying = { { name = "Auto Shot", id = 75, key = "shot-mob", at = GetTime() - 0.4, school = 1, auto = true } }
+    BT.shotLineAt = nil
+    local h = { unit = "shotMob", key = "shot-mob", kind = "damage", action = "WOUND", flag = "", school = 1, time = GetTime() }
+    assertEq(BT:FlightFor(h), nil, "the pet's blow, no shot's line with it: not the shot's")
+    log("|Ky57|k", nil, 0.902, 0.702, 0.451)   -- (the shot's line, as the game sends it)
+    local line = BT.shotLineAt
+    h.time = line
+    assertEq(BT:FlightFor(h) ~= nil, true, "the hit with the shot's line is")
+    h.time = line + 0.02
+    assertEq(BT:FlightFor(h) ~= nil, true, "its line a frame before: still")
+    h.time = line + 0.10
+    assertEq(BT:FlightFor(h) ~= nil, true, "0.10s after (the killing shot's): still")
+    h.time = line + 0.17
+    assertEq(BT:FlightFor(h), nil, "a hit 0.17s after the line isn't")
+    h.time = line + 0.02
+    BT:Landed(BT.flying[1], 1, h)
+    BT.flying = { { name = "Auto Shot", id = 75, key = "shot-mob", at = line - 0.4, school = 1, auto = true } }
+    h.time = line + 0.08
+    assertEq(BT:FlightFor(h), nil, "its line named that shot: not another hit (a pet's blow 0.095s after)")
+    h.time = line + 0.02
+    mine.settings, mine.colors = nil, nil
+    BT:ReadKindPalette()
+    assertEq(BT:FlightFor(h) ~= nil, true, "lines not coloured: as before")
+    BT.flying, BT.shotLineAt, STATE.unit.shotMob = nil, nil, nil
+    clear()
+end)()
+
 assertClean("by the end")
 print("ALL TESTS PASSED")

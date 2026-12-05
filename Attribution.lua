@@ -1878,9 +1878,18 @@ function BT:FlightFor(h)
     local petsToo = self.hiddenSeen and PetOn(h.unit)
     -- (only a melee auto attack glances: your pet's or a hawk's blow, never a shot or a spell)
     if how == "GLANCING" then return nil end
+    -- With "My actions" coloured by kind (ColourLinesByKind), an Auto Shot's hit comes with a line
+    -- in the shot's colour in its own frame, and your pet's blows don't (the author's hunter,
+    -- 2026-12-04, with the game's combat log file: 47 hits had it in their own frame and 2 a frame
+    -- before, 0.02s; of about 100 pet blows only the ones in a shot's frame had one. His second set:
+    -- the same, lines up to 0.10s ahead of their hit).
+    -- Without one the hit isn't the shot's: the pet's blow at 808.411 took Auto Shot's name, and the
+    -- shot itself, with its line, landed at 808.488 and was left unnamed.
+    local shotKnown = self:KindKnown("shot")
     for i, f in ipairs(list) do
         if f.key == h.key and h.time > f.at and h.time - f.at <= FLIGHT_TIME
-                and not (petsToo and not f.wand and f.school == 1 and not self:LineJustBefore(h.time)) then
+                and not (petsToo and not f.wand and f.school == 1 and not self:LineJustBefore(h.time))
+                and not (f.auto and not f.wand and h.kind == "damage" and shotKnown and not self:ShotLineWith(h.time)) then
             if h.kind == "damage" then
                 -- (what a damage shield of yours does is the shield's)
                 local least = self.flightLeast and self.flightLeast[f.id]
@@ -1898,6 +1907,7 @@ end
 -- (Fireball, Pyroblast) ticks from now on.
 function BT:Landed(f, at, h)
     table.remove(self.flying, at)
+    if f.auto and self:ShotLineWith(h.time) then self.shotLineUsed = self.shotLineAt end
     if f.period and h.kind == "damage" and h.key then
         self.dots = self.dots or {}
         self.dots[h.key] = self.dots[h.key] or {}
@@ -3494,6 +3504,23 @@ function BT:ReadKindPalette()
     return self.kindPalette
 end
 
+-- An Auto Shot's line in the shot's colour came with a hit at this time (its frame, or one just before)
+-- (one line, one shot: a pet's blow 0.095s after a shot that took its line isn't another; the
+-- killing shot's hit came 0.10s after its line, 222.207 and 222.307, the author's second set)
+local SHOT_LINE_EARLY = 0.12
+function BT:ShotLineWith(at)
+    local was = self.shotLineAt
+    return was ~= nil and was ~= self.shotLineUsed and at >= was and at - was <= SHOT_LINE_EARLY
+end
+
+-- Whether lines of this kind can be told by their colour now
+function BT:KindKnown(kind)
+    for _, c in ipairs(self.kindPalette or {}) do
+        if c.kind == kind then return true end
+    end
+    return false
+end
+
 -- What a line in this colour is: a kind, "other", or nil when its colour says nothing
 function BT:LineKind(r, g, b)
     local palette = self.kindPalette
@@ -3540,6 +3567,7 @@ function BT:OnCombatLogMessage(message, r, g, b, order)
     if not hidden and (type(message) ~= "string" or message:find("|K", 1, true)) then hidden = true end
     if hidden then
         local kind = self:LineKind(r, g, b)
+        if kind == "shot" then self.shotLineAt = GetTime() end   -- (FlightFor: an Auto Shot's hit comes with it)
         if self.db.debug then
             local nr, ng, nb = Num(r), Num(g), Num(b)
             self:Record("hidden  " .. (Str(message) or "(a hidden value)")
