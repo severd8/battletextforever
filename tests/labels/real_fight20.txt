@@ -1,0 +1,53 @@
+778.105 nameplate1 (hidden amount): shown
+779.604 player heal: named Seal of Light
+780.036 nameplate1 (hidden amount): shown
+780.078 nameplate1 (hidden amount): shown
+780.078 nameplate1 (hidden amount): shown
+780.078 nameplate1 (hidden amount): shown
+781.917 nameplate1 (hidden amount): shown
+781.917 nameplate1 (hidden amount): shown
+781.917 nameplate1 (hidden amount): shown
+781.935 nameplate1 (hidden amount): shown
+782.927 nameplate1 (hidden amount): shown
+783.810 nameplate1 (hidden amount): shown
+783.810 nameplate1 (hidden amount): shown
+783.810 nameplate1 (hidden amount): shown
+783.917 nameplate1 (hidden amount): shown
+785.749 nameplate1 (hidden amount): shown
+786.742 nameplate1 (hidden amount): shown
+787.626 nameplate1 (hidden amount): shown
+787.626 nameplate1 (hidden amount): shown
+787.626 nameplate1 (hidden amount): shown
+787.833 nameplate1 (hidden amount): shown
+789.126 player heal: named Seal of Light
+789.585 nameplate1 (hidden amount): shown
+790.554 nameplate1 (hidden amount): shown
+791.546 nameplate1 (hidden amount): shown
+793.371 nameplate1 (hidden amount): shown
+794.271 nameplate1 (hidden amount): cast of Holy Strike
+794.271 player heal: named Seal of Light
+795.363 nameplate1 (hidden amount): shown
+797.206 nameplate1 (hidden amount): shown
+799.004 nameplate1 (hidden amount): shown
+799.079 nameplate1 (hidden amount): shown
+799.079 nameplate1 (hidden amount): shown
+799.079 nameplate1 (hidden amount): shown
+800.989 nameplate1 (hidden amount): shown
+800.997 nameplate1 (hidden amount): shown
+800.997 nameplate1 (hidden amount): shown
+800.997 nameplate1 (hidden amount): shown
+801.801 nameplate1 (hidden amount): cast of Holy Strike
+802.893 nameplate1 (hidden amount): shown
+804.243 nameplate1 (hidden amount): shown
+804.243 nameplate1 (hidden amount): shown
+804.243 nameplate1 (hidden amount): shown
+804.893 nameplate1 (hidden amount): shown
+806.658 nameplate1 (hidden amount): shown
+806.658 nameplate1 (hidden amount): shown
+806.658 nameplate1 (hidden amount): shown
+806.788 nameplate1 (hidden amount): shown
+808.165 player heal: named Seal of Light
+808.597 nameplate1 (hidden amount): shown
+810.073 nameplate1 (hidden amount): shown
+810.073 player heal: named Judgement of Light
+810.073 player heal: no cast of yours with it

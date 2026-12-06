@@ -1210,7 +1210,8 @@ function BT:OnSpellcast(spellId)
     self:NoteMendingCast(id, name)
     self:NoteHealCast(id, name)
     if self:IsDispelSpell(id, name) then self:DispelCast(id, name) end
-    local seals = self:SealLists()
+    local seals, judgement = self:SealLists()
+    if judgement[name] then self:NoteJudgement() end   -- (Judgement of Light: LightHealFor)
     -- In a fight your buffs are hidden: a buff you put on yourself shows as you cast it
     if not seals[name] and InCombatLockdown() and self:IsSelfBuffCast(id, name) then
         self.fightBuffs = self.fightBuffs or {}
@@ -2359,6 +2360,64 @@ function BT:GraveHealFor(at)
         return hit.spell
     end
     return nil
+end
+
+-- Seal of Light and Judgement of Light (GitHub #88, a prot paladin's /btf debug log, 2026-12-06): their
+-- heal on you comes in the very frame of your melee attack, a swing (PLAYER_SWING, before its hit on
+-- the mob shows) or a melee strike (Holy Strike's cast), with a heal line; all six in the log did, and
+-- none came at any other time. They showed as "no cast of yours" or as Thrill of Adventure.
+-- Wowhead Forever 20347: the seal "giving each melee attack a chance to heal the Paladin" for 30 sec;
+-- judged, "melee attacks made against the judged enemy a chance of healing the attacker" for 40 sec,
+-- "Your melee strikes will refresh the spell's duration". Judgement leaves the seal on, so with both
+-- up it can't be told which healed: the seal's name then. One heal per attack.
+local SEAL_OF_LIGHT, JUDGEMENT_OF_LIGHT = 20165, { 20185, "Judgement of Light" }
+local LIGHT_JUDGED_TIME = 40
+-- (the seal on you is Seal of Light, whatever rank: by the list's first rank)
+function BT:SealOfLightOn(at)
+    local seal = self.seal
+    if not seal or at > seal.ends then return nil end
+    local entry = self:SealLists()[seal.name]
+    return entry and entry.id == SEAL_OF_LIGHT and seal or nil
+end
+
+function BT:NoteJudgement()
+    if self:SealOfLightOn(GetTime()) then
+        self.lightJudged = { key = UnitKey("target"), ends = GetTime() + LIGHT_JUDGED_TIME }
+    end
+end
+
+function BT:LightHealFor(at)
+    -- (a swing of yours in this frame, or a strike you cast in it)
+    local melee = false
+    for _, h in ipairs(self.hands or {}) do
+        if h.at == at then melee = true end
+    end
+    local cast = self.lastCast
+    if cast and cast.at == at and not self:IsSealOrJudgement(cast.name) then melee = true end
+    if not melee or self.lightHealAt == at then return nil end
+    local seal = self:SealOfLightOn(at)
+    local spell
+    if seal then
+        spell = { id = SEAL_OF_LIGHT, name = seal.name }
+    else
+        local judged = self.lightJudged
+        if judged and at <= judged.ends and judged.key and judged.key == UnitKey("target") then
+            spell = { id = JUDGEMENT_OF_LIGHT[1], name = SpellName(JUDGEMENT_OF_LIGHT[1]) or JUDGEMENT_OF_LIGHT[2] }
+        end
+    end
+    if not spell then return nil end
+    self.lightHealAt = at
+    -- (your attacks on the judged mob keep its Judgement on)
+    if self.lightJudged and self.lightJudged.key == UnitKey("target") then
+        self.lightJudged.ends = math.max(self.lightJudged.ends, at + LIGHT_JUDGED_TIME)
+    end
+    return spell
+end
+
+function BT:IsSealOrJudgement(name)
+    if not name then return false end
+    local seals, judgement = self:SealLists()
+    return seals[name] ~= nil or judgement[name] == true
 end
 
 -- A throw named a hit in its own frame (it went off at once): it's done after this frame

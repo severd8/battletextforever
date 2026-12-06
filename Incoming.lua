@@ -1159,7 +1159,7 @@ function BT:OnUnitCombat(unit, action, flag, amount, school)
             -- (Light's Vigil's heal, set off by your Holy Shock: the first heal on you is the Holy Shock's
             -- when you Holy Shocked yourself)
             local cast = BT:GraveHealFor(at) or BT:VigilOnYou(at) or BT:TakeHealCast(at) or BT:SelfHotFor(at, Num(school), true)
-                or BT:BloomOnYou(at)
+                or BT:BloomOnYou(at) or BT:LightHealFor(at)
                 or BT:SelfAreaFor(at, Num(school)) or BT:ThrillFor(at, Num(school))
             if BT.db.debug then BT:Record("  player heal: " .. (cast and ("named " .. tostring(cast.name)) or "no cast of yours with it"), at) end
             local after, color = "", C.heal

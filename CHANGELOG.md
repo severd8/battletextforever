@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.62.1
+
+- **Paladins: Seal of Light heals are named.** The heal from Seal of Light (and from Judgement of Light on the mob you're hitting) showed as Thrill of Adventure or with no name. It lands with your swing or your melee strike, so it now shows as "Seal of Light", or "Judgement of Light" once the seal itself has run out (GitHub #88).
+
 ## 1.62.0
 
 - **Rogues: Death Mark is named.** Its stored damage lands once, 6 seconds after you use it, as a physical hit. Nothing told BattleText that hit was coming, so it showed as a plain white hit with your weapon's icon. Now it shows as "Death Mark" (GitHub #80).

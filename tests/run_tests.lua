@@ -4950,6 +4950,45 @@ do
     STATE.who = {}
     clear()
 end
+step("a twentieth real fight: Seal of Light's heals (a prot paladin, GitHub #88)")
+-- tests/real_fight20.txt (1.62.0, a prot paladin's /btf debug, "My actions"): Seal of Light cast at
+-- 778.450, judged at 780.078 and 797.985. Six heals on you, each in the frame of a swing of yours
+-- (PLAYER_SWING) or of Holy Strike's cast, with a heal line; in the game they showed as Thrill of
+-- Adventure or with no name. Its 30s ran out at 808.450, so the heal at 810.073 is the Judgement's;
+-- the second heal in that frame (with a Shadow hit) isn't another one.
+do
+    freshFight()
+    STATE.class, STATE.group = "PALADIN", false
+    local namesBefore = {}
+    for id, name in pairs({ [20347] = "Seal of Light", [20165] = "Seal of Light", [20271] = "Judgement",
+            [20927] = "Holy Shield", [5569] = "Holy Strike", [20185] = "Judgement of Light" }) do
+        namesBefore[id] = rawget(STATE.spellNames, id) or false
+        STATE.spellNames[id] = name
+    end
+    BT:RemakeSpellLists()
+    BT.flying, BT.swings, BT.swungAt, BT.meleeAt, BT.unnamed, BT.hands = nil, nil, nil, nil, nil, nil
+    BT.seal, BT.lightJudged, BT.lightHealAt, BT.lastCast = nil, nil, nil, nil
+    BT.db.debug, BT.recorded = true, {}
+    BT.hiddenSeen = true
+    local heals = {}
+    local recordWas = BT.Record
+    BT.Record = function(self, text, ...)
+        if type(text) == "string" and text:find("player heal: ", 1, true) then
+            heals[#heals + 1] = text:match("player heal: (.*)$")
+        end
+        return recordWas(self, text, ...)
+    end
+    replay("real_fight20.txt")
+    BT.Record = recordWas
+    assertEq(table.concat(heals, " / "), "named Seal of Light / named Seal of Light / named Seal of Light / "
+        .. "named Seal of Light / named Judgement of Light / no cast of yours with it",
+        "Seal of Light's heals named, each with your swing or strike (GitHub #88)")
+    STATE.class = "DRUID"
+    for id, name in pairs(namesBefore) do STATE.spellNames[id] = name or nil end
+    BT.seal, BT.lightJudged = nil, nil
+    STATE.who = {}
+    clear()
+end
 step("a fifteenth real fight: two kills with no kill line (the author, cat druid)")
 -- tests/real_fight15.txt (1.51.0 with kill-check debug lines; times past 999.999 carry on from 1000).
 -- Two mobs killed alone, nameplates on. Neither kill has a "You killed" line (PARTY_KILL), hidden or
