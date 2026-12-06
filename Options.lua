@@ -521,7 +521,7 @@ local function BuildCrits(p, refs)
 end
 
 local function BuildOutgoing(p)
-    local card = Card(p, L["What you do"], 0, 0, PAGE_W, 228)
+    local card = Card(p, L["What you do"], 0, 0, PAGE_W, 254)
     local damage = function() return BT.db.outDamage end
     Setting(card, L["Damage"], 12, -30, "outDamage", L["Your hits on mobs: spells, abilities and swings."])
     Setting(card, L["Misses"], COL2, -30, "outMisses",
@@ -541,15 +541,18 @@ local function BuildOutgoing(p)
         L["Paladins: the Holy hit of Seal of Righteousness, Seal of Command or Seal of Fury that lands with your swing shows the "
         .. "seal's name and icon. Off: it shows as a plain number."], damage)
     IconsAndNames(card, -108, "out", L["your hits and misses"], Either("outDamage", "outMisses"))
-    Slider(card, L["Hide hits below"], 12, -142, "minDamage", { step = 5, zero = L["Off"], enabledIf = damage,
+    Setting(card, L["Show hit notes"], 12, -134, "outNotes",
+        L["A grey note after your hits that glanced or were partly blocked, absorbed or resisted (\"(glancing)\", "
+        .. "\"(blocked)\"). Off: just the number. Hits on you keep theirs (Incoming tab)."], damage)
+    Slider(card, L["Hide hits below"], 12, -168, "minDamage", { step = 5, zero = L["Off"], enabledIf = damage,
         tip = L["Your hits (and your pet's) for less than this aren't shown. A hit whose number the game hides "
             .. "always shows, unless it's gear that always does the same (Cursed Murloc Eye's 2 Shadow)."] })
-    Setting(card, L["DoTs and area spells"], COL2, -142, "outTicks",
+    Setting(card, L["DoTs and area spells"], COL2, -168, "outTicks",
         L["The ticks of your damage-over-time spells (Corruption, Rend, Moonfire...) and of spells that keep hitting "
         .. "everything in an area (Consecration, Blizzard, Rain of Fire, totems...). Off: hidden. A spell's own "
         .. "first hit still shows. To hide one spell only, use the Spells tab."], damage)
-    LineOrder(card, -192, "outFormat", L["your hits and misses"], Either("outDamage", "outMisses"))
-    AreaLook(p, -238, "out", true, function() return BT:AreaUsed("outgoing") end, L["Nothing shows here (Layout tab)"])
+    LineOrder(card, -218, "outFormat", L["your hits and misses"], Either("outDamage", "outMisses"))
+    AreaLook(p, -264, "out", true, function() return BT:AreaUsed("outgoing") end, L["Nothing shows here (Layout tab)"])
 end
 
 -- Every sound list shares one list of keys (sounds other addons share are added to it later)

@@ -311,6 +311,8 @@ L["What your damage shields do to whoever hits you: buffs like Thorns, Lightning
 L["Name seal hits"] = "Siegeltreffer benennen"
 L["Paladins: the Holy hit of Seal of Righteousness, Seal of Command or Seal of Fury that lands with your swing shows the seal's name and icon. Off: it shows as a plain number."] = "Paladine: Der Heiligschaden von Siegel der Rechtschaffenheit, Siegel des Befehls oder Siegel des Furors, der mit deinem Schlag auslöst, zeigt Namen und Symbol des Siegels an. Aus: Er erscheint als einfache Zahl."
 L["your hits and misses"] = "deinen Treffern und Fehlschlägen"
+L["Show hit notes"] = ""
+L["A grey note after your hits that glanced or were partly blocked, absorbed or resisted (\"(glancing)\", \"(blocked)\"). Off: just the number. Hits on you keep theirs (Incoming tab)."] = ""
 L["Hide hits below"] = "Treffer ausblenden unter"
 L["Your hits (and your pet's) for less than this aren't shown. A hit whose number the game hides always shows, unless it's gear that always does the same (Cursed Murloc Eye's 2 Shadow)."] = "Deine Treffer (und die deines Begleiters) unter diesem Schadenswert werden ausgeblendet. Treffer, deren Zahl das Spiel verbirgt, werden immer angezeigt – außer es handelt sich um Ausrüstung mit festem Schaden (wie die 2 Schattenschaden von Verfluchtes Murlocauge)."
 L["DoTs and area spells"] = "DoTs und Flächenzauber"

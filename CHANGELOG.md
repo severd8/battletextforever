@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.62.0
+
+- **Rogues: Death Mark is named.** Its stored damage lands once, 6 seconds after you use it, as a physical hit. Nothing told BattleText that hit was coming, so it showed as a plain white hit with your weapon's icon. Now it shows as "Death Mark" (GitHub #80).
+- **Warriors: "Victory Rush!" alert.** When a kill opens Victory Rush, it now shows with your other ability alerts, even though the mob you killed is dead or you have no target left. Turn it off with Ability alerts on the Notifications tab, or hide just this one on the Spells tab (GitHub #83).
+- **New "Show hit notes" switch on the Outgoing tab.** Turn it off to drop the grey "(glancing)", "(blocked)", "(absorbed)" and "(resisted)" after your own hits. Hits on you keep theirs (GitHub #82).
+
 ## 1.61.2
 
 - **Hunters: your pet's blows no longer take Auto Shot's name.** When your pet hit the mob while an Auto Shot was on its way, the pet's blow was named Auto Shot, and the real shot landed right after with no name. Each Auto Shot's combat log line comes in its own colour (since 1.61.0), so now only the hit that comes with that line is named Auto Shot. This needs the coloured "My actions" lines, which BattleText sets up for you after one `/reload`.

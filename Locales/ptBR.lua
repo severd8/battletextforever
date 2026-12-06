@@ -311,6 +311,8 @@ L["What your damage shields do to whoever hits you: buffs like Thorns, Lightning
 L["Name seal hits"] = ""
 L["Paladins: the Holy hit of Seal of Righteousness, Seal of Command or Seal of Fury that lands with your swing shows the seal's name and icon. Off: it shows as a plain number."] = ""
 L["your hits and misses"] = ""
+L["Show hit notes"] = ""
+L["A grey note after your hits that glanced or were partly blocked, absorbed or resisted (\"(glancing)\", \"(blocked)\"). Off: just the number. Hits on you keep theirs (Incoming tab)."] = ""
 L["Hide hits below"] = ""
 L["Your hits (and your pet's) for less than this aren't shown. A hit whose number the game hides always shows, unless it's gear that always does the same (Cursed Murloc Eye's 2 Shadow)."] = ""
 L["DoTs and area spells"] = ""

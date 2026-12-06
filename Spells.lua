@@ -56,7 +56,14 @@ local PERIODIC_SPELLS = {
     -- Riptide (a Forever talent, Wowhead Forever 408521, ranks 1239242/1239243): only heals over
     -- time, every 3 sec for 15 sec, Nature (GitHub #59: its ticks on a friend never showed)
     { 408521, "Riptide", 3, 8, false, true },
+    -- Death Mark (a Forever rogue talent, Wowhead Forever 1316709, more ranks share the name): a
+    -- Physical curse, "Periodic Damage, Interval: 6 seconds", lasting 6 seconds. The damage it stored
+    -- lands once, 6 seconds after the cast (GitHub #80: it showed as a plain white hit)
+    { 1316709, "Death Mark", 6, 1 },
 }
+-- Damage over time that ticks for a short time only, by the first rank's ID: how long it lasts.
+-- A hit on its beat after that isn't a tick (Death Mark ticks once)
+local DOT_LASTS = { [1316709] = 6 }
 -- Damage over time put on by something that flies (a hunter's sting is a shot): its ticks are
 -- timed from when it lands, up to STING_FLIGHT after the cast (CurseForge, 1.24.1: Serpent
 -- Sting's ticks were off the beat counted from the cast, and showed with no name or icon)
@@ -209,6 +216,10 @@ local REACTIVE_SPELLS = {
     { 19306, "Counterattack", "HUNTER", "parried" },
     { 5308, "Execute", "WARRIOR", "usable", 24 },
     { 24275, "Hammer of Wrath", "PALADIN", "usable", 44 },
+    -- Victory Rush (Wowhead Forever 402927, trained at 20 or a glove rune): "Only useable within 20
+    -- sec after you kill a non-trivial enemy". The mob you killed is still your target, dead, or you
+    -- have none: asked with any target (seventh: true), and a new target doesn't count (GitHub #83)
+    { 402927, "Victory Rush", "WARRIOR", "usable", nil, nil, true },
 }
 local REACT_GAP = 1   -- seconds before the same alert shows again
 -- REACTIVE_SPELLS' sixth: the stances (by their spell) it can be used in; the alert only shows in
@@ -275,7 +286,7 @@ function BT:SpellLists()
         for _, name in ipairs(names(e)) do
             self.periodic[name] = { period = e[3], school = e[4], direct = e[5] or false, heal = e[6] or false,
                 wrack = WRACK_SPEEDS[e[1]] or nil, flies = FLYING_DOTS[e[1]] or nil, noLine = NO_LINE_DOTS[e[1]],
-                lineUnsure = LINE_UNSURE_DOTS[e[1]], stacks = STACKING_DOTS[e[1]] }
+                lineUnsure = LINE_UNSURE_DOTS[e[1]], stacks = STACKING_DOTS[e[1]], lasts = DOT_LASTS[e[1]] }
         end
     end
     for _, e in ipairs(SHIELD_SPELLS) do

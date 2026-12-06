@@ -139,6 +139,7 @@ local DEFAULTS = {
     outStyle = "scroll", inStyle = "scroll", healStyle = "scroll", nStyle = "scroll",
     outDamage = true, outHeals = true, outMisses = true, outPet = true, outShields = true,
     outSeals = true,          -- name a seal's hit beside your swing
+    outNotes = true,          -- "(glancing)", "(blocked)", "(absorbed)", "(resisted)" after your hits (GitHub #82)
     petTag = true,            -- your pet's hits marked with its name ("(Fluffy)"), a hawk's with "(Hawk)" (GitHub #76)
     petColor = false,         -- your pet's and hawks' hits and misses in TEXT_COLORS.pet (GitHub #76)
     outSwings = true,         -- your auto attacks (white swings)

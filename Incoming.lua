@@ -614,7 +614,8 @@ function BT:ShowCombat(info)
             local color = (rule and rule.color) or (info.spell and (self:SchoolColor(info.unit) or C.spell)) or C.melee
             if mine then color = self:OutCritColor(color, info.crit, info.amount) end
             if pet then color = self:PetHitColor(color, rule) end
-            self:Emit(self:Area("OutDamage"), outPre .. Commas(info.amount) .. outPost .. Partials(info), color, {
+            local notes = db.outNotes and Partials(info) or ""   -- (Show hit notes, GitHub #82)
+            self:Emit(self:Area("OutDamage"), outPre .. Commas(info.amount) .. outPost .. notes, color, {
                 crit = info.crit,
                 key = (pet and "pet:" or "") .. (info.periodic and "tick:" or "") .. (info.spellId or info.spell or "melee"),
                 amount = info.amount,

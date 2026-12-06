@@ -311,6 +311,8 @@ L["What your damage shields do to whoever hits you: buffs like Thorns, Lightning
 L["Name seal hits"] = "문장 공격 이름 표시"
 L["Paladins: the Holy hit of Seal of Righteousness, Seal of Command or Seal of Fury that lands with your swing shows the seal's name and icon. Off: it shows as a plain number."] = "성기사: 정의의 문장, 지휘의 문장 또는 분노의 문장이 일반 공격과 함께 입히는 신성 피해에 문장 이름과 아이콘을 표시합니다. 끄면 숫자만 표시합니다."
 L["your hits and misses"] = "내 적중 및 빗나감"
+L["Show hit notes"] = ""
+L["A grey note after your hits that glanced or were partly blocked, absorbed or resisted (\"(glancing)\", \"(blocked)\"). Off: just the number. Hits on you keep theirs (Incoming tab)."] = ""
 L["Hide hits below"] = "이 수치 미만 공격 숨기기"
 L["Your hits (and your pet's) for less than this aren't shown. A hit whose number the game hides always shows, unless it's gear that always does the same (Cursed Murloc Eye's 2 Shadow)."] = "내 공격과 소환수 공격 중 이 값보다 작은 피해는 표시하지 않습니다. 게임이 수치를 숨긴 공격은 항상 표시하지만, 항상 같은 피해를 주는 장비 효과(저주받은 멀록의 눈의 암흑 피해 2 등)는 예외입니다."
 L["DoTs and area spells"] = "지속 피해 및 광역 주문"

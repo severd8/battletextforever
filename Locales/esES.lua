@@ -311,6 +311,8 @@ L["What your damage shields do to whoever hits you: buffs like Thorns, Lightning
 L["Name seal hits"] = "Identificar los golpes de sellos"
 L["Paladins: the Holy hit of Seal of Righteousness, Seal of Command or Seal of Fury that lands with your swing shows the seal's name and icon. Off: it shows as a plain number."] = "Paladines: el golpe de daño Sagrado de Sello de rectitud, Sello de orden o Sello de furia que acompaña a tu ataque muestra el nombre y el icono del sello. Desactivado: se muestra solo la cantidad."
 L["your hits and misses"] = "tus golpes y fallos"
+L["Show hit notes"] = ""
+L["A grey note after your hits that glanced or were partly blocked, absorbed or resisted (\"(glancing)\", \"(blocked)\"). Off: just the number. Hits on you keep theirs (Incoming tab)."] = ""
 L["Hide hits below"] = "Ocultar golpes inferiores a"
 L["Your hits (and your pet's) for less than this aren't shown. A hit whose number the game hides always shows, unless it's gear that always does the same (Cursed Murloc Eye's 2 Shadow)."] = "Tus golpes (y los de tu mascota) inferiores a esta cantidad no se muestran. Si el juego oculta la cantidad, el golpe siempre se muestra, salvo que proceda de equipo que inflige siempre el mismo daño (los 2 p. de daño de las Sombras del Ojo de múrloc maldito)."
 L["DoTs and area spells"] = "DoT y hechizos de área"

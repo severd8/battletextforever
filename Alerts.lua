@@ -379,9 +379,11 @@ function BT:LookUsable(newTarget)
     for _, e in ipairs(REACTIVE_SPELLS) do
         if e[4] == "usable" and self:HasReactive(e) then
             local name = SpellName(e[1]) or e[2]
-            if newTarget or not enemy then self.usableNow[name] = nil end
+            -- (one usable whatever you target, Victory Rush: the target doesn't matter)
+            local anyTarget = e[7] == true
+            if not anyTarget and (newTarget or not enemy) then self.usableNow[name] = nil end
             local ok, yes, noPower = pcall(usable, name)
-            if enemy and ok and not IsSecret(yes) and not IsSecret(noPower) then
+            if (enemy or anyTarget) and ok and not IsSecret(yes) and not IsSecret(noPower) then
                 yes, noPower = yes == true or yes == 1, noPower == true or noPower == 1
                 if yes then
                     if not self.usableNow[name] and self.usableLearned[name] then self:Alert(e[1], name) end

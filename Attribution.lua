@@ -397,6 +397,8 @@ function BT:CheckKill(unit, now)
         self:Record(("KILL %s (last hit %.2fs before, yours %.2fs before)"):format(unit, now - w.hit, now - w.mine))
     end
     self:YourKill(now)
+    -- (Victory Rush opens with the kill: look whether it can be used now, GitHub #83)
+    self:CheckUsable()
 end
 
 -- The kill sound and "Killing blow!" (from the kill check above, or a readable PARTY_KILL line:
@@ -1195,7 +1197,8 @@ function BT:OnSpellcast(spellId)
         local keep = dot.stacks and was and now - (was.last or was.at) <= dot.period * 5
         self.dots[key][name] = { id = id, name = name, at = keep and was.at or now, last = keep and was.last or nil,
             period = dot.period, school = dot.school, stacks = dot.stacks,
-            heal = dot.heal, wrack = dot.wrack, flies = dot.flies, noLine = dot.noLine, lineUnsure = dot.lineUnsure }
+            heal = dot.heal, wrack = dot.wrack, flies = dot.flies, noLine = dot.noLine, lineUnsure = dot.lineUnsure,
+            lasts = dot.lasts }
     end
     if shields[name] then
         self.buffShields = self.buffShields or {}
@@ -1704,6 +1707,8 @@ function BT:TickFor(h, close, noLineOnly)
     for name, dot in pairs(dots) do
         if h.time - dot.at > DOT_TIME then
             dots[name] = nil
+        elseif dot.lasts and h.time - dot.at > dot.lasts + TICK_SLACK then
+            -- (it has ticked out: DOT_LASTS)
         elseif noLineOnly and not dot.noLine then
             -- (only the ones the game sends no line for: SilentTick)
         else
@@ -3154,7 +3159,7 @@ function BT:ShowUnitHit(h, what, spell, area)
         local color = (rule and rule.color) or MASK_COLORS[mask or 1]
             or ((spellName or (mask and mask ~= 1)) and C.spell) or C.melee
         if petSwing then color = self:PetHitColor(color, rule) else color = self:OutCritColor(color, h.crit, h.n) end
-        local note = FLAG_NOTES[h.flag or ""]
+        local note = db.outNotes and FLAG_NOTES[h.flag or ""]
         note = note and (" |cffb0b0b0(" .. self:HitNote(note) .. ")|r") or ""
         if self:BigCrit(h.crit, h.n) and db.soundCrit then self:PlayAlert("crit") end
         local key = spell and (what .. ":" .. tostring(spell.id or spellName)) or nil

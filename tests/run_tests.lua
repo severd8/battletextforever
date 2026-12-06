@@ -2024,6 +2024,15 @@ fire("UNIT_COMBAT", "target", "WOUND", "", 44, Secret(4))
 assert(isColor(newest(), C.melee), "a hidden school isn't looked at")
 fire("UNIT_COMBAT", "target", "WOUND", "GLANCING", 12, 1)
 assertEq(last("outgoing"), "12 |cffb0b0b0(glancing)|r", "a glancing blow says so")
+-- "Show hit notes" off (Outgoing tab, GitHub #82): your hits lose their notes, hits on you keep theirs
+BT.db.outNotes = false
+fire("UNIT_COMBAT", "target", "WOUND", "GLANCING", 13, 1)
+assertEq(last("outgoing"), "13", "Show hit notes off: no (glancing)")
+BT:ShowCombat({ kind = "damage", fromMe = true, spell = "Fireball", amount = 120, unit = "Fire", resisted = 40 })
+assertEq(last("outgoing"), "Fireball 120", "nor (40 resisted) from a readable line")
+fire("UNIT_COMBAT", "player", "WOUND", "BLOCK_REDUCED", 30, 1)
+assert(tostring(last("incoming")):find("(blocked)", 1, true), "a hit on you keeps its (blocked)")
+BT.db.outNotes = true
 -- In another language the game's own word is used (GitHub #36: German "Streifschlag")
 do local glanceWord, crushWord = TEXT_MODE_A_STRING_RESULT_GLANCING, TEXT_MODE_A_STRING_RESULT_CRUSHING
 local function game(key, v) rawset(_G, "TEXT_MODE_A_STRING_RESULT_" .. key, v) end
@@ -2691,6 +2700,19 @@ assertEq(last("outgoing"), "Rake 13", "two bleeds: the one whose beat it is")
 Advance(30)
 wound(13) hidden(31)
 assertEq(last("outgoing"), "13", "a bleed is forgotten 45 seconds after its cast (48 on, and on Rake's beat)")
+-- A rogue's Death Mark (GitHub #80: shown as a basic attack). Wowhead Forever 1316709: a Physical
+-- curse, "Apply Aura: Periodic Damage, Interval: 6 seconds", lasting 6 seconds; the stored damage
+-- lands once, 6 seconds after the cast, and nothing in the cast's own frame
+Advance(50)
+STATE.spellNames[1316709] = "Death Mark"
+cast(1316709) hidden(32)
+assertEq(last("outgoing"), nil, "Death Mark's cast hits nothing")
+Advance(6)
+wound(120) hidden(33)
+assertEq(last("outgoing"), "Death Mark 120", "its burst 6 seconds on, named (GitHub #80)")
+Advance(6)
+wound(41) hidden(34)
+assertEq(last("outgoing"), "41", "it lands once: a hit 6 seconds later isn't another")
 clear()
 -- Two bleeds both near their beat: the nearer one
 cast(1822) hidden(40) wound(35)
@@ -5792,7 +5814,7 @@ for _, f in ipairs(ALL_FRAMES) do
         end
     end
 end
-assertEq(switches, 73, "the switches are there (Low health and Low mana on both Incoming and Sounds, 1.58.0; Show pet name and Pet in its own color, 1.59.0)")
+assertEq(switches, 74, "the switches are there (Low health and Low mana on both Incoming and Sounds, 1.58.0; Show pet name and Pet in its own color, 1.59.0; Show hit notes, GitHub #82)")
 do   -- The two copies of a switch show the same setting
     local copies = {}
     for _, f in ipairs(ALL_FRAMES) do
@@ -8521,6 +8543,37 @@ do
     usable("Execute", true)
     check()
     assertEq(alerts(), "Execute!", "the rage is there: now")
+    -- Victory Rush (GitHub #83, Wowhead Forever 402927): usable for 20 sec after a kill, with the
+    -- dead mob as your target or none at all
+    Advance(2)
+    usable("Execute", false)
+    STATE.knownSpells[402927] = true
+    STATE.spellNames[402927] = "Victory Rush"
+    usable("Victory Rush", false)
+    check()
+    assertEq(alerts(), "", "Victory Rush not usable yet")
+    STATE.unit.mobE.dead = true
+    usable("Victory Rush", true)
+    check()
+    assertEq(alerts(), "Victory Rush!", "a kill opens Victory Rush, the dead mob still targeted")
+    Advance(2)
+    STATE.who.target = "mobF"
+    fire("PLAYER_TARGET_CHANGED") Advance(0.05)
+    assertEq(alerts(), "", "a new target while it's still open: not again")
+    usable("Victory Rush", false)
+    check()
+    STATE.who.target = nil
+    fire("PLAYER_TARGET_CHANGED") Advance(0.05)
+    Advance(2)
+    usable("Victory Rush", true)
+    check()
+    assertEq(alerts(), "Victory Rush!", "the next kill, with no target left")
+    usable("Victory Rush", false)
+    check()
+    STATE.knownSpells[402927] = nil
+    STATE.unit.mobE.dead = nil
+    STATE.who.target = "mobE"
+    Advance(2)
     -- Not on a friend or nothing, not before level 24, not turned off, not other classes
     Advance(2)
     STATE.who.target = nil
