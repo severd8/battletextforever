@@ -1,0 +1,64 @@
+name: Close stale awaiting-end-user
+on:
+  schedule:
+    - cron: '0 13 * * *'   # daily, ~8am Eastern
+  workflow_dispatch:        # lets you run it manually
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.PROJECTS_TOKEN }}
+          script: |
+            const PROJECT_ID  = 'PVT_kwHOAqZIP84BlPI4';
+            const FROM_STATUS = 'awaiting-end-user';
+            const TO_STATUS   = 'done';
+            const DAYS        = 14;
+            const CLOSE_ISSUE = true;   // set false to only move the card
+
+            const cutoff = Date.now() - DAYS * 86400000;
+            let cursor = null;
+
+            do {
+              const { node } = await github.graphql(`
+                query($p: ID!, $c: String) { node(id: $p) { ... on ProjectV2 {
+                  field(name: "Status") { ... on ProjectV2SingleSelectField { id options { id name } } }
+                  items(first: 100, after: $c) {
+                    pageInfo { hasNextPage endCursor }
+                    nodes {
+                      id
+                      fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
+                      content { ... on Issue { number state updatedAt
+                        repository { name owner { login } } } }
+                    } } } } }`, { p: PROJECT_ID, c: cursor });
+
+              const field = node.field;
+              const toOption = field.options.find(o => o.name === TO_STATUS);
+              if (!toOption) throw new Error(`Status option "${TO_STATUS}" not found`);
+
+              for (const item of node.items.nodes) {
+                const issue = item.content;
+                if (!issue?.number) continue;
+                if (item.fieldValueByName?.name !== FROM_STATUS) continue;
+                if (new Date(issue.updatedAt).getTime() > cutoff) continue;
+
+                const repo = { owner: issue.repository.owner.login, repo: issue.repository.name };
+                core.info(`Stale: ${repo.repo}#${issue.number}`);
+
+                await github.graphql(`
+                  mutation($p: ID!, $i: ID!, $f: ID!, $o: String!) {
+                    updateProjectV2ItemFieldValue(input: { projectId: $p, itemId: $i, fieldId: $f,
+                      value: { singleSelectOptionId: $o } }) { projectV2Item { id } } }`,
+                  { p: PROJECT_ID, i: item.id, f: field.id, o: toOption.id });
+
+                if (CLOSE_ISSUE && issue.state === 'OPEN') {
+                  await github.rest.issues.createComment({ ...repo, issue_number: issue.number,
+                    body: `Closing due to no response in ${DAYS} days. Comment here if this is still an issue and I'll reopen it.` });
+                  await github.rest.issues.update({ ...repo, issue_number: issue.number,
+                    state: 'closed', state_reason: 'not_planned' });
+                }
+              }
+              cursor = node.items.pageInfo.hasNextPage ? node.items.pageInfo.endCursor : null;
+            } while (cursor);
