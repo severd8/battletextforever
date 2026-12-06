@@ -269,6 +269,8 @@ L["How tall the Outgoing and Incoming areas are: how far their lines travel. The
 L["Ticks and area hits add up for"] = "지속 피해와 광역 공격 합산 시간"
 L["Off"] = "끔"
 L["Ticks of your bleeds and DoTs, and the hits of an area spell, keep adding up on one line for this long. Off: as quickly as other hits. Needs Add up rapid hits."] = "출혈 및 지속 피해, 광역 주문의 적중을 지정한 시간 동안 한 줄에 계속 합산합니다. 끄면 일반 공격처럼 빠르게 표시합니다. \"빠른 공격 합산\"이 필요합니다."
+L["Show Windfury hits separately"] = ""
+L["Off: Windfury and other extra attacks add up with the white hit or strike that gave them, like \"123 (x3)\". On: each extra hit shows as a line of its own, with its own number. Needs Add up rapid hits."] = ""
 L["How each area's lines move (Scroll, Pop, Fountain or Horizontal), which way, and whether they curve, is under Appearance on that area's own tab."] = "각 영역의 텍스트 이동 방식(스크롤, 팝업, 분수, 가로), 방향 및 곡선 여부는 해당 영역의 모양 탭에서 설정합니다."
 L["Crit look"] = ""
 L["Crit font"] = "치명타 글꼴"

@@ -269,6 +269,8 @@ L["How tall the Outgoing and Incoming areas are: how far their lines travel. The
 L["Ticks and area hits add up for"] = "持续伤害与范围命中合并时长"
 L["Off"] = "关闭"
 L["Ticks of your bleeds and DoTs, and the hits of an area spell, keep adding up on one line for this long. Off: as quickly as other hits. Needs Add up rapid hits."] = "你流血和持续伤害的每一跳、以及范围法术的命中，会在这段时间内累加到同一行。关闭：与其他命中一样即时显示。需要开启“连续命中合并”。"
+L["Show Windfury hits separately"] = ""
+L["Off: Windfury and other extra attacks add up with the white hit or strike that gave them, like \"123 (x3)\". On: each extra hit shows as a line of its own, with its own number. Needs Add up rapid hits."] = ""
 L["How each area's lines move (Scroll, Pop, Fountain or Horizontal), which way, and whether they curve, is under Appearance on that area's own tab."] = "每个区域的文字如何运动（滚动、弹出、喷泉或横向）、朝哪个方向、是否弯曲，都在该区域自己标签页的“外观”里设置。"
 L["Crit look"] = ""
 L["Crit font"] = "暴击字体"

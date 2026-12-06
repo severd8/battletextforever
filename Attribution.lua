@@ -3226,10 +3226,15 @@ function BT:ShowUnitHit(h, what, spell, area)
         -- Extra attacks (Windfury, GitHub #79) add up with the white hit that gave them: a swing's
         -- key is the swing itself, and its extra hits (ClaimExtra) carry the blow they came from.
         -- After a Stormstrike they share a line of their own. Two swings never share a key, so
-        -- plain white hits still show one by one.
+        -- plain white hits still show one by one. With "Show Windfury hits separately" on (GitHub #89)
+        -- every swing and extra hit is a line of its own.
         if swing and not petSwing then
-            key = "blow:" .. tostring(h.extraOf or h)
-            if h.extraOf then window = EXTRA_TIME end
+            if not db.splitExtra then
+                key = "blow:" .. tostring(h.extraOf or h)
+                if h.extraOf then window = EXTRA_TIME end
+            else
+                key, window = nil, nil
+            end
         end
         if h.secret then
             -- Hidden amounts can't be added up, but hits of one spell together still share a line

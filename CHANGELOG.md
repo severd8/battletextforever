@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.63.0
+
+- **New "Show Windfury hits separately" switch on the Motion tab.** Since 1.60.0, Windfury and other extra attacks add up with the white hit that gave them, like "123 (x3)". That keeps the screen tidy, but you can't see each hit's own number. Turn this switch on to see every extra hit on a line of its own again. It's off by default, so nothing changes unless you turn it on (GitHub #89).
+
 ## 1.62.1
 
 - **Paladins: Seal of Light heals are named.** The heal from Seal of Light (and from Judgement of Light on the mob you're hitting) showed as Thrill of Adventure or with no name. It lands with your swing or your melee strike, so it now shows as "Seal of Light", or "Judgement of Light" once the seal itself has run out (GitHub #88).

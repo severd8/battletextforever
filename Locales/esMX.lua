@@ -269,6 +269,8 @@ L["How tall the Outgoing and Incoming areas are: how far their lines travel. The
 L["Ticks and area hits add up for"] = "Agrupar pulsos y daño de área"
 L["Off"] = "Desactivado"
 L["Ticks of your bleeds and DoTs, and the hits of an area spell, keep adding up on one line for this long. Off: as quickly as other hits. Needs Add up rapid hits."] = "Los pulsos de daño de tus sangrados y DoT, y los golpes de un hechizo de área, se siguen acumulando en una sola línea durante este tiempo. Desactivado: se agrupan tan rápido como los demás golpes. Requiere Agrupar golpes rápidos."
+L["Show Windfury hits separately"] = ""
+L["Off: Windfury and other extra attacks add up with the white hit or strike that gave them, like \"123 (x3)\". On: each extra hit shows as a line of its own, with its own number. Needs Add up rapid hits."] = ""
 L["How each area's lines move (Scroll, Pop, Fountain or Horizontal), which way, and whether they curve, is under Appearance on that area's own tab."] = "El movimiento de cada zona (Desplazamiento, Aparición, Fuente u Horizontal), su dirección y su curvatura se ajustan en Apariencia, dentro de la pestaña de cada zona."
 L["Crit look"] = ""
 L["Crit font"] = "Fuente de críticos"

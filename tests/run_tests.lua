@@ -2617,6 +2617,21 @@ Advance(0.3)
 fire("UNIT_COMBAT", "target", "WOUND", "", 42, 1)
 assertEq(table.concat(lines("outgoing"), " / "), "82 |cffb0b0b0(x2)|r / 90", "#79: a Windfury crit stays its own line")
 clear()
+-- GitHub #89: "Show Windfury hits separately" on keeps every extra hit on a line of its own (with its own
+-- number), while other rapid hits of one spell still add up
+assertEq(BT.DEFAULTS.splitExtra, false, "#89: Windfury hits add up by default")
+BT.db.splitExtra = true
+Advance(2)
+fire("PLAYER_SWING", 2.6, 0)
+Advance(0.5)
+fire("UNIT_COMBAT", "target", "WOUND", "", 40, 1)
+Advance(0.3)
+fire("UNIT_COMBAT", "target", "WOUND", "", 41, 1)
+Advance(0.3)
+fire("UNIT_COMBAT", "target", "WOUND", "", 42, 1)
+assertEq(table.concat(lines("outgoing"), " / "), "40 / 41 / 42", "#89: Show Windfury hits separately: each extra hit shows alone")
+BT.db.splitExtra = false
+clear()
 -- In a group a party member's white hit can follow your blow: an extra attack also takes a spare
 -- line of yours from the blow's own frame (Windfury's lines come with it)
 STATE.group = true
@@ -5853,7 +5868,7 @@ for _, f in ipairs(ALL_FRAMES) do
         end
     end
 end
-assertEq(switches, 74, "the switches are there (Low health and Low mana on both Incoming and Sounds, 1.58.0; Show pet name and Pet in its own color, 1.59.0; Show hit notes, GitHub #82)")
+assertEq(switches, 75, "the switches are there (Show Windfury hits separately, GitHub #89; Low health and Low mana on both Incoming and Sounds, 1.58.0; Show pet name and Pet in its own color, 1.59.0; Show hit notes, GitHub #82)")
 do   -- The two copies of a switch show the same setting
     local copies = {}
     for _, f in ipairs(ALL_FRAMES) do

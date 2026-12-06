@@ -113,6 +113,7 @@ local DEFAULTS = {
     outFormat = "{icon} {name} {damage}",  -- the order of your hits and misses (BT.LINE_FORMAT)
     healFormat = "{icon} {name} {damage}", -- and of your heals
     merge = true,             -- rapid hits of one spell add up on one line
+    splitExtra = false,       -- Windfury and other extra attacks show apart, not added up with their swing (GitHub #89)
     tickMerge = 0,            -- seconds ticks and area hits keep adding up (0: as quick as other hits)
     minDamage = 0,            -- hide your hits below this
     minCrit = 0,              -- a crit for less than this shows as a normal line (0: every crit stands out)

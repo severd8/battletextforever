@@ -457,6 +457,10 @@ local function BuildMotion(p)
         fmt = "%.1f", zero = L["Off"], enabledIf = function() return BT.db.merge end,
         tip = L["Ticks of your bleeds and DoTs, and the hits of an area spell, keep adding up on one line for this "
             .. "long. Off: as quickly as other hits. Needs Add up rapid hits."] })
+    Setting(card, L["Show Windfury hits separately"], COL2, -116, "splitExtra",
+        L["Off: Windfury and other extra attacks add up with the white hit or strike that gave them, like "
+        .. "\"123 (x3)\". On: each extra hit shows as a line of its own, with its own number. Needs Add up rapid hits."],
+        function() return BT.db.merge end)
     CardNote(card, L["How each area's lines move (Scroll, Pop, Fountain or Horizontal), which way, and whether they "
         .. "curve, is under Appearance on that area's own tab."], -156)
 
