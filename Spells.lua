@@ -143,6 +143,9 @@ local FLIGHT_SPELLS = {
     -- Forever's Frostfire Bolt (Wowhead Forever: 1237313): Frostfire (Fire and Frost, 20), and
     -- it leaves the mob burning for 9 seconds (three ticks)
     { 1237313, "Frostfire Bolt", 20, 3 },
+    -- Forever's Ice Lance (1240044, rank 2 1240045; Frost): a mage's /combatlog shows its hit
+    -- 0.17-0.7 seconds after the cast (GitHub #90: it had no name or icon)
+    { 1240044, "Ice Lance", 16 },
 }
 local FLIGHT_TIME = 2.5   -- the longest a spell can be on its way (about 40 yards)
 -- Forever's Summon Hawk (Beast Mastery talent, 1.60.1; every rank has this name): a hawk dives at
