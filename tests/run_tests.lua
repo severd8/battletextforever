@@ -5004,6 +5004,88 @@ do
     STATE.who = {}
     clear()
 end
+step("a twenty-first real fight: an Undead priest's wand, Touch of the Grave beside Thrill of Adventure")
+-- tests/real_fight21.txt (1.63.1, the author's Undead shadow priest, /btf debug, "My actions" coloured by
+-- kind). Shadow Word: Pain, then the wand (Shoot, Arcane). The game's own combat log file of his other
+-- fights that day: Touch of the Grave's hit and heal (SPELL_DAMAGE + SPELL_HEAL) land with the hit that
+-- set it off, a Shoot or Shadow Word: Pain, and Thrill of Adventure's heals are SPELL_PERIODIC_HEAL,
+-- five, 2s apart. Their lines: the racial's heal a "heal" line (|Ky14|k, |Ky39|k), Thrill's a "hot"
+-- line (|Ky9|k, |Ky24|k), every time.
+-- 915.938: a Shoot's hit, the racial's Shadow hit and its heal (|Ky39|k, the same line as the named
+-- racial heal at 932.361) came 1.68s after Thrill's heal at 914.258, inside Thrill's beat slack, so the
+-- heal was taken for Thrill's, the Shadow hit showed with no name, and Thrill's real heal at 916.253
+-- was then off its beat ("no cast of yours"). And the wand's three misses (921.833, 937.002, 948.375,
+-- each a Shoot cast with no hit of its own, MISS school 1, no line) were dropped.
+do
+    freshFight()
+    STATE.class, STATE.race, STATE.group = "PRIEST", "Scourge", false
+    local namesBefore = {}
+    for id, name in pairs({ [594] = "Shadow Word: Pain", [5019] = "Shoot",
+            [1260189] = "Touch of the Grave", [1260201] = "Touch of the Grave" }) do
+        namesBefore[id] = rawget(STATE.spellNames, id) or false
+        STATE.spellNames[id] = name
+    end
+    BT:RemakeSpellLists()
+    local mine = Blizzard_CombatLog_Filters.filters[1]
+    local coloring = {}
+    for event, kind in pairs(BT.LINE_KIND_EVENTS) do
+        local c = BT.LINE_KIND_COLORS[kind]
+        coloring[event] = { r = c[1], g = c[2], b = c[3] }
+    end
+    mine.settings = { lineColoring = true, lineColorPriority = 3 }
+    mine.colors = { eventColoring = coloring, highlightedEvents = {} }
+    BT:ReadKindPalette()
+    BT.flying, BT.swings, BT.swungAt, BT.thrill, BT.graveHeal, BT.graveHit, BT.healLineAt = nil, nil, nil, nil, nil, nil, nil
+    BT.db.debug, BT.recorded = true, {}
+    BT.hiddenSeen = true
+    local heals = {}
+    local recordWas = BT.Record
+    BT.Record = function(self, text, ...)
+        if type(text) == "string" and text:find("player heal: ", 1, true) then
+            heals[#heals + 1] = text:match("player heal: (.*)$")
+        end
+        return recordWas(self, text, ...)
+    end
+    replay("real_fight21.txt")
+    BT.Record = recordWas
+    if os.getenv("DUMP") then for _, r in ipairs(BT.recorded) do io.stderr:write(r, "\n") end end
+    local by = verdicts(BT.recorded, 898.529)
+    local T, G = "named Thrill of Adventure", "named Touch of the Grave"
+    assertEq(table.concat(heals, " / "), table.concat({ G, T, T, T, G, T, T, T, T, T, G, T, T,
+        T, T, T, T, T }, " / "), "each heal named: the racial's with its hit, Thrill's five after each kill")
+    assertEq(table.concat(by["915.938 nameplate2"] or {}, " / "), "cast of Shoot / proc of Touch of the Grave",
+        "the Shoot's hit and the racial's Shadow hit in one frame on Thrill's beat")
+    assertEq(table.concat(by["898.529 nameplate1"] or {}, " / "), "proc of Touch of the Grave", "the racial with Shadow Word: Pain, as before")
+    assertEq(table.concat(by["932.361 nameplate1"] or {}, " / "), "proc of Touch of the Grave", "and again")
+    for _, at in ipairs({ "921.833 nameplate2", "937.002 nameplate1", "948.375 nameplate1" }) do
+        assertEq(table.concat(by[at] or {}, " / "), "cast of Shoot", "the wand's miss at " .. at)
+    end
+    for _, at in ipairs({ "926.873 nameplate2", "960.443 nameplate2", "961.810 nameplate2", "962.481 nameplate2" }) do
+        -- (the replay can't tell a new mob under an old nameplate token the way the game did: dropped either way)
+        local v = table.concat(by[at] or {}, " / ")
+        assertEq(v == "not your fight" or v == "no line of yours with it", true, "someone else's hit, not shown: " .. at .. " (" .. v .. ")")
+    end
+    -- In a group a miss on your mob could be anyone's: the wand's misses stay unshown there
+    freshFight()
+    STATE.group = true
+    BT.flying, BT.thrill, BT.graveHeal, BT.graveHit, BT.healLineAt = nil, nil, nil, nil, nil
+    BT.db.debug, BT.recorded, BT.hiddenSeen = true, {}, true
+    replay("real_fight21.txt")
+    by = verdicts(BT.recorded, 898.529)
+    for _, at in ipairs({ "921.833 nameplate2", "937.002 nameplate1", "948.375 nameplate1" }) do
+        assertEq(table.concat(by[at] or {}, " / ") ~= "cast of Shoot", true, "in a group, not the wand's: " .. at)
+    end
+    STATE.group = false
+    mine.settings, mine.colors = nil, nil
+    BT:ReadKindPalette()
+    BT.Record = recordWas
+    STATE.class, STATE.race = "DRUID", nil
+    for id, name in pairs(namesBefore) do STATE.spellNames[id] = name or nil end
+    BT:RemakeSpellLists()
+    BT.thrill, BT.graveHeal, BT.graveHit, BT.flying = nil, nil, nil, nil
+    STATE.who = {}
+    clear()
+end
 step("a fifteenth real fight: two kills with no kill line (the author, cat druid)")
 -- tests/real_fight15.txt (1.51.0 with kill-check debug lines; times past 999.999 carry on from 1000).
 -- Two mobs killed alone, nameplates on. Neither kill has a "You killed" line (PARTY_KILL), hidden or

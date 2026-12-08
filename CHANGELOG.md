@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.63.2
+
+- **Undead: Touch of the Grave is named when it lands right before a Thrill of Adventure heal.** If the racial went off about 1.7 seconds after a Thrill heal, its heal was taken for Thrill's, its Shadow hit showed with no name, and Thrill's real heal a moment later had no name either. Now each one gets its own name.
+- **Wand misses show.** A missed wand shot was dropped instead of showing as a miss. When you're not in a group, it now shows like any other miss.
+
 ## 1.63.1
 
 - **Mages: Ice Lance is named.** Ice Lance hits showed as a plain number with no name or icon, because BattleText didn't know the spell yet. They now show as "Ice Lance" with its icon (GitHub #90).

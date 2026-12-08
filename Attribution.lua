@@ -632,6 +632,15 @@ function BT:HawkBlow(h)
     return physical and self:HawkOn(h)
 end
 
+-- A plain miss on a mob with your wand's shot on its way to it (ResolveFrame: alone only)
+function BT:WandMiss(h)
+    if h.kind ~= "miss" or not h.key then return false end
+    for _, f in ipairs(self.flying or {}) do
+        if f.wand and f.key == h.key and h.time > f.at and h.time - f.at <= FLIGHT_TIME then return true end
+    end
+    return false
+end
+
 -- Who an unnamed physical hit (or plain miss) that isn't your swing came from, as the mark in
 -- front of it: your pet's name, or "(Hawk) " on a mob your hawk is on and your pet isn't (with
 -- both on it the game doesn't say which hit was whose: it's taken for your pet's).
@@ -1901,7 +1910,7 @@ function BT:FlightFor(h)
                 local least = self.flightLeast and self.flightLeast[f.id]
                 local short = least and h.n and PlainHit(h) and h.n < least * FLIGHT_SHORT
                 if FlightSchool(f, mask) and not short and not self:KnownShield(h) then return f, i end
-            elseif FlightSchool(f, mask) or SPELL_MISSES[how or ""] then
+            elseif FlightSchool(f, mask) or SPELL_MISSES[how or ""] or (f.wand and h.wandMiss) then
                 return f, i
             end
         end
@@ -2326,9 +2335,19 @@ end
 
 -- Whether a heal on you that may be the racial's landed in this frame (at: the frame's time);
 -- anyUsed: even if a hit was already named after it
+-- A heal on Thrill of Adventure's beat counts only with a "heal" line in its frame, when the lines are
+-- coloured by kind: Thrill's heals come with a "hot" line, the racial's with a "heal" line (the author's
+-- Undead priest, tests/real_fight21.txt, and the game's combat log file: SPELL_PERIODIC_HEAL for Thrill,
+-- SPELL_HEAL for the racial). At 915.938 a Shoot's hit set the racial off 1.68s after a Thrill heal,
+-- inside its beat: the heal was named Thrill, the Shadow hit shown unnamed, and Thrill's own next heal
+-- was then off its beat. (The frame is worked out once it's over, so its line has come by then.)
 function BT:GraveHealIn(at, anyUsed)
     local heal = self.graveHeal
-    return heal ~= nil and (anyUsed or not heal.used) and heal.at == at
+    if heal == nil or not (anyUsed or not heal.used) or heal.at ~= at then return false end
+    if heal.onBeat then
+        return self.healLineAt == at and self:KindKnown("heal") and self:KindKnown("hot")
+    end
+    return true
 end
 
 -- The racial's hit: its heal on you came in the same frame (the frame is worked out once it's
@@ -2348,7 +2367,11 @@ function BT:GraveHealLanded(at, school)
     if self.healCast and math.abs(self.healCast.at - at) <= HEAL_CAST_TIME then return end
     if self.vigilHeal and math.abs(self.vigilHeal.at - at) <= VIGIL_TIME then return end
     if self:SelfHotFor(at, school) then return end
-    if self:ThrillBeat(at) then return end
+    -- (on Thrill's beat: the racial's only if a "heal" line comes in its frame, GraveHealIn)
+    if self:ThrillBeat(at) then
+        self.graveHeal = { at = at, onBeat = true }
+        return
+    end
     self.graveHeal = { at = at }
 end
 
@@ -2945,6 +2968,13 @@ function BT:ResolveFrame(seq, first, last)
             -- physical hit there with no line of yours is your hawk's (in a group it could be anyone's).
             if not claimed and not spell and h.solo and not h.others and self:HawkBlow(h) then
                 claimed = true
+            end
+            -- Your wand's miss (the author's Undead priest, tests/real_fight21.txt): a missed Shoot sends
+            -- no line, and its UNIT_COMBAT MISS says school 1, not the wand's, so all three were dropped
+            -- as "no line of yours with it". Each came 0.6-1.2s after a Shoot cast that had no hit of its
+            -- own. Alone, a miss on a mob your wand's shot is on its way to is that shot's.
+            if not claimed and not spell and h.solo and not h.others and self:WandMiss(h) then
+                h.wandMiss, claimed = true, true
             end
             -- A spell of yours that was on its way to the unit. A tick of yours on its beat
             -- comes first, unless its amount isn't what that spell's ticks have been.
@@ -3637,6 +3667,7 @@ function BT:OnCombatLogMessage(message, r, g, b, order)
     if hidden then
         local kind = self:LineKind(r, g, b)
         if kind == "shot" then self.shotLineAt = GetTime() end   -- (FlightFor: an Auto Shot's hit comes with it)
+        if kind == "heal" then self.healLineAt = GetTime() end   -- (GraveHealIn: a heal on Thrill's beat that isn't)
         if self.db.debug then
             local nr, ng, nb = Num(r), Num(g), Num(b)
             self:Record("hidden  " .. (Str(message) or "(a hidden value)")

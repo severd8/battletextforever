@@ -1,0 +1,310 @@
+ 898.529  SENT 594 to target [sent a name]
+ 898.529  CAST 594 Shadow Word: Pain
+ 898.529  hidden  |Ky195|k color 1.000 0.851 0.251 (direct)
+ 898.529  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 32
+ 898.529  UNIT_COMBAT target WOUND  (hidden amount) school 32: same hit, under another name
+ 898.529  UNIT_COMBAT softenemy WOUND  (hidden amount) school 32: same hit, under another name
+ 898.529  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 898.529  hidden  |Ky14|k color 0.302 1.000 0.400 (heal)
+ 898.529    nameplate1 (hidden amount): proc of Touch of the Grave
+ 898.529    player heal: named Touch of the Grave
+ 899.650  SENT 5019 to target [sent a name]
+ 900.593  CAST 5019 Shoot
+ 900.593  SWING 2
+ 901.472  hidden  |Ky196|k color 0.902 0.702 0.451 (shot)
+ 901.472  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 64
+ 901.472  UNIT_COMBAT target WOUND  (hidden amount) school 64: same hit, under another name
+ 901.472  UNIT_COMBAT softenemy WOUND  (hidden amount) school 64: same hit, under another name
+ 901.472  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 32
+ 901.472  UNIT_COMBAT target WOUND  (hidden amount) school 32: same hit, under another name
+ 901.472  UNIT_COMBAT softenemy WOUND  (hidden amount) school 32: same hit, under another name
+ 901.472  hidden  |Ky197|k color 0.749 0.549 1.000 (tick)
+ 901.472    nameplate1 (hidden amount): cast of Shoot
+ 901.472    nameplate1 (hidden amount): tick of Shadow Word: Pain
+ 902.392  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 902.458  CAST 5019 Shoot
+ 902.458  SWING 2
+ 902.559  hidden  |Ky198|k color 0.902 0.702 0.451 (shot)
+ 902.619  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 64
+ 902.619  UNIT_COMBAT target WOUND  (hidden amount) school 64: same hit, under another name
+ 902.619  UNIT_COMBAT softenemy WOUND  (hidden amount) school 64: same hit, under another name
+ 902.619    nameplate1 (hidden amount): cast of Shoot
+ 904.263  CAST 5019 Shoot
+ 904.263  SWING 2
+ 904.363  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 904.372  hidden  |Ky199|k color 0.902 0.702 0.451 (shot)
+ 904.429  UNIT_COMBAT nameplate1 WOUND CRITICAL (hidden amount) school 64
+ 904.429  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 64: same hit, under another name
+ 904.429  UNIT_COMBAT softenemy WOUND CRITICAL (hidden amount) school 64: same hit, under another name
+ 904.429    nameplate1 (hidden amount): cast of Shoot
+ 904.521  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 32
+ 904.521  UNIT_COMBAT target WOUND  (hidden amount) school 32: same hit, under another name
+ 904.521  UNIT_COMBAT softenemy WOUND  (hidden amount) school 32: same hit, under another name
+ 904.521  hidden  |Ky197|k color 0.749 0.549 1.000 (tick)
+ 904.521    nameplate1 (hidden amount): tick of Shadow Word: Pain
+ 905.915  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 906.020  CAST 5019 Shoot
+ 906.020  SWING 2
+ 906.267  hidden  |Ky200|k color 0.902 0.702 0.451 (shot)
+ 906.267  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 64
+ 906.267  UNIT_COMBAT target WOUND  (hidden amount) school 64: same hit, under another name
+ 906.267  UNIT_COMBAT softenemy WOUND  (hidden amount) school 64: same hit, under another name
+ 906.267    nameplate1 (hidden amount): cast of Shoot
+ 907.533  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 32
+ 907.533  UNIT_COMBAT target WOUND  (hidden amount) school 32: same hit, under another name
+ 907.533  UNIT_COMBAT softenemy WOUND  (hidden amount) school 32: same hit, under another name
+ 907.533  hidden  |Ky197|k color 0.749 0.549 1.000 (tick)
+ 907.533    nameplate1 (hidden amount): tick of Shadow Word: Pain
+ 907.854  CAST 5019 Shoot
+ 907.854  SWING 2
+ 908.230  hidden  |Ky201|k color 1.000 1.000 1.000 (kill)
+ 908.230  hidden  |Ky202|k color 0.902 0.702 0.451 (shot)
+ 908.314  KILL nameplate1 (last hit 0.00s before, yours 0.78s before)
+ 908.314  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 64
+ 908.314    DEATH nameplate1 [dead yes, hit by you 0.78s ago]
+ 908.314    nameplate1 (hidden amount): cast of Shoot
+ 908.524  PLATE GONE nameplate1 [dead yes, hit by you 0.21s ago]
+ 910.151  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 910.151  hidden  |Ky9|k color 0.549 0.851 0.549 (hot)
+ 910.151    player heal: named Thrill of Adventure
+ 912.017  SENT 594 to target [sent a name]
+ 912.017  CAST 594 Shadow Word: Pain
+ 912.184  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 912.184    player heal: named Thrill of Adventure
+ 912.512  hidden  |Ky9|k color 0.549 0.851 0.549 (hot)
+ 913.344  SENT 5019 to target [sent a name]
+ 913.929  CAST 5019 Shoot
+ 913.929  SWING 2
+ 914.258  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 914.258  hidden  |Ky24|k color 0.549 0.851 0.549 (hot)
+ 914.258    player heal: named Thrill of Adventure
+ 914.786  hidden  |Ky203|k color 0.902 0.702 0.451 (shot)
+ 914.786  UNIT_COMBAT nameplate2 WOUND CRITICAL (hidden amount) school 64
+ 914.786  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 64: same hit, under another name
+ 914.786  UNIT_COMBAT softenemy WOUND CRITICAL (hidden amount) school 64: same hit, under another name
+ 914.786    nameplate2 (hidden amount): cast of Shoot
+ 915.043  UNIT_COMBAT nameplate2 WOUND  (hidden amount) school 32
+ 915.043  UNIT_COMBAT target WOUND  (hidden amount) school 32: same hit, under another name
+ 915.043  UNIT_COMBAT softenemy WOUND  (hidden amount) school 32: same hit, under another name
+ 915.043  hidden  |Ky204|k color 0.749 0.549 1.000 (tick)
+ 915.043    nameplate2 (hidden amount): tick of Shadow Word: Pain
+ 915.667  CAST 5019 Shoot
+ 915.667  SWING 2
+ 915.938  hidden  |Ky205|k color 0.902 0.702 0.451 (shot)
+ 915.938  UNIT_COMBAT nameplate2 WOUND  (hidden amount) school 64
+ 915.938  UNIT_COMBAT target WOUND  (hidden amount) school 64: same hit, under another name
+ 915.938  UNIT_COMBAT softenemy WOUND  (hidden amount) school 64: same hit, under another name
+ 915.938  hidden  |Ky206|k color 1.000 0.851 0.251 (direct)
+ 915.938  UNIT_COMBAT nameplate2 WOUND  (hidden amount) school 32
+ 915.938  UNIT_COMBAT target WOUND  (hidden amount) school 32: same hit, under another name
+ 915.938  UNIT_COMBAT softenemy WOUND  (hidden amount) school 32: same hit, under another name
+ 915.938  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 915.938  hidden  |Ky39|k color 0.302 1.000 0.400 (heal)
+ 915.938    nameplate2 (hidden amount): cast of Shoot
+ 915.938    nameplate2 (hidden amount): shown
+ 916.051  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 915.938    player heal: named Thrill of Adventure
+ 916.253  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 916.253  hidden  |Ky9|k color 0.549 0.851 0.549 (hot)
+ 916.253    player heal: no cast of yours with it
+ 917.562  CAST 5019 Shoot
+ 917.562  SWING 2
+ 917.681  hidden  |Ky207|k color 0.902 0.702 0.451 (shot)
+ 917.727  UNIT_COMBAT nameplate2 WOUND  (hidden amount) school 64
+ 917.727  UNIT_COMBAT target WOUND  (hidden amount) school 64: same hit, under another name
+ 917.727  UNIT_COMBAT softenemy WOUND  (hidden amount) school 64: same hit, under another name
+ 917.727  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 917.727    nameplate2 (hidden amount): cast of Shoot
+ 918.065  UNIT_COMBAT nameplate2 WOUND  (hidden amount) school 32
+ 918.065  UNIT_COMBAT target WOUND  (hidden amount) school 32: same hit, under another name
+ 918.065  UNIT_COMBAT softenemy WOUND  (hidden amount) school 32: same hit, under another name
+ 918.065  hidden  |Ky204|k color 0.749 0.549 1.000 (tick)
+ 918.065    nameplate2 (hidden amount): tick of Shadow Word: Pain
+ 918.250  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 918.250  hidden  |Ky9|k color 0.549 0.851 0.549 (hot)
+ 918.250    player heal: named Thrill of Adventure
+ 919.298  CAST 5019 Shoot
+ 919.298  SWING 2
+ 919.519  hidden  |Ky208|k color 0.902 0.702 0.451 (shot)
+ 919.519  UNIT_COMBAT nameplate2 WOUND  (hidden amount) school 64
+ 919.519  UNIT_COMBAT target WOUND  (hidden amount) school 64: same hit, under another name
+ 919.519  UNIT_COMBAT softenemy WOUND  (hidden amount) school 64: same hit, under another name
+ 919.519    nameplate2 (hidden amount): cast of Shoot
+ 920.027  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 921.067  UNIT_COMBAT nameplate2 WOUND  (hidden amount) school 32
+ 921.067  UNIT_COMBAT target WOUND  (hidden amount) school 32: same hit, under another name
+ 921.067  UNIT_COMBAT softenemy WOUND  (hidden amount) school 32: same hit, under another name
+ 921.067  hidden  |Ky204|k color 0.749 0.549 1.000 (tick)
+ 921.067    nameplate2 (hidden amount): tick of Shadow Word: Pain
+ 921.182  CAST 5019 Shoot
+ 921.182  SWING 2
+ 921.753  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 921.833  UNIT_COMBAT nameplate2 MISS  (hidden amount) school 1
+ 921.833  UNIT_COMBAT target MISS  (hidden amount) school 1: same hit, under another name
+ 921.833  UNIT_COMBAT softenemy MISS  (hidden amount) school 1: same hit, under another name
+ 921.833    nameplate2 (hidden amount): no line of yours with it
+ 922.958  CAST 5019 Shoot
+ 922.958  SWING 2
+ 923.082  hidden  |Ky209|k color 0.902 0.702 0.451 (shot)
+ 923.119  UNIT_COMBAT nameplate2 WOUND  (hidden amount) school 64
+ 923.119  UNIT_COMBAT target WOUND  (hidden amount) school 64: same hit, under another name
+ 923.119  UNIT_COMBAT softenemy WOUND  (hidden amount) school 64: same hit, under another name
+ 923.119    nameplate2 (hidden amount): cast of Shoot
+ 923.824  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 924.000  UNIT_COMBAT nameplate2 WOUND  (hidden amount) school 32
+ 924.000  UNIT_COMBAT target WOUND  (hidden amount) school 32: same hit, under another name
+ 924.000  UNIT_COMBAT softenemy WOUND  (hidden amount) school 32: same hit, under another name
+ 924.000  hidden  |Ky204|k color 0.749 0.549 1.000 (tick)
+ 924.000    nameplate2 (hidden amount): tick of Shadow Word: Pain
+ 924.801  CAST 5019 Shoot
+ 924.801  SWING 2
+ 924.977  hidden  |Ky210|k color 1.000 1.000 1.000 (kill)
+ 924.977  hidden  |Ky211|k color 0.902 0.702 0.451 (shot)
+ 925.017  KILL nameplate2 (last hit 0.00s before, yours 1.02s before)
+ 925.017  UNIT_COMBAT nameplate2 WOUND  (hidden amount) school 64
+ 925.017    DEATH nameplate2 [dead yes, hit by you 1.02s ago]
+ 925.017  UNIT_COMBAT target WOUND  (hidden amount) school 64: not an enemy
+ 925.017  UNIT_COMBAT softenemy WOUND  (hidden amount) school 64: same hit, under another name
+ 925.017    DEATH softenemy [dead yes, hit by you 1.02s ago]
+ 925.017    nameplate2 (hidden amount): cast of Shoot
+ 925.274  PLATE GONE nameplate2 [dead yes, hit by you 0.26s ago]
+ 926.873  UNIT_COMBAT nameplate2 WOUND CRITICAL (hidden amount) school 64: not your fight, unless a hit of yours lands with it
+ 926.873    nameplate2 (hidden amount): not your fight
+ 927.009  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 927.009  hidden  |Ky9|k color 0.549 0.851 0.549 (hot)
+ 927.009    player heal: named Thrill of Adventure
+ 928.985  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 928.985  hidden  |Ky9|k color 0.549 0.851 0.549 (hot)
+ 928.985    player heal: named Thrill of Adventure
+ 931.005  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 931.005  hidden  |Ky9|k color 0.549 0.851 0.549 (hot)
+ 931.005    player heal: named Thrill of Adventure
+ 932.144  SENT 594 to target [sent a name]
+ 932.257  SENT 594 to target [sent a name]
+ 932.257  CAST 594 Shadow Word: Pain
+ 932.361  hidden  |Ky212|k color 1.000 0.851 0.251 (direct)
+ 932.361  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 32
+ 932.361  UNIT_COMBAT target WOUND  (hidden amount) school 32: same hit, under another name
+ 932.361  UNIT_COMBAT softenemy WOUND  (hidden amount) school 32: same hit, under another name
+ 932.361  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 932.361  hidden  |Ky39|k color 0.302 1.000 0.400 (heal)
+ 932.361    nameplate1 (hidden amount): proc of Touch of the Grave
+ 932.361    player heal: named Touch of the Grave
+ 933.004  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 933.004  hidden  |Ky9|k color 0.549 0.851 0.549 (hot)
+ 933.004    player heal: named Thrill of Adventure
+ 933.576  SENT 5019 to target [sent a name]
+ 934.579  CAST 5019 Shoot
+ 934.579  SWING 2
+ 934.989  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 934.989  hidden  |Ky9|k color 0.549 0.851 0.549 (hot)
+ 935.225  hidden  |Ky213|k color 0.902 0.702 0.451 (shot)
+ 935.225  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 64
+ 935.225  UNIT_COMBAT target WOUND  (hidden amount) school 64: same hit, under another name
+ 935.225  UNIT_COMBAT softenemy WOUND  (hidden amount) school 64: same hit, under another name
+ 935.225    nameplate1 (hidden amount): cast of Shoot
+ 934.989    player heal: named Thrill of Adventure
+ 935.343  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 32
+ 935.343  UNIT_COMBAT target WOUND  (hidden amount) school 32: same hit, under another name
+ 935.343  UNIT_COMBAT softenemy WOUND  (hidden amount) school 32: same hit, under another name
+ 935.343  hidden  |Ky214|k color 0.749 0.549 1.000 (tick)
+ 935.343    nameplate1 (hidden amount): tick of Shadow Word: Pain
+ 936.392  CAST 5019 Shoot
+ 936.392  SWING 2
+ 936.620  UNIT_COMBAT player MISS  (hidden amount) school 1
+ 937.002  UNIT_COMBAT nameplate1 MISS  (hidden amount) school 1
+ 937.002  UNIT_COMBAT target MISS  (hidden amount) school 1: same hit, under another name
+ 937.002  UNIT_COMBAT softenemy MISS  (hidden amount) school 1: same hit, under another name
+ 937.002    nameplate1 (hidden amount): no line of yours with it
+ 938.213  CAST 5019 Shoot
+ 938.213  SWING 2
+ 938.324  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 32
+ 938.324  UNIT_COMBAT target WOUND  (hidden amount) school 32: same hit, under another name
+ 938.324  UNIT_COMBAT softenemy WOUND  (hidden amount) school 32: same hit, under another name
+ 938.324  hidden  |Ky214|k color 0.749 0.549 1.000 (tick)
+ 938.324  hidden  |Ky215|k color 0.902 0.702 0.451 (shot)
+ 938.324    nameplate1 (hidden amount): tick of Shadow Word: Pain
+ 938.382  UNIT_COMBAT nameplate1 WOUND CRITICAL (hidden amount) school 64
+ 938.382  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 64: same hit, under another name
+ 938.382  UNIT_COMBAT softenemy WOUND CRITICAL (hidden amount) school 64: same hit, under another name
+ 938.382    nameplate1 (hidden amount): cast of Shoot
+ 938.628  UNIT_COMBAT player WOUND CRITICAL (hidden amount) school 1
+ 939.916  CAST 5019 Shoot
+ 939.916  SWING 2
+ 940.196  hidden  |Ky216|k color 0.902 0.702 0.451 (shot)
+ 940.196  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 64
+ 940.196  UNIT_COMBAT target WOUND  (hidden amount) school 64: same hit, under another name
+ 940.196  UNIT_COMBAT softenemy WOUND  (hidden amount) school 64: same hit, under another name
+ 940.196    nameplate1 (hidden amount): cast of Shoot
+ 940.651  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 941.320  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 32
+ 941.320  UNIT_COMBAT target WOUND  (hidden amount) school 32: same hit, under another name
+ 941.320  UNIT_COMBAT softenemy WOUND  (hidden amount) school 32: same hit, under another name
+ 941.320  hidden  |Ky214|k color 0.749 0.549 1.000 (tick)
+ 941.320    nameplate1 (hidden amount): tick of Shadow Word: Pain
+ 941.822  CAST 5019 Shoot
+ 941.822  SWING 2
+ 941.916  hidden  |Ky217|k color 0.902 0.702 0.451 (shot)
+ 941.983  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 64
+ 941.983  UNIT_COMBAT target WOUND  (hidden amount) school 64: same hit, under another name
+ 941.983  UNIT_COMBAT softenemy WOUND  (hidden amount) school 64: same hit, under another name
+ 941.983    nameplate1 (hidden amount): cast of Shoot
+ 942.379  UNIT_COMBAT player MISS  (hidden amount) school 1
+ 943.583  CAST 5019 Shoot
+ 943.583  SWING 2
+ 943.785  hidden  |Ky216|k color 0.902 0.702 0.451 (shot)
+ 943.813  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 64
+ 943.813  UNIT_COMBAT target WOUND  (hidden amount) school 64: same hit, under another name
+ 943.813  UNIT_COMBAT softenemy WOUND  (hidden amount) school 64: same hit, under another name
+ 943.813    nameplate1 (hidden amount): cast of Shoot
+ 944.279  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 32
+ 944.279  UNIT_COMBAT target WOUND  (hidden amount) school 32: same hit, under another name
+ 944.279  UNIT_COMBAT softenemy WOUND  (hidden amount) school 32: same hit, under another name
+ 944.279  hidden  |Ky214|k color 0.749 0.549 1.000 (tick)
+ 944.279    nameplate1 (hidden amount): tick of Shadow Word: Pain
+ 944.647  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 946.674  SENT 5019 to target [sent a name]
+ 947.183  CAST 5019 Shoot
+ 947.183  SWING 2
+ 947.283  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 32
+ 947.283  UNIT_COMBAT target WOUND  (hidden amount) school 32: same hit, under another name
+ 947.283  UNIT_COMBAT softenemy WOUND  (hidden amount) school 32: same hit, under another name
+ 947.283  hidden  |Ky214|k color 0.749 0.549 1.000 (tick)
+ 947.283    nameplate1 (hidden amount): tick of Shadow Word: Pain
+ 948.375  UNIT_COMBAT nameplate1 MISS  (hidden amount) school 1
+ 948.375  UNIT_COMBAT target MISS  (hidden amount) school 1: same hit, under another name
+ 948.375  UNIT_COMBAT softenemy MISS  (hidden amount) school 1: same hit, under another name
+ 948.375    nameplate1 (hidden amount): no line of yours with it
+ 948.756  SENT 5019 to target [sent a name]
+ 949.261  CAST 5019 Shoot
+ 949.261  SWING 2
+ 950.071  hidden  |Ky218|k color 1.000 1.000 1.000 (kill)
+ 950.071  hidden  |Ky219|k color 0.902 0.702 0.451 (shot)
+ 950.246  KILL nameplate1 (last hit 0.00s before, yours 2.96s before)
+ 950.246  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 64
+ 950.246    DEATH nameplate1 [dead yes, hit by you 2.96s ago]
+ 950.246    nameplate1 (hidden amount): cast of Shoot
+ 950.367  PLATE GONE nameplate1 [dead yes, hit by you 0.12s ago]
+ 952.157  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 952.157  hidden  |Ky9|k color 0.549 0.851 0.549 (hot)
+ 952.157    player heal: named Thrill of Adventure
+ 954.119  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 954.119  hidden  |Ky24|k color 0.549 0.851 0.549 (hot)
+ 954.119    player heal: named Thrill of Adventure
+ 956.133  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 956.133  hidden  |Ky9|k color 0.549 0.851 0.549 (hot)
+ 956.133    player heal: named Thrill of Adventure
+ 958.158  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 958.158  hidden  |Ky9|k color 0.549 0.851 0.549 (hot)
+ 958.158    player heal: named Thrill of Adventure
+ 959.356  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1: not an enemy
+ 960.150  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 960.150  hidden  |Ky9|k color 0.549 0.851 0.549 (hot)
+ 960.150    player heal: named Thrill of Adventure
+ 960.443  UNIT_COMBAT nameplate2 WOUND  (hidden amount) school 32: not your fight, unless a hit of yours lands with it
+ 960.443    nameplate2 (hidden amount): not your fight
+ 961.432  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1: not an enemy
+ 961.810  UNIT_COMBAT nameplate2 WOUND  (hidden amount) school 32: not your fight, unless a hit of yours lands with it
+ 961.810    nameplate2 (hidden amount): not your fight
+ 962.481  UNIT_COMBAT nameplate2 WOUND  (hidden amount) school 64: not your fight, unless a hit of yours lands with it
+ 962.481    nameplate2 (hidden amount): not your fight

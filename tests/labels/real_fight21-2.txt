@@ -1,0 +1,61 @@
+898.529 nameplate1 (hidden amount): proc of Touch of the Grave
+898.529 player heal: named Touch of the Grave
+901.472 nameplate1 (hidden amount): cast of Shoot
+901.472 nameplate1 (hidden amount): tick of Shadow Word: Pain
+902.619 nameplate1 (hidden amount): cast of Shoot
+904.429 nameplate1 (hidden amount): cast of Shoot
+904.521 nameplate1 (hidden amount): tick of Shadow Word: Pain
+906.267 nameplate1 (hidden amount): cast of Shoot
+907.533 nameplate1 (hidden amount): tick of Shadow Word: Pain
+907.533 softenemy (hidden amount): no line of yours with it
+908.314 nameplate1 (hidden amount): shown
+910.151 player heal: named Thrill of Adventure
+912.184 player heal: named Thrill of Adventure
+914.258 player heal: named Thrill of Adventure
+914.786 nameplate2 (hidden amount): cast of Shoot
+915.043 nameplate2 (hidden amount): tick of Shadow Word: Pain
+915.938 nameplate2 (hidden amount): cast of Shoot
+915.938 nameplate2 (hidden amount): proc of Touch of the Grave
+915.938 player heal: named Touch of the Grave
+916.253 player heal: named Thrill of Adventure
+917.727 nameplate2 (hidden amount): cast of Shoot
+918.065 nameplate2 (hidden amount): tick of Shadow Word: Pain
+918.250 player heal: named Thrill of Adventure
+919.519 nameplate2 (hidden amount): cast of Shoot
+921.067 nameplate2 (hidden amount): tick of Shadow Word: Pain
+921.833 nameplate2 (hidden amount): no line of yours with it
+923.119 nameplate2 (hidden amount): cast of Shoot
+924.000 nameplate2 (hidden amount): tick of Shadow Word: Pain
+925.017 nameplate2 (hidden amount): cast of Shoot
+925.017 softenemy (hidden amount): shown
+926.873 nameplate2 (hidden amount): no line of yours with it
+927.009 player heal: named Thrill of Adventure
+928.985 player heal: named Thrill of Adventure
+931.005 player heal: named Thrill of Adventure
+932.361 nameplate1 (hidden amount): proc of Touch of the Grave
+932.361 player heal: named Touch of the Grave
+933.004 player heal: named Thrill of Adventure
+935.225 nameplate1 (hidden amount): cast of Shoot
+934.989 player heal: named Thrill of Adventure
+935.343 nameplate1 (hidden amount): tick of Shadow Word: Pain
+937.002 nameplate1 (hidden amount): no line of yours with it
+938.324 nameplate1 (hidden amount): tick of Shadow Word: Pain
+938.382 nameplate1 (hidden amount): cast of Shoot
+940.196 nameplate1 (hidden amount): cast of Shoot
+941.320 nameplate1 (hidden amount): tick of Shadow Word: Pain
+941.983 nameplate1 (hidden amount): cast of Shoot
+943.813 nameplate1 (hidden amount): cast of Shoot
+944.279 nameplate1 (hidden amount): tick of Shadow Word: Pain
+947.283 nameplate1 (hidden amount): tick of Shadow Word: Pain
+948.375 nameplate1 (hidden amount): no line of yours with it
+950.246 nameplate1 (hidden amount): cast of Shoot
+952.157 player heal: named Thrill of Adventure
+954.119 player heal: named Thrill of Adventure
+956.133 player heal: named Thrill of Adventure
+958.158 player heal: named Thrill of Adventure
+959.356 nameplate1 (hidden amount): shown
+960.150 player heal: named Thrill of Adventure
+960.443 nameplate2 (hidden amount): no line of yours with it
+961.432 nameplate1 (hidden amount): no line of yours with it
+961.810 nameplate2 (hidden amount): no line of yours with it
+962.481 nameplate2 (hidden amount): no line of yours with it
