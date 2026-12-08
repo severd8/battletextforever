@@ -573,7 +573,8 @@ function GetInventoryItemID(unit, slot) return STATE.equipped[slot] and STATE.eq
 function GetInventoryItemLink(unit, slot)
     local e = STATE.equipped[slot]
     if not e then return nil end
-    return ("|cffffffff|Hitem:%s::::::::|h[%s]|h|r"):format(tostring(e.id or 0), tostring(e.name))
+    -- (STATE.equipped[slot].enchant: its permanent enchant's ID, the link's second field)
+    return ("|cffffffff|Hitem:%s:%s:::::::|h[%s]|h|r"):format(tostring(e.id or 0), tostring(e.enchant or ""), tostring(e.name))
 end
 -- Your shapeshift form: STATE.form = { icon =, spellId = } (none: no form)
 function GetShapeshiftForm() return STATE.form and 1 or 0 end

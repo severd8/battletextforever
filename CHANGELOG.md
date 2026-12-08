@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.63.3
+
+- **Iron Shield Spike and Aegis of the Scarlet Commander are named.** When you block, an Iron Shield Spike and the Aegis's Scarlet Retribution hit back. The Aegis's hit was named after your seal, and the spike's showed as a plain white hit. They now show as "Iron Shield Spike" and "Scarlet Retribution", like your other damage shields (GitHub #92).
+
 ## 1.63.2
 
 - **Undead: Touch of the Grave is named when it lands right before a Thrill of Adventure heal.** If the racial went off about 1.7 seconds after a Thrill heal, its heal was taken for Thrill's, its Shadow hit showed with no name, and Thrill's real heal a moment later had no name either. Now each one gets its own name.

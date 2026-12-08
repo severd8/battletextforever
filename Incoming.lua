@@ -1105,6 +1105,7 @@ function BT:OnUnitCombat(unit, action, flag, amount, school)
         if avoid == "BLOCK" or avoid == "BLOCK_REDUCED" then
             self.lastBlock = GetTime()
             self:ShieldSpecBlock(GetTime())
+            self:BlockLanded(GetTime())   -- (your shield's spike, the Aegis: their hits came just before)
         end
         self:React("avoided")
         if avoid == "PARRY" then self:React("parried") end

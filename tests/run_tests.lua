@@ -3690,7 +3690,7 @@ function replay(file, happenings, whoToo, friends)
             -- (since 1.51.1: the hit just before it found its mob dead)
             events[#events].dead = true
         elseif what:find("^SENT") or what:find("^STEALTH") or what:find("^SOUND") or what:find("^KILL")
-            or what:find("^TARGET HEALTH") then
+            or what:find("^TARGET HEALTH") or what:find("^MARK") or what:find("^SHIELD SPEC") then
             -- (notes only: nothing the game sent that the replay needs)
         elseif not what:find("^%s") then   -- (indented lines are BattleText's own verdicts)
             local e = { time = tonumber(time), what = what }
@@ -5083,6 +5083,110 @@ do
     for id, name in pairs(namesBefore) do STATE.spellNames[id] = name or nil end
     BT:RemakeSpellLists()
     BT.thrill, BT.graveHeal, BT.graveHit, BT.flying = nil, nil, nil, nil
+    STATE.who = {}
+    clear()
+end
+step("a twenty-second real fight: a paladin's shield spike and Aegis answering his blocks (GitHub #92)")
+-- tests/real_fight22.txt (1.63.1, atdoig's paladin, /btf verify, Seal of Fury, Retribution Aura, a
+-- druid's Thorns). He wears Aegis of the Scarlet Commander ("Equip: Deals 13 to 15 Holy damage every
+-- time you block.", its spell 1293539 Scarlet Retribution) with an Iron Shield Spike on it (enchant 43,
+-- its hit spell 9784). His verify window, at each of his three blocks (177.095, 181.159, 187.126):
+-- "Your Scarlet Retribution hit Syndicate Footpad 13 Holy." and "Your Iron Shield Spike hit Syndicate
+-- Footpad 9 Physical.", both in one frame 0.35s ahead of the BLOCK on him (176.747, 180.797,
+-- 186.774), no swing or cast of his in it. 1.63.1 named the Holy hit Seal of Fury and showed the
+-- Physical one as a plain white hit.
+do
+    freshFight()
+    STATE.class = "PALADIN"
+    local namesBefore = {}
+    for id, name in pairs({ [20419] = "Seal of Fury", [20925] = "Holy Shield", [2495] = "Holy Strike",
+            [20271] = "Judgement", [1293539] = "Scarlet Retribution", [9784] = "Iron Shield Spike",
+            [3564] = "Mining", [6603] = "Attack", [26573] = "Consecration" }) do
+        namesBefore[id] = rawget(STATE.spellNames, id) or false
+        STATE.spellNames[id] = name
+    end
+    BT.periodic, BT.seals = nil, nil
+    BT:RemakeSpellLists()
+    STATE.equipped[17] = { id = 7726, name = "Aegis of the Scarlet Commander", icon = 134951, enchant = 43,
+        lines = { "Equip: Deals 13 to 15 Holy damage every time you block." } }
+    fire("PLAYER_EQUIPMENT_CHANGED", 17, true)
+    assertEq(#BT.blockShields, 2, "two things on the shield hit back when you block")
+    assertEq(BT.blockShields[1].name .. " " .. BT.blockShields[1].school, "Scarlet Retribution 2", "the Aegis, by its item ID")
+    assertEq(BT.blockShields[2].name .. " " .. BT.blockShields[2].school, "Iron Shield Spike 1", "the spike, by its enchant")
+    local report = BT:ReportGear()
+    assert(table.concat(report, "\n"):find("when you block: Iron Shield Spike (enchant 43)", 1, true), "/btf gear says so")
+    BT.flying, BT.swings, BT.hands, BT.swungAt, BT.meleeAt, BT.unnamed, BT.actTimes = nil, nil, nil, nil, nil, nil, nil
+    BT.recentBlows, BT.sealWait, BT.blockWait, BT.areaOn, BT.schoolSeen = nil, nil, nil, nil, nil
+    -- (in a group, as his log shows: Thorns' and the aura's answers, with no line, were "no line of yours with it")
+    STATE.group = true
+    STATE.buffs = { { name = "Thorns", spellId = 782 }, { name = "Retribution Aura", spellId = 10301 } }
+    fire("PLAYER_REGEN_ENABLED")
+    BT.db.debug, BT.recorded = true, {}
+    replay("real_fight22.txt")
+    Advance(3)
+    if os.getenv("DUMP") then for _, r in ipairs(BT.recorded) do io.stderr:write(r, "\n") end end
+    local by = verdicts(BT.recorded, 133.442)   -- (its first cast: Mining)
+    BT.db.debug, BT.recorded = false, nil
+    local ANSWER = "answer to your block: Iron Shield Spike / answer to your block: Scarlet Retribution"
+    for _, at in ipairs({ "176.747", "180.797", "186.774" }) do
+        assertEq(table.concat(by[at .. " nameplate2"] or {}, " / "), ANSWER, "his block at " .. at .. ": the Aegis and the spike")
+    end
+    -- (Seal of Fury's hits with his swing are still the seal's)
+    for _, at in ipairs({ "164.332", "166.489", "170.935", "175.192" }) do
+        local v = table.concat(by[at .. " nameplate2"] or {}, " / ")
+        assertEq(v:find("seal of Seal of Fury", 1, true) ~= nil, true, "the seal with his swing at " .. at .. " (" .. v .. ")")
+    end
+    -- With the Aegis and the spike on, and without: only his blocks' frames change. And xSky7's
+    -- Consecration fight (real_fight14.txt: Thorns and Retribution Aura answering ten blows, Holy hits
+    -- with no swing near, the aura's with a line) with the same shield on: nothing changes, the
+    -- aura's answers waiting for a block are still named as the blow lands (BlockWaitBlow).
+    local function run(file, castAt, blocks, buffs)
+        BT.flying, BT.swings, BT.hands, BT.swungAt, BT.meleeAt, BT.unnamed, BT.actTimes = nil, nil, nil, nil, nil, nil, nil
+        BT.recentBlows, BT.sealWait, BT.blockWait, BT.areaOn, BT.schoolSeen = nil, nil, nil, nil, nil
+        BT.hiddenSeen, BT.hiddenAt, BT.credits, BT.dots, BT.spellSchool = nil, nil, nil, nil, nil
+        BT.db.shieldAmounts, BT.shieldCounts, BT.shieldPending = {}, nil, nil
+        STATE.buffs = buffs
+        fire("PLAYER_REGEN_ENABLED")
+        BT:ScanItemShields()
+        if not blocks then BT.blockShields = {} end
+        BT.db.debug, BT.recorded = true, {}
+        replay(file, nil, nil, nil)
+        Advance(3)
+        local got = verdicts(BT.recorded, castAt)
+        BT.db.debug, BT.recorded = false, nil
+        return got
+    end
+    local function changes(before, after)
+        local changed = {}
+        for key, v in pairs(after) do
+            if table.concat(v, " / ") ~= table.concat(before[key] or {}, " / ") then changed[#changed + 1] = key end
+        end
+        for key in pairs(before) do
+            if not after[key] then changed[#changed + 1] = key end
+        end
+        table.sort(changed)
+        return table.concat(changed, ", ")
+    end
+    local buffs22 = { { name = "Thorns", spellId = 782 }, { name = "Retribution Aura", spellId = 10301 } }
+    local before = run("real_fight22.txt", 133.442, false, buffs22)
+    local after = run("real_fight22.txt", 133.442, true, buffs22)
+    assertEq(changes(before, after), "176.747 nameplate2, 180.797 nameplate2, 186.774 nameplate2",
+        "the Aegis and the spike change only his blocks' frames")
+    assertEq(table.concat(before["176.747 nameplate2"] or {}, " / "), "seal of Seal of Fury / shown", "(as 1.63.1 had them)")
+    before = run("real_fight14.txt", 616.345, false, buffs22)
+    after = run("real_fight14.txt", 616.345, true, buffs22)
+    assertEq(changes(before, after), "", "xSky7's fight: the same with the Aegis on")
+    assertEq(table.concat(after["616.345 nameplate1"] or {}, " / "), "shield of Retribution Aura / shield of Thorns",
+        "the aura's answer still named")
+    STATE.equipped[17] = nil
+    fire("PLAYER_EQUIPMENT_CHANGED", 17, false)
+    assertEq(#BT.blockShields, 0, "the shield taken off: nothing answers a block")
+    STATE.buffs = {} fire("PLAYER_REGEN_ENABLED")
+    BT.areaOn, BT.recentBlows, BT.sealWait, BT.blockWait = nil, nil, nil, nil
+    for id, name in pairs(namesBefore) do STATE.spellNames[id] = name or nil end
+    BT.periodic, BT.seals = nil, nil
+    BT:RemakeSpellLists()
+    STATE.class, STATE.group = "DRUID", false
     STATE.who = {}
     clear()
 end

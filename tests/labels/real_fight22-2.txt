@@ -1,0 +1,83 @@
+89.688 nameplate2 (hidden amount): no line of yours with it
+89.688 nameplate2 (hidden amount): no line of yours with it
+90.141 nameplate2 (hidden amount): shown
+91.616 nameplate2 (hidden amount): no line of yours with it
+91.616 nameplate2 (hidden amount): no line of yours with it
+92.209 nameplate2 (hidden amount): shown
+94.454 nameplate2 (hidden amount): shown
+95.691 nameplate2 (hidden amount): no line of yours with it
+95.691 nameplate2 (hidden amount): no line of yours with it
+96.688 nameplate2 (hidden amount): shown
+97.669 nameplate2 (hidden amount): no line of yours with it
+97.669 nameplate2 (hidden amount): no line of yours with it
+98.929 nameplate2 (hidden amount): shown
+99.691 nameplate2 (hidden amount): no line of yours with it
+99.691 nameplate2 (hidden amount): no line of yours with it
+101.058 nameplate2 (hidden amount): shown
+101.682 nameplate2 (hidden amount): no line of yours with it
+101.682 nameplate2 (hidden amount): no line of yours with it
+164.332 nameplate2 (hidden amount): waiting: your seal's, your shield's or your gear's?
+164.710 nameplate2 (hidden amount): no line of yours with it
+164.710 nameplate2 (hidden amount): no line of yours with it
+164.332 nameplate2 (hidden amount): seal of Seal of Fury
+164.784 nameplate2 (hidden amount): shown
+166.489 nameplate2 (hidden amount): waiting: your seal's, your shield's or your gear's?
+166.743 nameplate2 (hidden amount): no line of yours with it
+166.743 nameplate2 (hidden amount): no line of yours with it
+166.489 nameplate2 (hidden amount): seal of Seal of Fury
+166.960 nameplate2 (hidden amount): shown
+168.728 nameplate2 (hidden amount): waiting: your seal's, your shield's or your gear's?
+168.728 nameplate2 (hidden amount): no line of yours with it
+168.728 nameplate2 (hidden amount): no line of yours with it
+168.728 nameplate2 (hidden amount): shield of Retribution Aura
+169.174 nameplate2 (hidden amount): shown
+170.935 nameplate2 (hidden amount): waiting: your seal's, your shield's or your gear's?
+170.935 nameplate2 (hidden amount): seal of Seal of Fury
+171.376 nameplate2 (hidden amount): shown
+172.712 nameplate2 (hidden amount): no line of yours with it
+172.712 nameplate2 (hidden amount): no line of yours with it
+173.137 nameplate2 (hidden amount): waiting: your seal's, your shield's or your gear's?
+173.137 nameplate2 (hidden amount): waiting: your seal's, your shield's or your gear's?
+173.137 nameplate2 (hidden amount): seal of Seal of Fury
+173.137 nameplate2 (hidden amount): seal of Seal of Fury
+173.596 nameplate2 (hidden amount): shown
+174.572 nameplate2 (hidden amount): no line of yours with it
+175.192 nameplate2 (hidden amount): waiting: your seal's, your shield's or your gear's?
+175.192 nameplate2 (hidden amount): seal of Seal of Fury
+175.659 nameplate2 (hidden amount): shown
+176.747 nameplate2 (hidden amount): seal of Seal of Fury
+176.747 nameplate2 (hidden amount): shown
+180.797 nameplate2 (hidden amount): seal of Seal of Fury
+180.797 nameplate2 (hidden amount): shown
+184.781 nameplate2 (hidden amount): no line of yours with it
+184.781 nameplate2 (hidden amount): no line of yours with it
+186.774 nameplate2 (hidden amount): seal of Seal of Fury
+186.774 nameplate2 (hidden amount): shown
+190.800 nameplate2 (hidden amount): no line of yours with it
+190.800 nameplate2 (hidden amount): no line of yours with it
+192.818 nameplate2 (hidden amount): no line of yours with it
+192.818 nameplate2 (hidden amount): no line of yours with it
+194.811 nameplate2 (hidden amount): no line of yours with it
+194.811 nameplate2 (hidden amount): no line of yours with it
+196.819 nameplate2 (hidden amount): no line of yours with it
+196.819 nameplate2 (hidden amount): no line of yours with it
+198.827 nameplate2 (hidden amount): no line of yours with it
+198.827 nameplate2 (hidden amount): no line of yours with it
+200.840 nameplate2 (hidden amount): no line of yours with it
+200.840 nameplate2 (hidden amount): no line of yours with it
+202.787 nameplate2 (hidden amount): no line of yours with it
+202.787 nameplate2 (hidden amount): no line of yours with it
+204.994 nameplate2 (hidden amount): no line of yours with it
+204.994 nameplate2 (hidden amount): no line of yours with it
+208.824 nameplate2 (hidden amount): no line of yours with it
+208.824 nameplate2 (hidden amount): no line of yours with it
+226.590 nameplate2 (hidden amount): no line of yours with it
+226.590 nameplate2 (hidden amount): no line of yours with it
+226.765 nameplate2 (hidden amount): waiting: your seal's, your shield's or your gear's?
+226.765 nameplate2 (hidden amount): seal of Seal of Fury
+226.999 nameplate2 (hidden amount): shown
+226.999 nameplate2 (hidden amount): shown
+229.118 player heal: named Thrill of Adventure
+230.871 player heal: named Thrill of Adventure
+232.850 player heal: named Thrill of Adventure
+234.850 player heal: named Thrill of Adventure

@@ -236,6 +236,106 @@ function BT:WholeShieldSet(entry)
     return true
 end
 
+-- Your shield's own answer to a block: a spike on it (Iron Shield Spike) and a shield that hits
+-- back when you block (Aegis of the Scarlet Commander's Scarlet Retribution). GitHub #92, atdoig's
+-- paladin (tests/real_fight22.txt, with /btf verify): each of his three blocks came as a Holy hit
+-- (Scarlet Retribution, 13-15) and a Physical one (Iron Shield Spike, 9-11) on the mob, each with
+-- its line, in one frame with no swing or cast of his, and the BLOCK on him showed 0.35s later
+-- (like a damage shield's answer, which comes ahead of the blow too). The Holy hit was named
+-- Seal of Fury (the Physical hit beside it looked like the swing a seal goes with), the Physical
+-- one showed as a plain white hit. Now such a hit waits for a block on you (BLOCK_WAIT); one
+-- block names one hit per shield. If none comes it shows as it would have before.
+-- self.blockShields (ScanItemShields): { name, id, school, icon }, read when the gear is read.
+local BLOCK_WAIT = 1.0
+-- A swing of yours this recently: a Physical hit may still be its white hit, a Holy one its seal's
+local BLOCK_SWING_CLEAR = 1.0
+function BT:BlockShieldsOn(h, castInFrame)
+    if h.kind ~= "damage" or castInFrame or not self.blockShields or not self.blockShields[1] then return nil end
+    local mask = Num(h.school)
+    if not mask or not TargetsYou(h.unit) then return nil end
+    if self.swungAt and h.time - self.swungAt <= BLOCK_SWING_CLEAR then return nil end
+    local list = {}
+    for _, b in ipairs(self.blockShields) do
+        if b.school == mask then list[#list + 1] = b end
+    end
+    return list[1] and list or nil
+end
+-- Hold the hit for a block on you. what, spell: what it would have been taken for (shown so if no
+-- block comes). A hit that could be your damage shield's (Retribution Aura answers a blow, a block
+-- never: none of his three blocks had Thorns' or the aura's answer) goes on as one the moment a blow
+-- lands on you instead (BlockWaitBlow), or when the wait is over (WaitForSwing, late). Returns true
+-- if it's held.
+function BT:WaitForBlock(h, shields, what, spell)
+    self.blockWait = self.blockWait or {}
+    local entry = { h = h, shields = shields, what = what, spell = spell }
+    table.insert(self.blockWait, entry)
+    local function over()
+        for i, e in ipairs(BT.blockWait or {}) do
+            if e == entry then
+                table.remove(BT.blockWait, i)
+                if what == "hit" and not spell and BT:ShieldOn(h) and BT:WaitForSwing(h, true) then return end
+                local why = BT:ShowUnitHit(h, what, spell)
+                if BT.db.debug then
+                    BT:Record(("  %s %s: %s"):format(h.unit, AmountText(h.amount),
+                        why or ("no block came: " .. (spell and (what .. " of " .. tostring(spell.name)) or "shown"))), h.time)
+                end
+                return
+            end
+        end
+    end
+    if C_Timer and C_Timer.After then C_Timer.After(BLOCK_WAIT, over) else over() end
+    return true
+end
+-- A blow landed on you (not a block): a hit held for a block that could be your damage shield's
+-- answer is that, as WaitForSwing tells it (the blow is already noted: NoteBlow)
+function BT:BlockWaitBlow(at)
+    local list = self.blockWait
+    if not list then return end
+    local i = 1
+    while list[i] do
+        local e = list[i]
+        if e.what == "hit" and not e.spell and at - e.h.time >= 0 and at - e.h.time <= BLOCK_WAIT and self:ShieldOn(e.h) then
+            table.remove(list, i)
+            if not self:WaitForSwing(e.h, true) then
+                local why = self:ShowUnitHit(e.h, "hit", nil)
+                if self.db.debug then
+                    self:Record(("  %s %s: %s"):format(e.h.unit, AmountText(e.h.amount), why or "shown"), e.h.time)
+                end
+            end
+        else
+            i = i + 1
+        end
+    end
+end
+-- You blocked (BLOCK, or BLOCK_REDUCED on a blow that landed): each shield answering a block names
+-- one of the hits waiting for it, the oldest first
+function BT:BlockLanded(at)
+    local list = self.blockWait
+    if not list or not list[1] then return end
+    local answered = {}
+    local i = 1
+    while list[i] do
+        local e = list[i]
+        local shield
+        if at - e.h.time >= 0 and at - e.h.time <= BLOCK_WAIT then
+            for _, s in ipairs(e.shields) do
+                if not answered[s.name] then shield = s break end
+            end
+        end
+        if shield then
+            answered[shield.name] = true
+            table.remove(list, i)
+            local why = self:ShowUnitHit(e.h, "shield", shield)
+            if self.db.debug then
+                self:Record(("  %s %s: %s"):format(e.h.unit, AmountText(e.h.amount),
+                    why or ("answer to your block: " .. shield.name)), e.h.time)
+            end
+        else
+            i = i + 1
+        end
+    end
+end
+
 -- Something came for the hits waiting: your swing on a unit (key, for a seal), or a blow on you
 -- (no key, for a shield)
 -- spellHit: it was a spell's or ability's hit, not a weapon blow (only gear that adds to every
@@ -276,7 +376,10 @@ function BT:Resolved(key, at, spellHit)
 end
 
 function BT:SwingLanded(key, at) self:Resolved(key, at) end
-function BT:BlowLanded(at) self:Resolved(nil, at) end
+function BT:BlowLanded(at)
+    self:Resolved(nil, at)
+    self:BlockWaitBlow(at)
+end
 
 -- (asked once a frame: a raid sends many UNIT_COMBAT events in one)
 function BT:InGroup()
@@ -1377,6 +1480,20 @@ end
 -- Gear that adds a set amount to every hit, known by its item ID: the tooltip is read in English
 -- only, so on any other client (GitHub #25, 1.27.1: a Russian client) the Eye was never known
 -- and its 2 always showed. The tooltip's first line still gives the name in the game's language.
+-- Gear that hits the mob when you block, by the shield's item ID or its permanent enchant's ID
+-- (the item link's second field), in any language. Named after the spell the game's line names.
+-- Aegis of the Scarlet Commander: "Equip: Deals 13 to 15 Holy damage every time you block."
+-- (/btf gear, GitHub #92); Iron Shield Spike (item 6042) puts enchant 43 on the shield (Wowhead
+-- Forever, its spell 7216: "Enchant Item: (43)"), its hit is spell 9784, Physical.
+local BLOCK_ITEMS = {
+    [7726] = { id = 1293539, name = "Scarlet Retribution", school = 2 },
+}
+local BLOCK_ENCHANTS = {
+    [43] = { id = 9784, name = "Iron Shield Spike", school = 1 },
+}
+local function BlockShield(known)
+    return { id = known.id, name = SpellName(known.id) or known.name, school = known.school, block = true }
+end
 local EVERY_ITEMS = {
     [273840] = { name = "Cursed Murloc Eye", school = 32, amount = 2, times = 4, versus = "Murloc" },
     [274159] = { name = "Thorncursed Grips", school = 8, amount = 2, melee = true },
@@ -1458,7 +1575,7 @@ function BT:ScanItemShields(report)
     if not (C_TooltipInfo and C_TooltipInfo.GetInventoryItem) then return end
     if InCombatLockdown() then return end
     local english = IsEnglish()
-    local found, procs = {}, {}
+    local found, procs, blocks = {}, {}, {}
     local complete = true
     local function note(text) if report then report[#report + 1] = "    " .. text end end
     for slot = 1, 19 do
@@ -1572,7 +1689,21 @@ function BT:ScanItemShields(report)
                 amount = known.amount, times = known.times, versus = known.versus }
             note("every hit (known by its item ID)")
         end
+        -- (what it does when you block: known by its item ID, or by the enchant on it)
+        local onBlock = itemID and BLOCK_ITEMS[itemID]
+        if onBlock then
+            blocks[#blocks + 1] = BlockShield(onBlock)
+            note("when you block: " .. blocks[#blocks].name .. " (known by its item ID)")
+        end
+        local okLink, link = pcall(GetInventoryItemLink or function() end, "player", slot)
+        local enchant = okLink and Str(link) and tonumber(Str(link):match("item:%-?%d+:(%d+)") or "")
+        local spike = enchant and BLOCK_ENCHANTS[enchant]
+        if spike then
+            blocks[#blocks + 1] = BlockShield(spike)
+            note("when you block: " .. blocks[#blocks].name .. " (enchant " .. enchant .. ")")
+        end
     end
+    self.blockShields = blocks
     self.itemShields = found
     self.itemProcs = procs
     -- What was read, so a loot that changes none of it doesn't read it all again (RescanGearSoon).
@@ -3075,6 +3206,10 @@ function BT:ResolveFrame(seq, first, last)
             -- (but a hit of an area spell of yours still burning there may be its tick, its line
             -- late: it waits for one first. xSky7's log, 1.47.2: Consecration's ticks named
             -- Retribution Aura)
+            -- (a hit that may be your shield's answer to a block: BlockShieldsOn. Not your cast's or
+            -- your tick's, nor a white hit your swing vouched for)
+            local blockShields = claimed and not swung and what ~= "cast" and what ~= "tick"
+                and what ~= "shield" and what ~= "proc" and self:BlockShieldsOn(h, casts > 0)
             local areaLate = not claimed and not spell and h.kind == "damage" and self:AreaFor(h) ~= nil
             local shieldMaybe = not claimed and h.solo and not spell and self:ShieldOn(h) ~= nil
             if not claimed and h.solo and (what == "shield" or (shieldMaybe and not areaLate)) then
@@ -3089,6 +3224,8 @@ function BT:ResolveFrame(seq, first, last)
                 -- A heal on someone else that isn't your cast or your heal-over-time: anyone's (a
                 -- player regenerating, someone else's heal). In a group, a line of yours vouches for it.
                 why = "no heal of yours with it"
+            elseif blockShields and self:WaitForBlock(h, blockShields, what, spell) then
+                why = "waiting: your shield's answer to a block?"
             elseif not spell and self:WaitForSwing(h) then
                 why = "waiting: your seal's, your shield's or your gear's?"
             elseif what == "cast" and not second and self:HoldFirstPart(h, spell, seq, first, last, i) then
