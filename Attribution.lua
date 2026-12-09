@@ -6,7 +6,7 @@ local S = ns.S
 local BT, Parser, L, Print, MASK_COLORS, InSchool = S.BT, S.Parser, S.L, S.Print, S.MASK_COLORS, S.InSchool
 local IsSecret, Num, Str, AmountText, Flag, TargetIs = S.IsSecret, S.Num, S.Str, S.AmountText, S.Flag, S.TargetIs
 local TargetsYou, PetsTarget, IsEnglish, Commas, SpellAfter, MISS_TEXT = S.TargetsYou, S.PetsTarget, S.IsEnglish, S.Commas, S.SpellAfter, S.MISS_TEXT
-local MissText, UnnamedHit, HEAL_CAST_TIME, SameHealSchool, CREDIT_TIME, LINE_WITH_HIT = S.MissText, S.UnnamedHit, S.HEAL_CAST_TIME, S.SameHealSchool, S.CREDIT_TIME, S.LINE_WITH_HIT
+local MissText, UnnamedHit, SameHealSchool, CREDIT_TIME, LINE_WITH_HIT = S.MissText, S.UnnamedHit, S.SameHealSchool, S.CREDIT_TIME, S.LINE_WITH_HIT
 local SWING_LAND = S.SWING_LAND
 local SWING_RECENT, EXTRA_TIME, EXTRA_HITS, TICK_SLACK, TICK_CLOSE, DOT_TIME = S.SWING_RECENT, S.EXTRA_TIME, S.EXTRA_HITS, S.TICK_SLACK, S.TICK_CLOSE, S.DOT_TIME
 local UNNAMED_KEEP, BEAT_LEAST, BEAT_MOST, FLAG_NOTES, STING_FLIGHT, UNSEALED_WRATH = S.UNNAMED_KEEP, S.BEAT_LEAST, S.BEAT_MOST, S.FLAG_NOTES, S.STING_FLIGHT, S.UNSEALED_WRATH
@@ -953,6 +953,10 @@ function BT:OnSwing(duration, swingType)
     if self.wandCastAt ~= now then
         swings[#swings + 1] = now
         self.swingLineDue = now   -- (its line, right behind it: NoteHiddenLine)
+        self.swingHitLine = self.swingHitLine or {}
+        for t in pairs(self.swingHitLine) do
+            if now - t > SWING_LAND then self.swingHitLine[t] = nil end
+        end
     end
     self.swungAt = now
     self.actedInFight = true
@@ -979,6 +983,11 @@ end
 function BT:RangedCast(wand)
     local now = GetTime()
     self.rangedCastAt = now
+    self.rangedSwings = self.rangedSwings or {}
+    for t in pairs(self.rangedSwings) do
+        if now - t > SWING_LAND then self.rangedSwings[t] = nil end
+    end
+    self.rangedSwings[now] = true
     if wand then
         self.wandCastAt = now
         local swings = self.swings
@@ -1025,6 +1034,22 @@ function BT:ClaimExtra(h)
     return true
 end
 
+-- Whether your swing at this time can be this hit: one that landed a blow can't be a miss, and one that
+-- missed can't be a blow. With "My actions" coloured by kind, a swing of yours that lands always brings
+-- a white hit's line in its own frame, and one that misses never does (the author's druid sessions,
+-- checked against the game's combat log file: 418 swings landed, every one with that line; 77 missed,
+-- none with it; "My actions" sends no line for a miss). In a group the tank's Shield Slam, Thunder Clap
+-- and white hits landing on your target after a swing of yours that was dodged took that swing and
+-- showed as yours, and your own dodged swing's miss, a moment later, was then dropped. Only once a
+-- white hit's line has come this session (the lines are coloured, and they come).
+function BT:SwingFits(at, h)
+    if not (self.swingLineSeen and self:KindKnown("swing")) then return true end
+    if self.rangedSwings and self.rangedSwings[at] then return true end   -- (Auto Shot's swing: its line is a shot's)
+    local landed = self.swingHitLine and self.swingHitLine[at] == true
+    if h.kind == "damage" then return landed end
+    return not landed
+end
+
 function BT:ClaimSwing(h)
     local swings = self.swings
     if not swings or not swings[1] then return false end
@@ -1034,9 +1059,13 @@ function BT:ClaimSwing(h)
     if not (Flag(UnitIsUnit, h.unit, "target") or (h.key and h.key == UnitKey("target"))) then return false end
     local reach = h.solo and SWING_LAND or CREDIT_TIME   -- (in a group, as before: see ClaimHit)
     while swings[1] and h.time - swings[1] > reach do table.remove(swings, 1) end
-    if swings[1] and swings[1] <= h.time then
-        table.remove(swings, 1)
-        return true
+    -- (the oldest swing that can be this hit: a dodged swing's miss may show after a later swing's blow)
+    for i = 1, #swings do
+        if swings[i] > h.time then break end
+        if self:SwingFits(swings[i], h) then
+            table.remove(swings, i)
+            return true
+        end
     end
     return false
 end
@@ -2527,7 +2556,7 @@ end
 -- A heal on you landed (UNIT_COMBAT player HEAL): it may be the racial's (GraveFor). Not a heal
 -- you cast just then, a tick of your heal over time, nor Thrill of Adventure's on its beat.
 function BT:GraveHealLanded(at, school)
-    if self.healCast and math.abs(self.healCast.at - at) <= HEAL_CAST_TIME then return end
+    if self:HealCastNear(at) then return end
     if self.vigilHeal and math.abs(self.vigilHeal.at - at) <= VIGIL_TIME then return end
     if self:SelfHotFor(at, school) then return end
     -- (on Thrill's beat: the racial's only if a "heal" line comes in its frame, GraveHealIn)
@@ -2536,6 +2565,39 @@ function BT:GraveHealLanded(at, school)
         return
     end
     self.graveHeal = { at = at }
+end
+
+-- The heal lines of each frame of the last 2 seconds, by kind: how many came, and how many are left for
+-- heals on you to be named by (UseHealKind). A heal on you is worked out a moment after its frame, so
+-- its frame's lines have all come by then.
+local HEAL_KINDS_KEPT = 2
+function BT:NoteHealKind(at, kind)
+    local frames = self.healKinds or {}
+    self.healKinds = frames
+    for t in pairs(frames) do
+        if at - t > HEAL_KINDS_KEPT then frames[t] = nil end
+    end
+    local f = frames[at]
+    if not f then
+        f = { heal = 0, hot = 0, left = { heal = 0, hot = 0 } }
+        frames[at] = f
+    end
+    f[kind], f.left[kind] = f[kind] + 1, f.left[kind] + 1
+end
+
+-- Whether a heal on you at this time can still be of this kind ("heal" or "hot"): yes when the lines'
+-- colours aren't known or no heal line came in its frame (as before 1.63.5); else only while a line
+-- of that kind there is left. Someone else's heal on you comes with no line of yours at all.
+function BT:HealKindLeft(at, kind)
+    if not (self:KindKnown("heal") and self:KindKnown("hot")) then return true end
+    local f = self.healKinds and self.healKinds[at]
+    if not f or f.heal + f.hot == 0 then return true end
+    return f.left[kind] > 0
+end
+
+function BT:UseHealKind(at, kind)
+    local f = self.healKinds and self.healKinds[at]
+    if f and f.left[kind] > 0 then f.left[kind] = f.left[kind] - 1 end
 end
 
 -- The racial's heal on you: the heal that came with its hit, in the same frame
@@ -3841,6 +3903,12 @@ function BT:OnCombatLogMessage(message, r, g, b, order)
         local kind = self:LineKind(r, g, b)
         if kind == "shot" then self.shotLineAt = GetTime() end   -- (FlightFor: an Auto Shot's hit comes with it)
         if kind == "heal" then self.healLineAt = GetTime() end   -- (GraveHealIn: a heal on Thrill's beat that isn't)
+        if kind == "heal" or kind == "hot" then self:NoteHealKind(GetTime(), kind) end
+        -- (a white hit's line in the frame of your swing: that swing landed, SwingFits)
+        if kind == "swing" then
+            self.swingLineSeen = true
+            if self.swingHitLine and self.swungAt == GetTime() then self.swingHitLine[GetTime()] = true end
+        end
         if self.db.debug then
             local nr, ng, nb = Num(r), Num(g), Num(b)
             self:Record("hidden  " .. (Str(message) or "(a hidden value)")

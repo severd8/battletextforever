@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.63.5
+
+- **Heals on you get the right name more often.** If your Combat Log's "My actions" lines are coloured by kind (BattleText sets this up for you), BattleText now tells a one-off heal from a heal over time by its line. Thrill of Adventure heals no longer take the name of your Regrowth, Rejuvenation or Thorns, and a Regrowth you cast on yourself right before a Rejuvenation keeps its name.
+- **Groups: the tank's hits aren't shown as yours when your swing misses.** When your auto attack was dodged or parried, the tank's Shield Slam, Thunder Clap or white hit landing just after could show as your hit, and your own miss was dropped. A swing of yours that lands always comes with its own line, so a swing without one now only counts for a miss.
+- **Healers: a cast that fails no longer loses where your heal was going.** If you started Regrowth on a friend and then tried another spell that was refused, the Regrowth could be dropped when it landed. It now shows on the friend it went to.
+
 ## 1.63.4
 
 - **Healers: Regrowth's tick isn't named Rejuvenation any more.** If Regrowth ticked on a friend just after you cast Rejuvenation on them, that tick showed as "Rejuvenation". Rejuvenation doesn't heal when you cast it, only when it ticks, so the tick now keeps Regrowth's name.

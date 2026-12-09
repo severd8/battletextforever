@@ -1749,7 +1749,7 @@ fire("UNIT_COMBAT", "player", "HEAL", "", 120, 8)
 Advance(0.3)
 assertEq(#lines("incoming"), 1, "readable ones too")
 STATE.who.target = nil
-fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-rj3", 774)
+fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-rg3", 8938)   -- (Regrowth: Rejuvenation heals nothing as cast)
 fire("UNIT_COMBAT", "player", "HEAL", "", Secret(300), 8)
 Advance(0.3)
 assertEq(#lines("incoming"), 2, "your own heal still shows: it has a name")
@@ -4585,11 +4585,17 @@ local function verdicts(recorded, castAt)
         if t then offset = tonumber(t) - castAt break end
     end
     assert(offset, "the replay's cast is recorded")
-    local by = {}
+    local by, wrap, last = {}, 0, nil
     for _, r in ipairs(recorded) do
+        -- (debug times wrap at 1000: carry on past it, as the clock did)
+        local any = tonumber(r:match("^%s*([%d%.]+)%s") or "")
+        if any then
+            if last and any + 500 < last then wrap = wrap + 1000 end
+            last = any
+        end
         local t, unit, what = r:match("^%s*([%d%.]+)%s+(nameplate%d) %(hidden amount%): (.+)$")
         if t and not what:match("^waiting") then
-            local key = ("%.3f %s"):format(tonumber(t) - offset, unit)
+            local key = ("%.3f %s"):format(tonumber(t) + wrap - offset, unit)
             by[key] = by[key] or {}
             table.insert(by[key], what)
             table.sort(by[key])
@@ -5269,6 +5275,102 @@ do
     for id, name in pairs(namesBefore) do STATE.spellNames[id] = name or nil end
     BT:RemakeSpellLists()
     BT.friendHeal, BT.dots, STATE.helpful = nil, nil, nil
+    STATE.who = {}
+    clear()
+end
+step("a twenty-fourth real fight: heals on you named by their line's kind (the author, druid in a group)")
+-- tests/real_fight24.txt (1.63.4, the author's druid in a dungeon group, /btf debug, "My actions" coloured
+-- by kind; three stretches). The game's own combat log file of the same fights: every Regrowth here
+-- went to the author, its direct heal in the cast's frame with a "heal" line; Rejuvenation heals nothing
+-- as it is cast (96 casts in the files, never a heal) and Thorns heals nothing at all; Thrill of
+-- Adventure's heals come with "hot" lines, 2s apart, the first ~2s after a kill. In 1.63.4 Thrill's
+-- heals were named Regrowth, Rejuvenation or "no cast of yours", and a heal 0.18s after a Thorns cast
+-- could be taken for that cast.
+do
+    freshFight()
+    STATE.class, STATE.group = "DRUID", true
+    local namesBefore = {}
+    for id, name in pairs({ [8910] = "Rejuvenation", [9750] = "Regrowth", [9756] = "Thorns", [5201] = "Claw",
+            [1824] = "Rake", [22827] = "Ferocious Bite", [768] = "Cat Form", [6783] = "Prowl" }) do
+        namesBefore[id] = rawget(STATE.spellNames, id) or false
+        STATE.spellNames[id] = name
+    end
+    fire("PLAYER_REGEN_ENABLED")
+    BT:RemakeSpellLists()
+    local mine = Blizzard_CombatLog_Filters.filters[1]
+    local settingsWas, colorsWas = mine.settings, mine.colors
+    local coloring = {}
+    for event, kind in pairs(BT.LINE_KIND_EVENTS) do
+        local c = BT.LINE_KIND_COLORS[kind]
+        coloring[event] = { r = c[1], g = c[2], b = c[3] }
+    end
+    mine.settings = { lineColoring = true, lineColorPriority = 3 }
+    mine.colors = { eventColoring = coloring, highlightedEvents = {} }
+    BT:ReadKindPalette()
+    local function run()
+        BT.flying, BT.swings, BT.swungAt, BT.thrill, BT.graveHeal, BT.graveHit, BT.healLineAt = nil, nil, nil, nil, nil, nil, nil
+        BT.healCasts, BT.healKinds, BT.friendHeal, BT.dots = nil, nil, nil, nil
+        BT.db.debug, BT.recorded = true, {}
+        BT.hiddenSeen = true
+        STATE.helpful = { [8910] = true, [9750] = true, [9756] = true }   -- (the game calls them helpful)
+        STATE.buffs = { { name = "Thorns", spellId = 9756 } }
+        replay("real_fight24.txt")
+        local offset, by, wrap, last = nil, {}, 0, nil
+        for _, r in ipairs(BT.recorded) do
+            local any = tonumber(r:match("^%s*([%d%.]+)%s") or "")
+            if any then   -- (debug times wrap at 1000)
+                if last and any + 500 < last then wrap = wrap + 1000 end
+                last = any
+            end
+            local c = r:match("^%s*([%d%.]+)%s+CAST 9750")
+            if c and not offset then offset = tonumber(c) + wrap - 1085.395 end
+            local t, what = r:match("^%s*([%d%.]+)%s+player heal: (.*)$")
+            if t and offset then
+                local key = ("%.3f"):format(tonumber(t) + wrap - offset)
+                by[key] = by[key] or {}
+                table.insert(by[key], what)
+                table.sort(by[key])
+            end
+        end
+        if os.getenv("DUMP") then
+            local keys = {}
+            for k in pairs(by) do keys[#keys + 1] = k end
+            table.sort(keys)
+            for _, k in ipairs(keys) do io.stderr:write("HEAL ", k, " ", table.concat(by[k], " / "), "\n") end
+        end
+        return by
+    end
+    local by = run()
+    local function on(at) return table.concat(by[at] or {}, " / ") end
+    local R, T = "named Regrowth", "named Thrill of Adventure"
+    assertEq(on("1085.395"), R, "Regrowth cast on you, as before")
+    assertEq(on("1106.343"), R .. " / " .. T, "Regrowth's heal and Thrill's in one frame (in 1.63.4: Regrowth twice)")
+    for _, at in ipairs({ "1108.356", "1110.388", "1112.418", "1114.329", "1279.584", "1298.423" }) do
+        assertEq(on(at), T, "Thrill's heal at " .. at)
+    end
+    assertEq(on("1275.597"), T, "Thrill's heal 0.14s before a Rejuvenation cast (Rejuvenation heals nothing as cast)")
+    assertEq(on("1277.563"), T, "Thrill's heal 0.18s after a Thorns cast (Thorns heals nothing)")
+    assertEq(on("1296.422"), R .. " / " .. T, "Regrowth's last tick and Thrill's heal in one frame (in 1.63.4: Regrowth twice)")
+    assertEq(on("1354.676"), R, "Regrowth cast on you while the target was a mob (in 1.63.4: no cast of yours)")
+    -- Lines not coloured: no kinds to go by, but still Rejuvenation's and Thorns' casts heal nothing
+    freshFight()
+    STATE.class, STATE.group = "DRUID", true
+    BT.swingLineSeen, BT.swingHitLine, BT.rangedSwings, BT.tickLines, BT.flushing = nil, nil, nil, nil, nil
+    mine.settings, mine.colors = settingsWas, colorsWas
+    BT:ReadKindPalette()
+    by = run()
+    assertEq(on("1275.597") ~= "named Rejuvenation", true, "uncoloured: Rejuvenation's cast heals nothing (" .. on("1275.597") .. ")")
+    assertEq(on("1277.563") ~= "named Thorns", true, "uncoloured: nor Thorns' (" .. on("1277.563") .. ")")
+    assertEq(on("1085.395"), R, "uncoloured: Regrowth cast on you, as before")
+    BT.db.debug, BT.recorded = false, nil
+    mine.settings, mine.colors = settingsWas, colorsWas
+    BT:ReadKindPalette()
+    STATE.class, STATE.group, STATE.buffs = "DRUID", false, {}
+    for id, name in pairs(namesBefore) do STATE.spellNames[id] = name or nil end
+    BT:RemakeSpellLists()
+    BT.friendHeal, BT.dots, STATE.helpful, BT.healCasts, BT.healKinds = nil, nil, nil, nil, nil
+    BT.swingLineSeen, BT.swingHitLine, BT.rangedSwings, BT.thrill, BT.tickLines = nil, nil, nil, nil, nil
+    BT.flushing = nil   -- (the replay ends with a flush still due: its timer never runs here)
     STATE.who = {}
     clear()
 end
@@ -12200,6 +12302,118 @@ step("a damage shield's hit ahead of its blow waits for it (Thorns, 2026-12-04)"
     BT.buffShields, BT.db.minDamage = wasShields, wasMin
     STATE.who, STATE.unit.thornsMob = {}, nil
     BT.recentBlows, BT.sealWait = nil, nil
+    clear()
+end)()
+
+step("in a group, a swing of yours with no line vouches only for a miss (1.63.5)")
+;(function()
+    -- The author's druid in a dungeon group, "My actions" coloured by kind, with the game's combat log
+    -- file: every swing of his that landed brought a swing-coloured line in the swing's own frame
+    -- (418 of 418) and none that missed did (0 of 77). His dodged swing at 91.573 had no line; the
+    -- tank's white hit on his target at 92.245 took it and showed as his, then his own miss at 92.336
+    -- was dropped (and Shield Slam at 97.252 over his dodge at 97.683, the same way).
+    clear()
+    local mine = Blizzard_CombatLog_Filters.filters[1]
+    local settingsWas, colorsWas = mine.settings, mine.colors
+    local coloring = {}
+    for event, kind in pairs(BT.LINE_KIND_EVENTS) do
+        local c = BT.LINE_KIND_COLORS[kind]
+        coloring[event] = { r = c[1], g = c[2], b = c[3] }
+    end
+    mine.settings = { lineColoring = true, lineColorPriority = 3 }
+    mine.colors = { eventColoring = coloring, highlightedEvents = {} }
+    BT:ReadKindPalette()
+    local sw = BT.LINE_KIND_COLORS.swing
+    local wasGroup, wasMin = STATE.group, BT.db.minDamage
+    STATE.group = true
+    BT.db.minDamage = 0
+    BT.swings, BT.swungAt, BT.swingLineSeen, BT.swingHitLine, BT.credits = nil, nil, nil, nil, nil
+    BT.hiddenSeen = true
+    STATE.unit.swingMob = { enemy = true, guid = "Creature-0-1-2-3-201-0000S1", target = "party1" }
+    STATE.who.target = "swingMob"
+    BT.db.debug, BT.recorded = true, {}
+    local function verdict(what)
+        for i = #BT.recorded, 1, -1 do
+            local v = BT.recorded[i]:match("target %(hidden amount%): (.+)$")
+            if v and not v:match("^waiting") then return v end
+        end
+    end
+    local function settle() Advance(1.4) end
+    -- A swing that lands: its line in its frame, the hit shows a little later
+    Advance(3)
+    fire("PLAYER_SWING", 1.5, 0)
+    log("|Ky501|k", nil, sw[1], sw[2], sw[3])
+    Advance(0.3)
+    fire("UNIT_COMBAT", "target", "WOUND", "", Secret(30), 1)
+    settle()
+    assertEq(verdict(), "shown", "your swing with its line: your hit")
+    -- A swing with no line (dodged), then the tank's white hit, then your miss
+    Advance(1)
+    BT.recorded = {}
+    fire("PLAYER_SWING", 1.5, 0)
+    Advance(0.67)
+    fire("UNIT_COMBAT", "target", "WOUND", "", Secret(80), 1)
+    Advance(0.09)
+    fire("UNIT_COMBAT", "target", "MISS", "", Secret(0), 1)
+    settle()
+    local all = {}
+    for _, r in ipairs(BT.recorded) do
+        local v = r:match("target %(hidden amount%): (.+)$")
+        if v and not v:match("^waiting") then all[#all + 1] = v end
+    end
+    assertEq(#all, 2, "two verdicts: " .. table.concat(all, " / "))
+    assertEq(all[1] ~= "shown", true, "the tank's hit after your swing that had no line: not yours (" .. tostring(all[1]) .. ")")
+    assertEq(all[2], "shown", "your own miss, 0.09s after it: yours")
+    -- Lines not coloured: as before, the swing vouches for the first hit after it
+    mine.settings, mine.colors = settingsWas, colorsWas
+    BT:ReadKindPalette()
+    Advance(1)
+    BT.recorded = {}
+    fire("PLAYER_SWING", 1.5, 0)
+    Advance(0.67)
+    fire("UNIT_COMBAT", "target", "WOUND", "", Secret(80), 1)
+    settle()
+    assertEq(verdict(), "shown", "lines not coloured: the hit after your swing, as before")
+    BT.db.debug, BT.recorded = false, nil
+    STATE.group, BT.db.minDamage = wasGroup, wasMin
+    STATE.who, STATE.unit.swingMob = {}, nil
+    BT.swings, BT.swungAt, BT.swingLineSeen, BT.swingHitLine, BT.credits = nil, nil, nil, nil, nil
+    clear()
+end)()
+
+step("a refused cast's SENT keeps where the cast before it went (1.63.5)")
+;(function()
+    -- The author's resto druid in a dungeon group, with the game's combat log file: Regrowth sent to
+    -- a friend under the mouse (r1 751.6), then Rejuvenation sent 0.5s into its cast and refused
+    -- (no CAST). The Regrowth landed on the friend at 753.263, and was dropped as "no heal of yours":
+    -- the second SENT had wiped where the first one went.
+    clear()
+    local whoWas, unitWas, groupWas = STATE.who, STATE.unit, STATE.group
+    STATE.who = { target = "mob", party1 = "friend" }
+    STATE.unit = { friend = { guid = "Player-5555-0FRIEND1", name = "Friendo" },
+        mob = { enemy = true, guid = "Creature-0-1-2-3-4-000130", target = "friend", name = "Boss" } }
+    STATE.group = true
+    BT.sent, BT.sentBy, BT.dest = nil, nil, nil
+    local function sent(name, id) fire("UNIT_SPELLCAST_SENT", "player", name, "Cast-s" .. id, id) end
+    Advance(1)
+    STATE.who.mouseover = "party1"
+    sent("Friendo", 9750)
+    STATE.who.mouseover = nil
+    Advance(0.5)
+    sent("Somebody", 8910)   -- (refused: no cast follows)
+    Advance(1.1)
+    BT:CastTo(9750)
+    assertEq(BT:HelpedUnit() ~= "player", true, "the Regrowth went to the friend it was sent to")
+    BT:CastTo(8910)
+    assertEq(BT:HelpedUnit(), "player", "the refused Rejuvenation kept nowhere (target an enemy: on you)")
+    -- A new SENT of the same spell that can't be placed forgets the old one
+    Advance(1)
+    sent("Somebody", 9750)
+    Advance(1)
+    BT:CastTo(9750)
+    assertEq(BT:HelpedUnit(), "player", "a new SENT of that spell to nobody known: not the old friend")
+    BT.sent, BT.sentBy, BT.dest = nil, nil, nil
+    STATE.who, STATE.unit, STATE.group = whoWas, unitWas, groupWas
     clear()
 end)()
 

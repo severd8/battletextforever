@@ -736,11 +736,22 @@ end
 -- a heal on you within HEAL_CAST_TIME of it is that spell's. A heal over time that also heals
 -- as it lands (Regrowth) leaves a buff, so it's learned as one (SeenBuffs), but it's a heal.
 local HEAL_CAST_TIME = 0.3
+-- Your heal casts of the last HEAL_CAST_TIME, oldest first: each one's heal is named by TakeHealCast.
+-- A cast that heals nothing as cast leaves the ones before it alone. The author's resto druid (the
+-- game's combat log file): Regrowth on himself, its heal in the very frame of the cast, then
+-- Rejuvenation 0.13-0.24s later (it heals nothing then: 96 casts, never a SPELL_HEAL). The
+-- Rejuvenation's cast took the Regrowth's place, so the Regrowth heal was named Rejuvenation (or,
+-- before, shown with no name). A heal is the cast's closest to it now.
 function BT:NoteHealCast(id, name)
     -- (the server's own cast of the same name, just after Holy Shock's: the same one)
-    local was = self.healCast
-    if was and was.name == name and GetTime() - was.at < 0.05 then return end
-    self.healCast = nil
+    local now = GetTime()
+    local list = {}
+    for _, c in ipairs(self.healCasts or {}) do
+        if now - c.at <= HEAL_CAST_TIME then list[#list + 1] = c end
+    end
+    self.healCasts = list
+    local was = list[#list]
+    if was and was.name == name and now - was.at < 0.05 then return end
     if not (id and name and C_Spell and C_Spell.IsSpellHelpful) then return end
     local ok, helpful = pcall(C_Spell.IsSpellHelpful, id)
     local either = self:HealsOrHarms(name)   -- (Holy Shock: on an enemy it hurts, else it heals you)
@@ -748,11 +759,23 @@ function BT:NoteHealCast(id, name)
     if self:IsVigil(name) or self:IsMending(name) then return end   -- (Light's Vigil and Prayer of Mending heal nothing as cast)
     if not either and (not ok or IsSecret(helpful) or helpful ~= true) then return end
     local seals = self:SealLists()
-    local hot = (self:SpellLists())[name]
+    local hot, shields = self:SpellLists()
+    hot = hot[name]
     local healsNow = hot ~= nil and hot.heal and hot.direct
     if seals[name] or (not healsNow and self:IsSelfBuffCast(id, name)) then return end
+    -- A heal over time only (Rejuvenation, Renew) heals nothing as cast, and nor does a buff that hits
+    -- back (Thorns: cast 0.18s before a Thrill of Adventure heal, it took the heal's name)
+    if (hot and hot.heal and not hot.direct) or shields[name] then return end
     if self:HealGoesToTarget() then return end   -- on a friend that isn't you, it went to them
-    self.healCast = { id = id, name = name, at = GetTime() }
+    list[#list + 1] = { id = id, name = name, at = now }
+end
+
+-- Whether a heal cast of yours is close enough to this time to be a heal's
+function BT:HealCastNear(at)
+    for _, c in ipairs(self.healCasts or {}) do
+        if math.abs(c.at - at) <= HEAL_CAST_TIME then return c end
+    end
+    return nil
 end
 
 -- Whether you can heal a unit: a vendor, a quest giver or a critter can't be healed (the game casts it on you instead)
@@ -783,6 +806,11 @@ end
 function BT:OnSpellSent(target, spellId)
     local id, name = Num(spellId), nil
     self.sent = nil
+    -- (and per spell: a SENT for another spell during a cast, one that failed, kept nothing of this
+    -- one's. The author's resto druid: Regrowth sent to a friend, a Rejuvenation sent and refused
+    -- 0.5s into its cast, and the Regrowth that landed on the friend was taken for a cast on him.)
+    self.sentBy = self.sentBy or {}
+    if id then self.sentBy[id] = nil end
     if id and C_Spell and C_Spell.GetSpellName then   -- (SpellName comes further down)
         local ok, n = pcall(C_Spell.GetSpellName, id)
         name = ok and Str(n) or nil
@@ -841,6 +869,7 @@ function BT:OnSpellSent(target, spellId)
     local ok, guid = pcall(UnitGUID, unit)
     self.sent = { at = GetTime(), id = id, name = name, unit = LastingUnit(unit), guid = ok and Str(guid) or nil,
         me = Flag(UnitIsUnit, unit, "player"), help = CanHelp(unit) }
+    if id then self.sentBy[id] = self.sent end
 end
 
 -- Your cast of this spell, just now: where UNIT_SPELLCAST_SENT said it went (nil: not known).
@@ -848,6 +877,9 @@ end
 function BT:CastTo(id, name)
     local s = self.sent
     local now = GetTime()
+    if not (s and ((id and s.id == id) or (name and s.name == name))) then
+        s = id and self.sentBy and self.sentBy[id]
+    end
     if s and now - s.at <= SENT_TIME and ((id and s.id == id) or (name and s.name == name)) then
         self.dest = { at = now, sent = s }
     else
@@ -900,7 +932,8 @@ end
 -- 1088.984 were both named Rejuvenation, and Regrowth took both heals in its tick's frame at 1106.343,
 -- one of them Thrill's first, so Thrill's next heals were left unnamed). Only naming a heal (take)
 -- uses up the beat: asking whether a heal is a tick of yours doesn't.
-function BT:SelfHotFor(at, school, take)
+function BT:SelfHotFor(at, school, take, look)
+    -- (look: which tick it would be, as take sees them, but taking nothing)
     local best, bestOff, bestBeat
     for name, hot in pairs(self.selfHots or {}) do
         local since = at - hot.at
@@ -909,15 +942,15 @@ function BT:SelfHotFor(at, school, take)
         else
             local beats = math.floor(since / hot.period + 0.5)
             local off = math.abs(since - beats * hot.period)
-            local taken = take and hot.beat == beats
+            local taken = (take or look) and hot.beat == beats
             if beats >= 1 and off <= 0.25 and not taken and SameHealSchool(school, hot.school)
                     and (not best or off < bestOff) then
                 best, bestOff, bestBeat = hot, off, beats
             end
         end
     end
-    if best and take then best.beat, best.beatAt = bestBeat, at end
-    return best
+    if best and take and not look then best.beat, best.beatAt = bestBeat, at end
+    return best, bestOff
 end
 
 -- Thrill of Adventure (a Forever talent, the author's tooltip, 1.40.4): "You gain 2% of your maximum
@@ -933,8 +966,15 @@ local THRILL_PERIOD, THRILL_SLACK, THRILL_TICKS = 2, 0.35, 5
 -- Whether a heal on you at this time is Thrill of Adventure's next one, on its beat (asked as
 -- the heal lands, before ThrillFor takes it: it isn't Touch of the Grave's, GraveHealLanded)
 function BT:ThrillBeat(at)
+    return self:ThrillOffset(at) ~= nil
+end
+
+-- How far off Thrill of Adventure's beat a heal at this time is, or nil when it's not on it
+function BT:ThrillOffset(at)
     local t = self.thrill
-    return t ~= nil and t.ticks < THRILL_TICKS and math.abs(at - t.last - THRILL_PERIOD) <= THRILL_SLACK
+    if not t or t.ticks >= THRILL_TICKS then return nil end
+    local off = math.abs(at - t.last - THRILL_PERIOD)
+    return off <= THRILL_SLACK and off or nil
 end
 
 function BT:ThrillFor(at, school)
@@ -965,13 +1005,40 @@ function BT:ThrillFor(at, school)
 end
 
 function BT:TakeHealCast(at)
-    local cast = self.healCast
-    if cast and math.abs(cast.at - at) <= HEAL_CAST_TIME then
-        self.healCast = nil
-        return cast
+    local list, best, bestI = self.healCasts or {}, nil, nil
+    for i, c in ipairs(list) do
+        local off = math.abs(c.at - at)
+        if off <= HEAL_CAST_TIME and (not best or off < math.abs(best.at - at)) then best, bestI = c, i end
     end
-    return nil
+    if bestI then table.remove(list, bestI) end
+    return best
 end
+
+-- What a heal on you with no line of its own read can be, in this order. kind: the kind of combat log
+-- line it comes with ("heal" for SPELL_HEAL, "hot" for SPELL_PERIODIC_HEAL), checked when the lines
+-- are coloured by kind (HealKindLeft); nil: either, or not known. From the game's combat log file
+-- (the author's druid and Undead priest): Regrowth's heal as cast, Bloom, Touch of the Grave and
+-- Seal of Light are SPELL_HEAL; Rejuvenation's and Regrowth's ticks and Thrill of Adventure are
+-- SPELL_PERIODIC_HEAL. A Thrill heal in the frame of a Regrowth tick on you was named Bloom, and
+-- Thrill's next four heals then went unnamed (its beat was lost).
+local SELF_HEAL_WAYS = {
+        { kind = "heal", find = function(at) return BT:GraveHealFor(at) end },
+        { find = function(at) return BT:VigilOnYou(at) end },
+        { kind = "heal", find = function(at) return BT:TakeHealCast(at) end },
+        -- (a tick of your heal over time on you, unless Thrill of Adventure's beat is closer: the author's
+        -- druid, Thrill's heal 0.15s before his Rejuvenation's tick took the tick's name, and the
+        -- tick then took Thrill's. A tick keeps its beat to 0.04s, Thrill's heals to about 0.1s)
+        { kind = "hot", find = function(at, school)
+            local _, off = BT:SelfHotFor(at, school, true, true)
+            local thrill = BT:ThrillOffset(at)
+            if off and thrill and thrill < off then return nil end
+            return BT:SelfHotFor(at, school, true)
+        end },
+        { kind = "heal", find = function(at) return BT:BloomOnYou(at) end },
+        { kind = "heal", find = function(at) return BT:LightHealFor(at) end },
+        { find = function(at, school) return BT:SelfAreaFor(at, school) end },
+        { kind = "hot", find = function(at, school) return BT:ThrillFor(at, school) end },
+}
 
 -- UNIT_COMBAT for yourself: damage, heals and power you take, with no spell
 -- names. Used for whatever the combat log isn't delivering.
@@ -1159,9 +1226,18 @@ function BT:OnUnitCombat(unit, action, flag, amount, school)
             -- then (Holy Light): named after it
             -- (Light's Vigil's heal, set off by your Holy Shock: the first heal on you is the Holy Shock's
             -- when you Holy Shocked yourself)
-            local cast = BT:GraveHealFor(at) or BT:VigilOnYou(at) or BT:TakeHealCast(at) or BT:SelfHotFor(at, Num(school), true)
-                or BT:BloomOnYou(at) or BT:LightHealFor(at)
-                or BT:SelfAreaFor(at, Num(school)) or BT:ThrillFor(at, Num(school))
+            -- (by the lines in its frame, when their colours say what they are: a direct heal's comes
+            -- with a "heal" line, a tick's with a "hot" line, HealKindLeft)
+            local cast
+            for _, way in ipairs(SELF_HEAL_WAYS) do
+                if not way.kind or BT:HealKindLeft(at, way.kind) then
+                    cast = way.find(at, Num(school))
+                    if cast then
+                        if way.kind then BT:UseHealKind(at, way.kind) end
+                        break
+                    end
+                end
+            end
             if BT.db.debug then BT:Record("  player heal: " .. (cast and ("named " .. tostring(cast.name)) or "no cast of yours with it"), at) end
             local after, color = "", C.heal
             if cast then

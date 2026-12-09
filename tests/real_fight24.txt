@@ -1,0 +1,411 @@
+ 1083.387  SENT 9750 to ? (no name match, mouse not on a friend, target not a friend) [sent a name]
+ 1084.982  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1084.982  hidden  |Ky117|k color 0.549 0.851 0.549 (hot)
+ 1084.982    player heal: named Thrill of Adventure
+ 1085.395  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1085.395  hidden  |Ky1389|k color 0.302 1.000 0.400 (heal)
+ 1085.395  CAST 9750 Regrowth
+ 1085.395    player heal: named Regrowth
+ 1085.849  SENT 8910 to ? (no name match, mouse not on a friend, target not a friend) [sent a name]
+ 1085.849  CAST 8910 Rejuvenation
+ 1086.902  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1086.902  hidden  |Ky166|k color 0.549 0.851 0.549 (hot)
+ 1086.902    player heal: named Thrill of Adventure
+ 1087.471  SENT 768 to ? (no name match, mouse not on a friend, target not a friend)
+ 1087.471  CAST 768 Cat Form
+ 1088.347  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1088.347  hidden  |Ky480|k color 0.549 0.851 0.549 (hot)
+ 1088.347    player heal: named Regrowth
+ 1088.850  UNIT_COMBAT player HEAL CRITICAL (hidden amount) school 1
+ 1088.850  hidden  |Ky1390|k color 0.549 0.851 0.549 (hot)
+ 1088.984  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1088.984  hidden  |Ky117|k color 0.549 0.851 0.549 (hot)
+ 1088.850    player heal: named Rejuvenation
+ 1088.984    player heal: named Rejuvenation
+ 1090.416  SENT 6783 to ? (no name match, mouse not on a friend, target not a friend)
+ 1090.416  CAST 6783 Prowl
+ 1090.539  STEALTH on
+ 1090.969  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1090.969  hidden  |Ky166|k color 0.549 0.851 0.549 (hot)
+ 1090.969    player heal: no cast of yours with it
+ 1091.348  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1091.348  hidden  |Ky482|k color 0.549 0.851 0.549 (hot)
+ 1091.348    player heal: named Regrowth
+ 1091.860  UNIT_COMBAT player HEAL CRITICAL (hidden amount) school 1
+ 1091.860  hidden  |Ky1390|k color 0.549 0.851 0.549 (hot)
+ 1091.860    player heal: named Rejuvenation
+ 1094.334  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1094.334  hidden  |Ky482|k color 0.549 0.851 0.549 (hot)
+ 1094.546  STEALTH off
+ 1094.334    player heal: named Regrowth
+ 1094.816  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1094.816  hidden  |Ky481|k color 0.549 0.851 0.549 (hot)
+ 1094.816    player heal: named Rejuvenation
+ 1095.374  SENT 1824 to target [sent a name]
+ 1095.374  CAST 1824 Rake
+ 1095.374  hidden  |Ky1391|k color 1.000 0.851 0.251 (direct)
+ 1095.374  UNIT_COMBAT nameplate4 WOUND CRITICAL (hidden amount) school 1
+ 1095.374  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1: same hit, under another name
+ 1095.374  SWING 0
+ 1095.374  hidden  |Ky1392|k color 0.851 0.851 0.851 (swing)
+ 1095.374    nameplate4 (hidden amount): cast of Rake
+ 1095.871  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 1096.140  UNIT_COMBAT nameplate4 WOUND CRITICAL (hidden amount) school 1
+ 1096.140  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1: same hit, under another name
+ 1096.140    nameplate4 (hidden amount): shown
+ 1096.374  SWING 0
+ 1096.374  hidden  |Ky1393|k color 0.851 0.851 0.851 (swing)
+ 1096.644  SENT 5201 to target [sent a name]
+ 1096.644  CAST 5201 Claw
+ 1096.644  hidden  |Ky1394|k color 1.000 0.851 0.251 (direct)
+ 1096.644  UNIT_COMBAT nameplate4 WOUND CRITICAL (hidden amount) school 1
+ 1096.644  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1: same hit, under another name
+ 1096.644    nameplate4 (hidden amount): cast of Claw
+ 1097.374  UNIT_COMBAT nameplate4 WOUND  (hidden amount) school 1
+ 1097.374  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 1097.374    nameplate4 (hidden amount): shown
+ 1097.400  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1097.400  hidden  |Ky480|k color 0.549 0.851 0.549 (hot)
+ 1097.400  SWING 0
+ 1097.400  hidden  |Ky1395|k color 0.851 0.851 0.851 (swing)
+ 1097.400    player heal: named Regrowth
+ 1097.784  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1097.784  hidden  |Ky867|k color 0.549 0.851 0.549 (hot)
+ 1097.832  UNIT_COMBAT nameplate4 WOUND CRITICAL (hidden amount) school 1
+ 1097.832  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1: same hit, under another name
+ 1097.832    nameplate4 (hidden amount): shown
+ 1097.784    player heal: named Rejuvenation
+ 1098.369  UNIT_COMBAT nameplate4 WOUND CRITICAL (hidden amount) school 1
+ 1098.369  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1: same hit, under another name
+ 1098.369  hidden  |Ky1396|k color 0.749 0.549 1.000 (tick)
+ 1098.369  SWING 0
+ 1098.369  hidden  |Ky1397|k color 0.851 0.851 0.851 (swing)
+ 1098.369    nameplate4 (hidden amount): tick of Rake
+ 1099.162  UNIT_COMBAT nameplate4 WOUND CRITICAL (hidden amount) school 1
+ 1099.162  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1: same hit, under another name
+ 1099.162    nameplate4 (hidden amount): no line of yours with it
+ 1099.328  UNIT_COMBAT player WOUND  (hidden amount) school 32
+ 1099.401  SENT 22827 to target [sent a name]
+ 1099.401  CAST 22827 Ferocious Bite
+ 1099.401  hidden  |Ky1398|k color 1.000 0.851 0.251 (direct)
+ 1099.401  UNIT_COMBAT nameplate4 WOUND  (hidden amount) school 1
+ 1099.401  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 1099.401  SWING 0
+ 1099.401    nameplate4 (hidden amount): cast of Ferocious Bite
+ 1100.164  UNIT_COMBAT nameplate4 DODGE  (hidden amount) school 1
+ 1100.164  UNIT_COMBAT target DODGE  (hidden amount) school 1: same hit, under another name
+ 1100.164    nameplate4 (hidden amount): shown
+ 1100.405  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1100.405  hidden  |Ky480|k color 0.549 0.851 0.549 (hot)
+ 1100.405  SWING 0
+ 1100.405  hidden  |Ky1399|k color 0.851 0.851 0.851 (swing)
+ 1100.405    player heal: named Regrowth
+ 1101.168  UNIT_COMBAT nameplate4 WOUND  (hidden amount) school 1
+ 1101.168  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 1101.168    nameplate4 (hidden amount): shown
+ 1101.340  UNIT_COMBAT nameplate4 WOUND  (hidden amount) school 1
+ 1101.340  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 1101.340  SWING 0
+ 1101.340    nameplate4 (hidden amount): tick of Rake
+ 1101.698  hidden  |Ky1400|k color 0.749 0.549 1.000 (tick)
+ 1101.734  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 1101.833  UNIT_COMBAT nameplate4 MISS  (hidden amount) school 1
+ 1101.833  UNIT_COMBAT target MISS  (hidden amount) school 1: same hit, under another name
+ 1101.833    nameplate4 (hidden amount): shown
+ 1102.445  SWING 0
+ 1102.445  hidden  |Ky1401|k color 0.851 0.851 0.851 (swing)
+ 1102.591  SENT 5201 to target [sent a name]
+ 1102.591  CAST 5201 Claw
+ 1102.591  hidden  |Ky1402|k color 1.000 0.851 0.251 (direct)
+ 1102.591  UNIT_COMBAT nameplate4 WOUND  (hidden amount) school 1
+ 1102.591  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 1102.591    nameplate4 (hidden amount): cast of Claw
+ 1103.397  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1103.397  hidden  |Ky482|k color 0.549 0.851 0.549 (hot)
+ 1103.397  SWING 0
+ 1103.397  hidden  |Ky1403|k color 0.851 0.851 0.851 (swing)
+ 1103.442  UNIT_COMBAT nameplate4 WOUND  (hidden amount) school 1
+ 1103.442  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 1103.442    nameplate4 (hidden amount): shown
+ 1103.397    player heal: named Regrowth
+ 1104.205  UNIT_COMBAT nameplate4 WOUND  (hidden amount) school 1
+ 1104.205  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 1104.205    nameplate4 (hidden amount): tick of Rake
+ 1104.420  hidden  |Ky1404|k color 1.000 1.000 1.000 (kill)
+ 1104.420  UNIT_COMBAT nameplate4 WOUND  (hidden amount) school 1
+ 1104.420  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 1104.420  hidden  |Ky1405|k color 0.749 0.549 1.000 (tick)
+ 1104.420    nameplate4 (hidden amount): shown
+ 1104.723  PLATE GONE nameplate4 [dead yes, hit by you 0.30s ago]
+ 1104.723  KILL nameplate4 (last hit 0.30s before, yours 0.30s before)
+ 1106.343  UNIT_COMBAT player HEAL CRITICAL (hidden amount) school 1
+ 1106.343  hidden  |Ky868|k color 0.549 0.851 0.549 (hot)
+ 1106.343  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1106.343  hidden  |Ky166|k color 0.549 0.851 0.549 (hot)
+ 1106.343    player heal: named Regrowth
+ 1106.343    player heal: named Regrowth
+ 1108.356  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1108.356  hidden  |Ky166|k color 0.549 0.851 0.549 (hot)
+ 1108.356    player heal: no cast of yours with it
+ 1110.388  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1110.388  hidden  |Ky166|k color 0.549 0.851 0.549 (hot)
+ 1110.388    player heal: no cast of yours with it
+ 1112.418  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1112.418  hidden  |Ky117|k color 0.549 0.851 0.549 (hot)
+ 1112.418    player heal: no cast of yours with it
+ 1114.329  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1114.329  hidden  |Ky1406|k color 0.549 0.851 0.549 (hot)
+ 1114.329    player heal: no cast of yours with it
+ 1115.310  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 1115.865  SWING 0
+ 1115.865  hidden  |Ky1407|k color 0.851 0.851 0.851 (swing)
+ 1115.980  SENT 1824 to target [sent a name]
+ 1115.980  CAST 1824 Rake
+ 1115.980  UNIT_COMBAT nameplate4 PARRY  (hidden amount) school 1
+ 1115.980  UNIT_COMBAT target PARRY  (hidden amount) school 1: same hit, under another name
+ 1115.980    nameplate4 (hidden amount): cast of Rake
+ 1270.007  UNIT_COMBAT nameplate4 WOUND CRITICAL (hidden amount) school 1
+ 1270.007  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1: same hit, under another name
+ 1270.007    nameplate4 (hidden amount): shown
+ 1270.286  SENT 5201 to target [sent a name]
+ 1270.286  CAST 5201 Claw
+ 1270.286  hidden  |Ky1518|k color 1.000 0.851 0.251 (direct)
+ 1270.286  UNIT_COMBAT nameplate4 WOUND CRITICAL (hidden amount) school 1
+ 1270.286  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1: same hit, under another name
+ 1270.286    nameplate4 (hidden amount): cast of Claw
+ 1270.578  SWING 0
+ 1270.578  hidden  |Ky1519|k color 0.851 0.851 0.851 (swing)
+ 1271.311  SENT 22827 to target [sent a name]
+ 1271.311  CAST 22827 Ferocious Bite
+ 1271.311  hidden  |Ky1520|k color 1.000 0.851 0.251 (direct)
+ 1271.311  UNIT_COMBAT nameplate4 WOUND  (hidden amount) school 1
+ 1271.311  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 1271.311    nameplate4 (hidden amount): cast of Ferocious Bite
+ 1271.481  UNIT_COMBAT nameplate4 WOUND CRITICAL (hidden amount) school 1
+ 1271.481  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1: same hit, under another name
+ 1271.481  hidden  |Ky1521|k color 0.749 0.549 1.000 (tick)
+ 1271.481  SWING 0
+ 1271.481  hidden  |Ky1522|k color 0.851 0.851 0.851 (swing)
+ 1271.481  hidden  |Ky1523|k color 1.000 1.000 1.000 (kill)
+ 1271.481    nameplate4 (hidden amount): tick of Rake
+ 1271.576  UNIT_COMBAT nameplate4 WOUND CRITICAL (hidden amount) school 1
+ 1271.576  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1: same hit, under another name
+ 1271.576    nameplate4 (hidden amount): shown
+ 1271.889  PLATE GONE nameplate4 [dead yes, hit by you 0.31s ago]
+ 1271.889  KILL nameplate4 (last hit 0.31s before, yours 0.31s before)
+ 1273.476  SENT 9750 to ? (no name match, mouse not on a friend, target not a friend) [sent a name]
+ 1273.594  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1273.594  hidden  |Ky166|k color 0.549 0.851 0.549 (hot)
+ 1273.594    player heal: named Thrill of Adventure
+ 1275.475  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1275.475  hidden  |Ky1524|k color 0.302 1.000 0.400 (heal)
+ 1275.475  CAST 9750 Regrowth
+ 1275.597  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1275.597  hidden  |Ky166|k color 0.549 0.851 0.549 (hot)
+ 1275.475    player heal: named Regrowth
+ 1275.733  SENT 8910 to ? (no name match, mouse not on a friend, target not a friend) [sent a name]
+ 1275.733  CAST 8910 Rejuvenation
+ 1275.597    player heal: named Thrill of Adventure
+ 1277.381  SENT 9756 to ? (no name match, mouse not on a friend, target not a friend) [sent a name]
+ 1277.381  CAST 9756 Thorns
+ 1277.563  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1277.563  hidden  |Ky117|k color 0.549 0.851 0.549 (hot)
+ 1277.563    player heal: named Thrill of Adventure
+ 1278.483  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1278.483  hidden  |Ky482|k color 0.549 0.851 0.549 (hot)
+ 1278.726  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1278.726  hidden  |Ky481|k color 0.549 0.851 0.549 (hot)
+ 1278.483    player heal: named Regrowth
+ 1278.726    player heal: named Rejuvenation
+ 1279.067  SENT 768 to ? (no name match, mouse not on a friend, target not a friend)
+ 1279.067  CAST 768 Cat Form
+ 1279.584  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1279.584  hidden  |Ky117|k color 0.549 0.851 0.549 (hot)
+ 1279.584    player heal: named Thrill of Adventure
+ 1279.967  SENT 6783 to ? (no name match, mouse not on a friend, target not a friend)
+ 1279.967  CAST 6783 Prowl
+ 1279.967  STEALTH on
+ 1281.480  UNIT_COMBAT player HEAL CRITICAL (hidden amount) school 1
+ 1281.480  hidden  |Ky490|k color 0.549 0.851 0.549 (hot)
+ 1281.595  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1281.595  hidden  |Ky166|k color 0.549 0.851 0.549 (hot)
+ 1281.480    player heal: named Regrowth
+ 1281.741  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1281.741  hidden  |Ky481|k color 0.549 0.851 0.549 (hot)
+ 1281.595    player heal: named Regrowth
+ 1281.741    player heal: named Rejuvenation
+ 1283.583  STEALTH off
+ 1284.445  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1284.445  hidden  |Ky482|k color 0.549 0.851 0.549 (hot)
+ 1284.677  UNIT_COMBAT player HEAL CRITICAL (hidden amount) school 1
+ 1284.677  hidden  |Ky1525|k color 0.549 0.851 0.549 (hot)
+ 1284.445    player heal: named Regrowth
+ 1284.677    player heal: named Rejuvenation
+ 1285.122  SENT 1824 to target [sent a name]
+ 1285.122  CAST 1824 Rake
+ 1285.122  SWING 0
+ 1285.122  hidden  |Ky1526|k color 0.851 0.851 0.851 (swing)
+ 1285.122  hidden  |Ky1527|k color 1.000 0.851 0.251 (direct)
+ 1285.122  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+ 1285.122  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 1285.122    nameplate3 (hidden amount): cast of Rake
+ 1285.553  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+ 1285.553  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 1285.553    nameplate3 (hidden amount): shown
+ 1286.058  SWING 0
+ 1286.058  hidden  |Ky1528|k color 0.851 0.851 0.851 (swing)
+ 1286.554  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+ 1286.554  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 1286.554    nameplate3 (hidden amount): shown
+ 1286.969  SENT 5201 to target [sent a name]
+ 1286.969  CAST 5201 Claw
+ 1286.969  hidden  |Ky1529|k color 1.000 0.851 0.251 (direct)
+ 1286.969  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+ 1286.969  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 1286.969    nameplate3 (hidden amount): cast of Claw
+ 1287.134  SWING 0
+ 1287.134  hidden  |Ky1530|k color 0.851 0.851 0.851 (swing)
+ 1287.144  UNIT_COMBAT player WOUND  (hidden amount) school 32
+ 1287.478  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1287.478  hidden  |Ky480|k color 0.549 0.851 0.549 (hot)
+ 1287.567  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+ 1287.567  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 1287.567    nameplate3 (hidden amount): shown
+ 1287.682  UNIT_COMBAT player HEAL CRITICAL (hidden amount) school 1
+ 1287.682  hidden  |Ky1531|k color 0.549 0.851 0.549 (hot)
+ 1287.478    player heal: named Regrowth
+ 1287.682    player heal: named Rejuvenation
+ 1288.089  UNIT_COMBAT nameplate3 WOUND CRITICAL (hidden amount) school 1
+ 1288.089  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1: same hit, under another name
+ 1288.089  hidden  |Ky1532|k color 0.749 0.549 1.000 (tick)
+ 1288.089  SWING 0
+ 1288.089  hidden  |Ky1533|k color 0.851 0.851 0.851 (swing)
+ 1288.089    nameplate3 (hidden amount): tick of Rake
+ 1288.896  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+ 1288.896  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 1288.896    nameplate3 (hidden amount): no line of yours with it
+ 1289.057  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 8
+ 1289.057  UNIT_COMBAT target WOUND  (hidden amount) school 8: same hit, under another name
+ 1289.057  SWING 0
+ 1289.057  hidden  |Ky1534|k color 0.851 0.851 0.851 (swing)
+ 1289.057    nameplate3 (hidden amount): waiting: your seal's, your shield's or your gear's?
+ 1289.587  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 1289.057    nameplate3 (hidden amount): shield of Thorns
+ 1289.893  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+ 1289.893  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 1289.893    nameplate3 (hidden amount): shown
+ 1290.089  SWING 0
+ 1290.089  hidden  |Ky1535|k color 0.851 0.851 0.851 (swing)
+ 1290.485  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1290.485  hidden  |Ky1536|k color 0.549 0.851 0.549 (hot)
+ 1290.485    player heal: named Regrowth
+ 1290.851  SENT 5201 to target [sent a name]
+ 1290.851  CAST 5201 Claw
+ 1290.851  hidden  |Ky1537|k color 1.000 0.851 0.251 (direct)
+ 1290.851  UNIT_COMBAT nameplate3 WOUND CRITICAL (hidden amount) school 1
+ 1290.851  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1: same hit, under another name
+ 1290.851    nameplate3 (hidden amount): cast of Claw
+ 1291.067  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 8
+ 1291.067  UNIT_COMBAT target WOUND  (hidden amount) school 8: same hit, under another name
+ 1291.067  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+ 1291.067  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 1291.067  hidden  |Ky1538|k color 0.749 0.549 1.000 (tick)
+ 1291.067  SWING 0
+ 1291.067  hidden  |Ky1539|k color 0.851 0.851 0.851 (swing)
+ 1291.067    nameplate3 (hidden amount): waiting: your seal's, your shield's or your gear's?
+ 1291.067    nameplate3 (hidden amount): tick of Rake
+ 1291.125  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+ 1291.125  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 1291.125    nameplate3 (hidden amount): shown
+ 1291.597  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 1291.067    nameplate3 (hidden amount): shield of Thorns
+ 1291.891  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+ 1291.891  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 1291.891    nameplate3 (hidden amount): shown
+ 1292.142  SWING 0
+ 1292.142  hidden  |Ky1530|k color 0.851 0.851 0.851 (swing)
+ 1292.907  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+ 1292.907  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 1292.907    nameplate3 (hidden amount): shown
+ 1293.077  SWING 0
+ 1293.077  hidden  |Ky1540|k color 0.851 0.851 0.851 (swing)
+ 1293.478  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1293.478  hidden  |Ky1536|k color 0.549 0.851 0.549 (hot)
+ 1293.611  UNIT_COMBAT player MISS  (hidden amount) school 1
+ 1293.478    player heal: named Regrowth
+ 1293.907  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+ 1293.907  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 1293.907    nameplate3 (hidden amount): shown
+ 1294.137  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+ 1294.137  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 1294.137  hidden  |Ky1538|k color 0.749 0.549 1.000 (tick)
+ 1294.137  SWING 0
+ 1294.137  hidden  |Ky1541|k color 0.851 0.851 0.851 (swing)
+ 1294.137    nameplate3 (hidden amount): tick of Rake
+ 1294.397  SENT 22827 to target [sent a name]
+ 1294.397  CAST 22827 Ferocious Bite
+ 1294.397  hidden  |Ky1542|k color 1.000 1.000 1.000 (kill)
+ 1294.397  hidden  |Ky1543|k color 1.000 0.851 0.251 (direct)
+ 1294.397  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+ 1294.397  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 1294.397    nameplate3 (hidden amount): cast of Ferocious Bite
+ 1294.703  PLATE GONE nameplate3 [dead yes, hit by you 0.31s ago]
+ 1294.703  KILL nameplate3 (last hit 0.31s before, yours 0.31s before)
+ 1295.136  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1
+ 1295.136    DEATH target [dead yes, hit by you 0.74s ago]
+ 1295.136    target (hidden amount): shown
+ 1296.422  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1296.422  hidden  |Ky1342|k color 0.549 0.851 0.549 (hot)
+ 1296.422  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1296.422  hidden  |Ky1445|k color 0.549 0.851 0.549 (hot)
+ 1296.422    player heal: named Regrowth
+ 1296.422    player heal: named Regrowth
+ 1298.423  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1298.423  hidden  |Ky1354|k color 0.549 0.851 0.549 (hot)
+ 1298.423    player heal: no cast of yours with it
+ 1300.416  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1300.416  hidden  |Ky1342|k color 0.549 0.851 0.549 (hot)
+ 1300.605  SENT 6783 to ? (no name match, mouse not on a friend, target not a friend)
+ 1300.605  CAST 6783 Prowl
+ 1300.416    player heal: no cast of yours with it
+ 1300.717  STEALTH on
+ 1302.418  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1302.418  hidden  |Ky1342|k color 0.549 0.851 0.549 (hot)
+ 1302.418    player heal: no cast of yours with it
+ 1304.384  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1304.384  hidden  |Ky1354|k color 0.549 0.851 0.549 (hot)
+ 1304.384  STEALTH off
+ 1304.384    player heal: no cast of yours with it
+ 1349.074  SWING 0
+ 1349.074  hidden  |Ky1567|k color 0.851 0.851 0.851 (swing)
+ 1349.114  UNIT_COMBAT nameplate3 WOUND CRITICAL (hidden amount) school 1
+ 1349.114  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1: same hit, under another name
+ 1349.114    nameplate3 (hidden amount): shown
+ 1349.548  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+ 1349.548  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 1349.548    nameplate3 (hidden amount): shown
+ 1349.901  SENT 22827 to target [sent a name]
+ 1349.901  CAST 22827 Ferocious Bite
+ 1349.901  hidden  |Ky1576|k color 1.000 1.000 1.000 (kill)
+ 1349.901  hidden  |Ky1577|k color 1.000 0.851 0.251 (direct)
+ 1349.901  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+ 1349.901  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 1349.901    nameplate3 (hidden amount): cast of Ferocious Bite
+ 1350.202  PLATE GONE nameplate3 [dead yes, hit by you 0.30s ago]
+ 1350.202  KILL nameplate3 (last hit 0.30s before, yours 0.30s before)
+ 1351.881  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1351.881  hidden  |Ky166|k color 0.549 0.851 0.549 (hot)
+ 1351.881    player heal: named Thrill of Adventure
+ 1352.676  SENT 9750 to ? (no name match, mouse not on a friend, target not a friend) [sent a name]
+ 1353.870  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1353.870  hidden  |Ky166|k color 0.549 0.851 0.549 (hot)
+ 1353.870    player heal: named Thrill of Adventure
+ 1354.676  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1354.676  hidden  |Ky1578|k color 0.302 1.000 0.400 (heal)
+ 1354.676  CAST 9750 Regrowth
+ 1354.889  SENT 8910 to ? (no name match, mouse not on a friend, target not a friend) [sent a name]
+ 1354.889  CAST 8910 Rejuvenation
+ 1354.676    player heal: no cast of yours with it
+ 1355.914  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 1355.914  hidden  |Ky166|k color 0.549 0.851 0.549 (hot)
+ 1355.914    player heal: named Thrill of Adventure

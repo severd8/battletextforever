@@ -192,7 +192,7 @@ function M.readRecording(text, labelsText)
                 casts[#casts + 1] = { t = t, spellID = tonumber(id), spell = name }
             elseif what:find("^UNIT_COMBAT ") then
                 local unit, action, flag, amount, school, why =
-                    what:match("^UNIT_COMBAT (%S+) (%S+) (%S*) (.-) school (%S+)(.*)$")
+                    what:match("^UNIT_COMBAT (%S+) (%S+) (%S*) (.-) school (%(?%w+%)?)(.*)$")
                 if unit then
                     local h = { t = t, unit = unit, action = action, flag = flag, school = tonumber(school),
                         amount = tonumber(amount), secret = amount == "(hidden amount)" }
@@ -370,6 +370,8 @@ function M.check(casts, hits, events)
             -- (the same hit under target, nameplateN, softenemy...: the copies share the first's slot)
             if h.unit == "target" or h.unit:find("^soft") or h.unit:find("target$") then dupe = true end
         end
+        -- (a friend's nameplate copy of a hit on party1: BattleText itself calls it the same hit)
+        if h.why == "same hit, under another name" and h.unit:find("^nameplate") then dupe = true end
         if not dupe and hitKind(h) and h.why then
             local who, name = M.claim(h.why)
             results[#results + 1] = { hit = h, offset = offset, claim = who, named = name }
@@ -393,12 +395,24 @@ function M.check(casts, hits, events)
     end
     table.sort(results, function(a, b) return a.hit.t < b.hit.t end)
 
+    -- (events that could each be the hit's: unsure only if they'd give different verdicts)
+    local function sameVerdict(r, list)
+        local want
+        for _, c in ipairs(list) do
+            r.event = c
+            local v = judge(r)
+            if want and v ~= want then r.event = nil return false end
+            want = v
+        end
+        r.event = nil
+        return true
+    end
     local function decide(r, cands)
         if #cands == 0 then return false end
         local first = cands[1]
         for i = 2, #cands do
             local c = cands[i]
-            if sourceOf(c) ~= sourceOf(first) or c.spell ~= first.spell then
+            if (sourceOf(c) ~= sourceOf(first) or c.spell ~= first.spell) and not sameVerdict(r, cands) then
                 r.result, r.event = "unsure", first
                 return true
             end
@@ -424,10 +438,24 @@ function M.check(casts, hits, events)
         local r, e = p.r, p.e
         if not r.result and not e.used then
             -- another unused event as close (within 5ms) of another source or spell: can't tell
-            local rival
+            local rival, close = nil, { e }
             for _, q in ipairs(pairs_) do
-                if q.r == r and q.e ~= e and not q.e.used and q.d - p.d <= 0.005
-                    and (sourceOf(q.e) ~= sourceOf(e) or q.e.spell ~= e.spell) then rival = q.e end
+                if q.r == r and q.e ~= e and not q.e.used and q.d - p.d <= 0.005 then
+                    close[#close + 1] = q.e
+                    if sourceOf(q.e) ~= sourceOf(e) or q.e.spell ~= e.spell then rival = q.e end
+                end
+            end
+            if rival and sameVerdict(r, close) then rival = nil end
+            -- (two of your heals or hits in one frame on one unit, each named: the one of the
+            -- name BattleText gave goes to this hit, the other to its neighbour)
+            if rival and r.named and r.named ~= "" then
+                local named
+                for _, c in ipairs(close) do
+                    if sourceOf(c) ~= "other" and (c.spell or ""):lower() == r.named:lower() then named = c end
+                end
+                local mine = true
+                for _, c in ipairs(close) do if sourceOf(c) == "other" then mine = false end end
+                if named and mine then e, rival = named, nil end
             end
             if rival then
                 r.result, r.event = "unsure", e
