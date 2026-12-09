@@ -1,7 +1,10 @@
 # Changelog
 
-## 1.63.5
+## 1.64.0
 
+- **`/btf debug` now stays on and saves its log.** It no longer turns itself off when you log in or reload. While it's on, the last 20,000 lines are saved with your settings each time you /reload or log out, so a whole play session can be sent from the saved file without `/btf copy`. A chat line at login reminds you it's still on. Type `/btf debug` again to stop it (that also clears the saved log).
+- **Thrill of Adventure heals are named more often.** Its first heal now also counts from the kill itself, not only from your last hit. That last hit can be 3 seconds back when the killing blow was a Thorns hit or a party member's. If the first heal still goes unnamed, two of its heals 2 seconds apart with exactly the same text are enough, and the rest of the chain follows.
+- **Druids: Regrowth on yourself with a friend targeted is named.** If you cast Regrowth on yourself while a friend was your target, its heal could show with no name, because it was taken to be on the friend. When its heal lands on you in the same moment, with nothing on the friend, it's now named.
 - **Heals on you get the right name more often.** If your Combat Log's "My actions" lines are coloured by kind (BattleText sets this up for you), BattleText now tells a one-off heal from a heal over time by its line. Thrill of Adventure heals no longer take the name of your Regrowth, Rejuvenation or Thorns, and a Regrowth you cast on yourself right before a Rejuvenation keeps its name.
 - **Groups: the tank's hits aren't shown as yours when your swing misses.** When your auto attack was dodged or parried, the tank's Shield Slam, Thunder Clap or white hit landing just after could show as your hit, and your own miss was dropped. A swing of yours that lands always comes with its own line, so a swing without one now only counts for a miss.
 - **Healers: a cast that fails no longer loses where your heal was going.** If you started Regrowth on a friend and then tried another spell that was refused, the Regrowth could be dropped when it landed. It now shows on the friend it went to.

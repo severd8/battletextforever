@@ -84,7 +84,7 @@ Go to **Options → Keybindings → BattleText Forever**:
 | `/btf reset` | Put the text areas back where they started |
 | `/btf resetall` | Put every setting back to how it started (asks first) |
 | `/btf on` · `/btf off` | Turn the text on or off |
-| `/btf debug` | Start or stop recording the combat lines the game sends (for bug reports; it turns itself off when you log in) |
+| `/btf debug` | Start or stop recording the combat lines the game sends (for bug reports; it stays on until you turn it off, and its last 20,000 lines are saved with your settings at each /reload or logout) |
 | `/btf copy` | Show the recorded lines in a box you can copy from |
 | `/btf report` | After playing a while with debug on: only the lines that look wrong, each kind counted with one example |
 | `/btf verify` | A window with the game's own combat lines (with the real spell names) beside what BattleText named, to check its names in game. Again to stop |
@@ -130,7 +130,7 @@ WoW: Forever doesn't let addons read the combat log. The game tells an addon **w
 - **Start BattleText does nothing.** A chat addon that replaces the game's chat window (like Chattynator) hides the game's Combat Log tab, which the button opens, and there's no real way around that. Your hits still show without it, but other people's hits on your target may show as yours, and bleed ticks have no name. Right-click the button to hide it. The button also goes away by itself if the combat lines start some other way.
 - **Other people's hits show as mine.** Click **Start BattleText** if it shows, and keep the Combat Log's filter on **My actions**. Alone, a mob your pet is fighting still shows every hit on it.
 - **Numbers show twice.** Turn on **Hide the game's own numbers** in the options.
-- **Something isn't shown, or has the wrong name.** Type `/btf debug` and play as usual for a while (it keeps a whole session, until you log out or reload). Then type `/btf report` and copy it into a bug report: it lists only what looks wrong. `/btf copy` shows everything recorded. Type `/btf debug` again to stop.
+- **Something isn't shown, or has the wrong name.** Type `/btf debug` and play as usual for a while (it keeps the last 20,000 lines, through reloads and logouts). Then type `/btf report` and copy it into a bug report: it lists only what looks wrong. `/btf copy` shows everything recorded. Type `/btf debug` again to stop.
 - **A spell or icon looks wrong.** Type `/btf check`, then `/btf copy`, and add the report to a bug report.
 - **Your gear's hits have no name** (a cloak or ring that hits back, a weapon's "Chance on hit", a poison), or the wrong one. Type `/btf gear` out of combat, then `/btf copy`, and add it to a bug report. This helps most when your game isn't in English.
 - **The text is in the wrong place.** Type `/btf unlock` and drag the boxes, or `/btf reset`.

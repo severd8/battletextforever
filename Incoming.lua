@@ -766,14 +766,34 @@ function BT:NoteHealCast(id, name)
     -- A heal over time only (Rejuvenation, Renew) heals nothing as cast, and nor does a buff that hits
     -- back (Thorns: cast 0.18s before a Thrill of Adventure heal, it took the heal's name)
     if (hot and hot.heal and not hot.direct) or shields[name] then return end
-    if self:HealGoesToTarget() then return end   -- on a friend that isn't you, it went to them
+    if self:HealGoesToTarget() then
+        -- On a friend that isn't you, it went to them; unless that's only a guess (no SENT said where it
+        -- went: GuessFits)
+        local d = self.dest
+        if d and d.at == now then return end
+        list[#list + 1] = { id = id, name = name, at = now, guess = true }
+        return
+    end
     list[#list + 1] = { id = id, name = name, at = now }
+end
+
+-- A cast whose friend was only a guess can still be the heal on you: the author's resto druid, a friend
+-- targeted, the SENT's name matching no one (twice, the game's combat log file: Regrowth on himself,
+-- its heal in the cast's very frame with a "heal" line, nothing on the friend). Only when the lines'
+-- colours are known, a "heal" line came in the cast's frame, the heal on you is in that frame, and the
+-- friend got no heal of it (FriendHealFor didn't take it).
+function BT:GuessFits(c, at)
+    if c.at ~= at then return false end
+    local f = self.healKinds and self.healKinds[at]   -- (only lines in known colours are counted)
+    if not f or f.left.heal <= 0 then return false end
+    local fh = self.friendHeal
+    return fh ~= nil and fh.at == c.at and fh.name == c.name
 end
 
 -- Whether a heal cast of yours is close enough to this time to be a heal's
 function BT:HealCastNear(at)
     for _, c in ipairs(self.healCasts or {}) do
-        if math.abs(c.at - at) <= HEAL_CAST_TIME then return c end
+        if not c.guess and math.abs(c.at - at) <= HEAL_CAST_TIME then return c end
     end
     return nil
 end
@@ -977,13 +997,39 @@ function BT:ThrillOffset(at)
     return off <= THRILL_SLACK and off or nil
 end
 
-function BT:ThrillFor(at, school)
-    if school and school > 1 then return nil end
+local function ThrillBlocked(school)
+    if school and school > 1 then return true end
     local okIn, inside, kind = pcall(IsInInstance)
-    if okIn and not IsSecret(inside) and inside and (kind == "party" or kind == "raid" or kind == "pvp"
-            or kind == "arena") then
-        return nil
+    return okIn and not IsSecret(inside) and inside and (kind == "party" or kind == "raid" or kind == "pvp"
+        or kind == "arena") or false
+end
+
+-- A kill of yours: Thrill of Adventure's first heal comes a set time after it. The author's druid
+-- sessions, the game's combat log file: 1.94-2.10s after the kill's own line ("You killed", coloured
+-- by kind), 1.20-2.03s after the kill check (CheckKill, alone). The last hit of yours shown can be
+-- 3s before the heal (a Thorns hit, or the killing hit a party member's), past THRILL_FIRST_MOST.
+local THRILL_AFTER_LINE_LEAST, THRILL_AFTER_LINE_MOST = 1.8, 2.3
+local THRILL_AFTER_CHECK_LEAST, THRILL_AFTER_CHECK_MOST = 1.1, 2.2
+function BT:NoteThrillKill(at, line)
+    local kills = {}
+    for _, k in ipairs(self.thrillKills or {}) do
+        if at - k.at <= 10 then kills[#kills + 1] = k end
     end
+    kills[#kills + 1] = { at = at, line = line }
+    self.thrillKills = kills
+end
+
+local function KilledBefore(self, at)
+    for _, k in ipairs(self.thrillKills or {}) do
+        local since = at - k.at
+        if k.line and since >= THRILL_AFTER_LINE_LEAST and since <= THRILL_AFTER_LINE_MOST then return true end
+        if not k.line and since >= THRILL_AFTER_CHECK_LEAST and since <= THRILL_AFTER_CHECK_MOST then return true end
+    end
+    return false
+end
+
+function BT:ThrillFor(at, school)
+    if ThrillBlocked(school) then return nil end
     -- (no spell ID known for it yet: the icon is looked up by its English name)
     local spell = { id = "Thrill of Adventure", name = L["Thrill of Adventure"] }
     local t = self.thrill
@@ -1001,6 +1047,67 @@ function BT:ThrillFor(at, school)
             return spell
         end
     end
+    if KilledBefore(self, at) then
+        self.thrill = { ticks = 1, last = at }
+        return spell
+    end
+    return nil
+end
+
+-- The text of each hidden line (its |Ky<n>|k token: the same token is the same text, amount and
+-- all) that came in a frame, kept a few seconds, for ThrillEcho
+function BT:NoteLineToken(at, token)
+    local frames = self.lineTokens or {}
+    self.lineTokens = frames
+    for t in pairs(frames) do
+        if at - t > 5 then frames[t] = nil end
+    end
+    frames[at] = frames[at] or {}
+    frames[at][token] = true
+end
+
+-- A heal on you that nothing named, kept for ThrillEcho
+function BT:NoteUnnamedHeal(at, school)
+    if school and school > 1 then return end
+    local list = {}
+    for _, u in ipairs(self.unnamedHeals or {}) do
+        if at - u.at <= 5 then list[#list + 1] = u end
+    end
+    list[#list + 1] = { at = at, tokens = self.lineTokens and self.lineTokens[at] }
+    self.unnamedHeals = list
+end
+
+-- Thrill of Adventure by its line's text: its heals are all the same size, so their lines carry the
+-- same token (the author's sessions: |Ky13|k four times of five, |Ky450|k four of five). Two heals on
+-- you that nothing named, 2s apart, with the same token, after a fight of yours (a hit of yours or a
+-- kill in the 8s before the first): Thrill's, and its beat goes on from the second. The game's
+-- combat log file has two whole chains missed that way (the kill's last shown hit of his 2.84s and
+-- 3.04s before the first heal).
+local THRILL_ECHO_SLACK, THRILL_ECHO_FOUGHT = 0.2, 8
+function BT:ThrillEcho(at, school)
+    if ThrillBlocked(school) then return nil end
+    local t = self.thrill
+    if t and t.ticks < THRILL_TICKS and at - t.last < THRILL_PERIOD + THRILL_SLACK then return nil end
+    local mine = self.lineTokens and self.lineTokens[at]
+    if not mine then return nil end
+    for i, u in ipairs(self.unnamedHeals or {}) do
+        if u.tokens and math.abs(at - u.at - THRILL_PERIOD) <= THRILL_ECHO_SLACK then
+            local same = false
+            for token in pairs(mine) do if u.tokens[token] then same = true end end
+            local fought = false
+            for _, hitAt in pairs(self.fought or {}) do
+                if u.at - hitAt >= 0 and u.at - hitAt <= THRILL_ECHO_FOUGHT then fought = true end
+            end
+            for _, k in ipairs(self.thrillKills or {}) do
+                if u.at - k.at >= 0 and u.at - k.at <= THRILL_ECHO_FOUGHT then fought = true end
+            end
+            if same and fought then
+                table.remove(self.unnamedHeals, i)
+                self.thrill = { ticks = 2, last = at }
+                return { id = "Thrill of Adventure", name = L["Thrill of Adventure"] }
+            end
+        end
+    end
     return nil
 end
 
@@ -1008,9 +1115,11 @@ function BT:TakeHealCast(at)
     local list, best, bestI = self.healCasts or {}, nil, nil
     for i, c in ipairs(list) do
         local off = math.abs(c.at - at)
-        if off <= HEAL_CAST_TIME and (not best or off < math.abs(best.at - at)) then best, bestI = c, i end
+        if off <= HEAL_CAST_TIME and (not best or off < math.abs(best.at - at))
+            and (not c.guess or self:GuessFits(c, at)) then best, bestI = c, i end
     end
     if bestI then table.remove(list, bestI) end
+    if best and best.guess then self.friendHeal = nil end   -- (it was yours: not the friend's now)
     return best
 end
 
@@ -1038,6 +1147,7 @@ local SELF_HEAL_WAYS = {
         { kind = "heal", find = function(at) return BT:LightHealFor(at) end },
         { find = function(at, school) return BT:SelfAreaFor(at, school) end },
         { kind = "hot", find = function(at, school) return BT:ThrillFor(at, school) end },
+        { kind = "hot", find = function(at, school) return BT:ThrillEcho(at, school) end },
 }
 
 -- UNIT_COMBAT for yourself: damage, heals and power you take, with no spell
@@ -1238,6 +1348,7 @@ function BT:OnUnitCombat(unit, action, flag, amount, school)
                     end
                 end
             end
+            if not cast then BT:NoteUnnamedHeal(at, Num(school)) end
             if BT.db.debug then BT:Record("  player heal: " .. (cast and ("named " .. tostring(cast.name)) or "no cast of yours with it"), at) end
             local after, color = "", C.heal
             if cast then

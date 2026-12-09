@@ -847,11 +847,17 @@ events:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
             BT.db = BattleTextForeverDB
         end
         BT:ApplyColors()
+        -- /btf debug's log, saved at the last /reload or logout (SaveDebugLog): it carries on
+        if BT.db.debug then BT:LoadDebugLog(BattleTextForeverDB.debugLog) end
         return
     elseif event == "PLAYER_LOGIN" then
-        -- /btf debug is for one session's bug report (the record isn't kept): left on, it would
-        -- write down every unit's every hit for good
-        BT.db.debug = false
+        -- /btf debug stays on through a /reload and a new login, its log kept in the saved settings
+        -- (written by the game at /reload, logout and exit), so a session can be read from the
+        -- SavedVariables file with no /btf copy. Each start is marked with the date and the clock.
+        if BT.db.debug then
+            BT:Record(("SESSION %s clock %.3f"):format(date and date("%Y-%m-%d %H:%M:%S") or "?", GetTime()))
+            Print(L["debug is still on: its log is saved when you /reload or log out (/btf debug turns it off)."])
+        end
         BT:AddSharedFonts()   -- (other addons have loaded by now)
         Parser:Init()
         BT:BuildAreas()
@@ -967,6 +973,7 @@ events:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
     elseif event == "CVAR_UPDATE" then
         BT:OnCVarChanged(a1, a2)
     elseif event == "PLAYER_LOGOUT" then
+        BT:SaveDebugLog()
         BT:ColourLinesByKind()   -- (the game saves its filters after this, and loads them next time)
     elseif event == "PLAYER_ENTERING_WORLD" then
         BT:ScanShield()

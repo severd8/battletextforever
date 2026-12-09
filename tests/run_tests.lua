@@ -5759,9 +5759,29 @@ log(real("spell"))
 fire("UNIT_COMBAT", "player", "WOUND", "", 5, 1)
 assertEq(#BT.recorded, recordedSoFar, "nothing is recorded once debug is off")
 BT.recorded = {}
-for i = 1, 5501 do BT:Record("line " .. i) end
-assertEq(#BT.recorded, 5000, "only the last 5000 are kept: a whole play session")
-assertEq(BT.recorded[5000]:match("line %d+"), "line 5501", "the newest ones")
+for i = 1, 20501 do BT:Record("line " .. i) end
+assertEq(#BT.recorded, 20000, "only the last 20000 are kept: a whole play session")
+assertEq(BT.recorded[20000]:match("line %d+"), "line 20501", "the newest ones")
+-- Saved with the settings while debug is on (the game writes them at /reload and logout), read
+-- back at the next load, so it carries on through a /reload (1.64.0)
+BT.db.debug = true
+BT.recorded = { " 1.000  one", " 2.000  two" }
+fire("PLAYER_LOGOUT")
+assertEq(type(BattleTextForeverDB.debugLog) == "table" and #BattleTextForeverDB.debugLog, 2, "debug on: its log saved")
+BT.recorded = nil
+BT:LoadDebugLog(BattleTextForeverDB.debugLog)
+assertEq(BT.recorded and BT.recorded[2], " 2.000  two", "and read back")
+BT:LoadDebugLog({ "a", 5, "b" })
+assertEq(table.concat(BT.recorded, ","), "a,b", "only lines of text are read back")
+do
+    local many = {}
+    for i = 1, 20010 do many[i] = "l" .. i end
+    BT:LoadDebugLog(many)
+    assertEq(#BT.recorded .. " " .. BT.recorded[1], "20000 l11", "no more than it keeps")
+end
+BT.db.debug = false
+fire("PLAYER_LOGOUT")
+assertEq(BattleTextForeverDB.debugLog, nil, "debug off: no log saved")
 BT.recorded = {}
 -- /btf report: only what looks wrong, by kind, with a count and an example (the author's logs, 1.40.5)
 do
@@ -12305,7 +12325,7 @@ step("a damage shield's hit ahead of its blow waits for it (Thorns, 2026-12-04)"
     clear()
 end)()
 
-step("in a group, a swing of yours with no line vouches only for a miss (1.63.5)")
+step("in a group, a swing of yours with no line vouches only for a miss (1.64.0)")
 ;(function()
     -- The author's druid in a dungeon group, "My actions" coloured by kind, with the game's combat log
     -- file: every swing of his that landed brought a swing-coloured line in the swing's own frame
@@ -12381,7 +12401,7 @@ step("in a group, a swing of yours with no line vouches only for a miss (1.63.5)
     clear()
 end)()
 
-step("a refused cast's SENT keeps where the cast before it went (1.63.5)")
+step("a refused cast's SENT keeps where the cast before it went (1.64.0)")
 ;(function()
     -- The author's resto druid in a dungeon group, with the game's combat log file: Regrowth sent to
     -- a friend under the mouse (r1 751.6), then Rejuvenation sent 0.5s into its cast and refused
@@ -12414,6 +12434,157 @@ step("a refused cast's SENT keeps where the cast before it went (1.63.5)")
     assertEq(BT:HelpedUnit(), "player", "a new SENT of that spell to nobody known: not the old friend")
     BT.sent, BT.sentBy, BT.dest = nil, nil, nil
     STATE.who, STATE.unit, STATE.group = whoWas, unitWas, groupWas
+    clear()
+end)()
+
+step("Regrowth on yourself with a friend targeted and the SENT unmatched (1.64.0)")
+;(function()
+    -- The author's resto druid, the game's combat log file (822.853 in one solo session, 627.622 in another): a friend
+    -- targeted, "SENT 9750 to ? (no name match, mouse not on a friend, target a friend)", then the cast
+    -- with a heal on him in its frame and a "heal" line; nothing on the friend. Shown as "no cast of
+    -- yours with it": the cast was taken to be on the friend.
+    clear()
+    local mine = Blizzard_CombatLog_Filters.filters[1]
+    local settingsWas, colorsWas = mine.settings, mine.colors
+    local coloring = {}
+    for event, kind in pairs(BT.LINE_KIND_EVENTS) do
+        local c = BT.LINE_KIND_COLORS[kind]
+        coloring[event] = { r = c[1], g = c[2], b = c[3] }
+    end
+    local function colour(on)
+        if on then
+            mine.settings = { lineColoring = true, lineColorPriority = 3 }
+            mine.colors = { eventColoring = coloring, highlightedEvents = {} }
+        else
+            mine.settings, mine.colors = settingsWas, colorsWas
+        end
+        BT:ReadKindPalette()
+    end
+    local whoWas, unitWas, groupWas = STATE.who, STATE.unit, STATE.group
+    STATE.who = { target = "friend", party1 = "friend" }
+    STATE.unit = { friend = { guid = "Player-5555-0FRIEND1", name = "Friendo" } }
+    STATE.group = true
+    STATE.spellNames[9750], STATE.spellNames[8910] = "Regrowth", "Rejuvenation"
+    STATE.helpful = { [9750] = true, [8910] = true }
+    BT:RemakeSpellLists()
+    BT.sent, BT.sentBy, BT.dest, BT.healCasts, BT.healKinds, BT.friendHeal = nil, nil, nil, nil, nil, nil
+    BT.hiddenSeen = true
+    local heal, hot = BT.LINE_KIND_COLORS.heal, BT.LINE_KIND_COLORS.hot
+    local function verdict()
+        for i = #BT.recorded, 1, -1 do
+            local v = BT.recorded[i]:match("player heal: (.+)$")
+            if v then return v end
+        end
+    end
+    local function cast(onFriend, line)
+        BT.db.debug, BT.recorded = true, {}
+        Advance(3)
+        fire("UNIT_SPELLCAST_SENT", "player", "Somebody", "Cast-s9750", 9750)
+        Advance(1.5)
+        fire("UNIT_COMBAT", onFriend and "party1" or "player", "HEAL", "", Secret(500), 1)
+        if line then log("|Ky414|k", nil, line[1], line[2], line[3]) end
+        fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-rg", 9750)
+        if onFriend then fire("UNIT_COMBAT", "player", "HEAL", "", Secret(30), 1) end
+        Advance(0.6)
+        return verdict()
+    end
+    colour(true)
+    assertEq(cast(false, heal), "named Regrowth", "its heal on you, a heal line with it, nothing on the friend: yours")
+    assertEq(cast(true, heal) ~= "named Regrowth", true, "the friend healed in that frame: a heal on you then isn't it")
+    assertEq(cast(false, hot) ~= "named Regrowth", true, "only a tick's line with it: not the cast's heal")
+    assertEq(cast(false, nil) ~= "named Regrowth", true, "no line of yours with it: not yours")
+    colour(false)
+    assertEq(cast(false, heal) ~= "named Regrowth", true, "lines not coloured: taken to be on the friend, as before")
+    BT.db.debug, BT.recorded = false, nil
+    STATE.spellNames[9750], STATE.spellNames[8910], STATE.helpful = nil, nil, nil
+    BT:RemakeSpellLists()
+    BT.sent, BT.sentBy, BT.dest, BT.healCasts, BT.healKinds, BT.friendHeal = nil, nil, nil, nil, nil, nil
+    BT.dots, BT.selfHots = nil, nil
+    STATE.who, STATE.unit, STATE.group = whoWas, unitWas, groupWas
+    clear()
+end)()
+
+step("Thrill of Adventure from the kill's line, and by its line's token (1.64.0)")
+;(function()
+    -- The author's druid sessions, the game's combat log file: Thrill's first heal 1.94-2.10s after the
+    -- kill's own line (coloured by kind), 1.20-2.03s after the kill check; two whole chains were
+    -- missed, the last hit of his shown 2.84s and 3.04s before the first heal. Its heals carry the
+    -- same token (|Ky13|k four times of five).
+    clear()
+    local mine = Blizzard_CombatLog_Filters.filters[1]
+    local settingsWas, colorsWas = mine.settings, mine.colors
+    local coloring = {}
+    for event, kind in pairs(BT.LINE_KIND_EVENTS) do
+        local c = BT.LINE_KIND_COLORS[kind]
+        coloring[event] = { r = c[1], g = c[2], b = c[3] }
+    end
+    mine.settings = { lineColoring = true, lineColorPriority = 3 }
+    mine.colors = { eventColoring = coloring, highlightedEvents = {} }
+    BT:ReadKindPalette()
+    local kill, hot = BT.LINE_KIND_COLORS.kill, BT.LINE_KIND_COLORS.hot
+    local groupWas = STATE.group
+    STATE.group = false
+    BT.thrill, BT.thrillKills, BT.lineTokens, BT.unnamedHeals, BT.fought, BT.healKinds = nil, nil, nil, nil, nil, nil
+    BT.selfHots, BT.healCasts = nil, nil
+    BT.hiddenSeen = true
+    BT.db.debug, BT.recorded = true, {}
+    local function heal(token)
+        fire("UNIT_COMBAT", "player", "HEAL", "", Secret(29), 1)
+        log(token, nil, hot[1], hot[2], hot[3])
+        Advance(0.3)
+        for i = #BT.recorded, 1, -1 do
+            local v = BT.recorded[i]:match("player heal: (.+)$")
+            if v then return v end
+        end
+    end
+    local T = "named Thrill of Adventure"
+    -- The kill's line, then Thrill's first heal 2.1s later
+    Advance(20)
+    log("|Ky492|k", nil, kill[1], kill[2], kill[3])
+    Advance(2.1)
+    assertEq(heal("|Ky450|k"), T, "2.1s after the kill's line: Thrill's first heal")
+    Advance(1.7)
+    assertEq(heal("|Ky450|k"), T, "and its next, on the beat")
+    -- A heal 1s after the kill's line: too soon for Thrill's
+    BT.thrill = nil
+    Advance(20)
+    log("|Ky492|k", nil, kill[1], kill[2], kill[3])
+    Advance(1)
+    assertEq(heal("|Ky452|k") ~= T, true, "1s after the kill's line: not Thrill's first")
+    -- No kill: a heal on you 2.1s after nothing isn't Thrill
+    BT.thrill = nil
+    Advance(20)
+    assertEq(heal("|Ky451|k") ~= T, true, "no kill, no hit of yours: not Thrill")
+    -- The kill check's note, the first heal 3.5s after it (out of reach), then a heal 2s later with
+    -- the same token: Thrill's, and the beat goes on
+    BT.thrill = nil
+    Advance(20)
+    BT:NoteThrillKill(GetTime(), false)
+    Advance(3.5)
+    assertEq(heal("|Ky13|k") ~= T, true, "3.5s after the kill: can't be told yet")
+    Advance(1.7)
+    assertEq(heal("|Ky13|k"), T, "2s later, the same token: Thrill's")
+    Advance(1.7)
+    assertEq(heal("|Ky485|k"), T, "its next on the beat, whatever its token")
+    -- Two heals 2s apart with different tokens: nothing
+    BT.thrill = nil
+    Advance(20)
+    BT:NoteThrillKill(GetTime(), false)
+    Advance(3.5)
+    heal("|Ky20|k")
+    Advance(1.7)
+    assertEq(heal("|Ky21|k") ~= T, true, "2s apart, other tokens: not Thrill")
+    -- The same token 2s apart with no fight of yours before: nothing
+    BT.thrill, BT.thrillKills = nil, nil
+    Advance(20)
+    heal("|Ky30|k")
+    Advance(1.7)
+    assertEq(heal("|Ky30|k") ~= T, true, "no fight of yours before: not Thrill")
+    BT.db.debug, BT.recorded = false, nil
+    mine.settings, mine.colors = settingsWas, colorsWas
+    BT:ReadKindPalette()
+    STATE.group = groupWas
+    BT.thrill, BT.thrillKills, BT.lineTokens, BT.unnamedHeals, BT.fought, BT.healKinds = nil, nil, nil, nil, nil, nil
     clear()
 end)()
 

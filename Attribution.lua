@@ -500,6 +500,7 @@ function BT:CheckKill(unit, now)
         self:Record(("KILL %s (last hit %.2fs before, yours %.2fs before)"):format(unit, now - w.hit, now - w.mine))
     end
     self:YourKill(now)
+    self:NoteThrillKill(now, false)
     -- (Victory Rush opens with the kill: look whether it can be used now, GitHub #83)
     self:CheckUsable()
 end
@@ -2586,7 +2587,7 @@ function BT:NoteHealKind(at, kind)
 end
 
 -- Whether a heal on you at this time can still be of this kind ("heal" or "hot"): yes when the lines'
--- colours aren't known or no heal line came in its frame (as before 1.63.5); else only while a line
+-- colours aren't known or no heal line came in its frame (as before 1.64.0); else only while a line
 -- of that kind there is left. Someone else's heal on you comes with no line of yours at all.
 function BT:HealKindLeft(at, kind)
     if not (self:KindKnown("heal") and self:KindKnown("hot")) then return true end
@@ -3904,6 +3905,10 @@ function BT:OnCombatLogMessage(message, r, g, b, order)
         if kind == "shot" then self.shotLineAt = GetTime() end   -- (FlightFor: an Auto Shot's hit comes with it)
         if kind == "heal" then self.healLineAt = GetTime() end   -- (GraveHealIn: a heal on Thrill's beat that isn't)
         if kind == "heal" or kind == "hot" then self:NoteHealKind(GetTime(), kind) end
+        if kind == "kill" then self:NoteThrillKill(GetTime(), true) end   -- (Thrill's first heal: ThrillFor)
+        if (kind == nil or kind == "hot") and not IsSecret(message) and type(message) == "string" then
+            self:NoteLineToken(GetTime(), message)   -- (ThrillEcho)
+        end
         -- (a white hit's line in the frame of your swing: that swing landed, SwingFits)
         if kind == "swing" then
             self.swingLineSeen = true
@@ -3933,7 +3938,8 @@ end
 -- session, so /btf report can sum it up (until 1.41.0 it kept 300, about one fight).
 -- A hidden value in the text would make the whole line secret, and /btf copy couldn't
 -- show it, so such a line is kept as a note instead.
-local RECORD_MOST = 5000
+-- (since 1.64.0 it keeps 20000, and the log is saved with the settings while debug is on)
+local RECORD_MOST = 20000
 function BT:Record(text, time)
     self.recorded = self.recorded or {}
     local list = self.recorded
@@ -3946,6 +3952,24 @@ function BT:Record(text, time)
         for i = #list - RECORD_MOST + 1, #list do kept[#kept + 1] = list[i] end
         self.recorded = kept
     end
+end
+
+-- The debug log in the saved settings (account wide), written by the game at /reload, logout and
+-- exit: only while debug is on (off, any old one goes)
+function BT:SaveDebugLog()
+    if type(BattleTextForeverDB) ~= "table" then return end
+    BattleTextForeverDB.debugLog = (self.db and self.db.debug and self.recorded) or nil
+end
+
+function BT:LoadDebugLog(saved)
+    if type(saved) ~= "table" then return end
+    local list = {}
+    for _, line in ipairs(saved) do
+        if type(line) == "string" then list[#list + 1] = line end
+    end
+    local kept = {}
+    for i = math.max(1, #list - RECORD_MOST + 1), #list do kept[#kept + 1] = list[i] end
+    self.recorded = kept
 end
 
 -- Shared with the files loaded after this one

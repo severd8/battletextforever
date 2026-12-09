@@ -32,9 +32,9 @@
 1106.343 player heal: named Regrowth
 1106.343 player heal: named Bloom
 1108.356 player heal: no cast of yours with it
-1110.388 player heal: no cast of yours with it
-1112.418 player heal: no cast of yours with it
-1114.329 player heal: no cast of yours with it
+1110.388 player heal: named Thrill of Adventure
+1112.418 player heal: named Thrill of Adventure
+1114.329 player heal: named Thrill of Adventure
 1115.980 nameplate4 (hidden amount): cast of Rake
 1270.007 nameplate4 (hidden amount): no line of yours with it
 1270.286 nameplate4 (hidden amount): cast of Claw
@@ -81,8 +81,8 @@
 1296.422 player heal: named Bloom
 1298.423 player heal: no cast of yours with it
 1300.416 player heal: no cast of yours with it
-1302.418 player heal: no cast of yours with it
-1304.384 player heal: no cast of yours with it
+1302.418 player heal: named Thrill of Adventure
+1304.384 player heal: named Thrill of Adventure
 1349.114 nameplate3 (hidden amount): shown
 1349.548 nameplate3 (hidden amount): no line of yours with it
 1349.901 nameplate3 (hidden amount): cast of Ferocious Bite

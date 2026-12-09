@@ -48,7 +48,13 @@ do
     assertEq(db.loginMessage, false, "good settings are kept")
 end
 fire("PLAYER_LOGIN")
-assertEq(BT.db.debug, false, "debug from last session is off again (BT-024)")
+-- (until 1.64.0 debug went off at each login, BT-024; now it stays on, its log saved with the settings)
+assertEq(BT.db.debug, true, "debug from last session stays on")
+do
+    local marked = false
+    for _, r in ipairs(BT.recorded or {}) do if r:find("SESSION .- clock %d") then marked = true end end
+    assertEq(marked, true, "a new session is marked in its log")
+end
 for _, line in ipairs(LOG) do assert(not line:find("loaded. Type /btf", 1, true), "login message turned off: " .. line) end
 fire("PLAYER_ENTERING_WORLD")
 fire("UNIT_COMBAT", "player", "WOUND", "", 23, 1)
