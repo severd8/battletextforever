@@ -509,6 +509,12 @@ function BT:NoteFriendCast(id, name)
     end
     if not helpful and not self:HealsOrHarms(name) then return end
     if self:IsVigil(name) or self:IsMending(name) or (self:SealLists())[name] then return end   -- (they heal nothing as cast)
+    -- A heal over time only (Rejuvenation, Renew, Riptide) heals nothing as cast: its first tick
+    -- comes a beat later. The author's resto druid in a group, with the game's combat log file:
+    -- Rejuvenation cast on a friend, no heal then, its first tick 3s later; the tick of his Regrowth
+    -- on that friend 0.42s after the cast took the cast's name ("cast of Rejuvenation"), twice.
+    local hot = (self:SpellLists())[name]
+    if hot and hot.heal and not hot.direct then return end
     self.friendHeal = { id = id, name = name, at = now, key = self:HelpedKey() }   -- (as UnitKey has it)
     if not self.friendHeal.key then self.friendHeal = nil end
 end

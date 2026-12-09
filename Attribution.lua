@@ -1874,6 +1874,33 @@ function BT:TickFor(h, close, noLineOnly)
     return best
 end
 
+-- A heal on the beat of your heal over time there and of your heal on the whole group (Wild Growth)
+-- is the one whose beat it is closer to. The author's resto druid in a group, with the game's combat
+-- log file: Wild Growth ticked on everyone at 267.810, right on its beat, and his Regrowth on the
+-- tank 0.07s later, right on its own; the first heal was taken for Regrowth's tick (0.08s early,
+-- inside TICK_SLACK), the second for Wild Growth's, and three seconds on Regrowth's last tick went
+-- the same way, so its Bloom was missed too.
+function BT:AreaBeatCloser(h, dot)
+    if h.kind ~= "heal" or not dot.heal then return false end
+    local a = self:AreaFor(h)
+    if not (a and a.heal and a.beat) then return false end
+    local since = h.time - a.at
+    local areaOff = math.abs(since - math.floor(since / a.beat + 0.5) * a.beat)
+    since = h.time - (dot.last or dot.at)
+    local dotOff = math.abs(since - math.floor(since / dot.period + 0.5) * dot.period)
+    return areaOff < dotOff
+end
+
+-- A heal on the whole group with a beat (Wild Growth) heals each one once a beat: the game's combat
+-- log file of the same fight, Wild Growth on each of the five once a second. At 270.876 Regrowth's
+-- last tick and its Bloom landed on the tank 0.07s after Wild Growth had ticked there, and the Bloom
+-- was taken for a second Wild Growth tick.
+function BT:AreaHealed(a, h)
+    if h.kind ~= "heal" or not a.beat then return end
+    a.healed = a.healed or {}
+    a.healed[h.key or h.unit] = math.floor((h.time - a.at) / a.beat + 0.5)
+end
+
 -- A tick of a damage over time the game sends no line for (NO_LINE_DOTS: Rip), on its beat: a
 -- physical hit, plain or critical (a glance or a block is a swing), while the spell lasts, no more
 -- ticks than it has. Its beat goes first, before a swing of yours can take the hit (GitHub #30,
@@ -2266,6 +2293,11 @@ function BT:AreaFor(h, splash)
                 if h.kind == "heal" then fits = SameHealSchool(mask, a.school) end
             end
             if fits and not OnAreaBeat(a, h.time) then fits = false end
+            -- (a heal on the whole group heals each one once a beat: AreaHealed)
+            if fits and h.kind == "heal" and a.beat and a.healed
+                    and a.healed[h.key or h.unit] == math.floor((h.time - a.at) / a.beat + 0.5) then
+                fits = false
+            end
             if fits and (not best or a.at > best.at) then best = a end
         end
     end
@@ -3136,6 +3168,7 @@ function BT:ResolveFrame(seq, first, last)
             end
             if not spell and not hintSwing and not hintDirect and not hintShield then
                 local dot = self:TickFor(h)
+                if dot and claimed and self:AreaBeatCloser(h, dot) then dot = nil end   -- (the area heal's, below)
                 if dot then
                     local vouched
                     if hintTick then
@@ -3177,7 +3210,10 @@ function BT:ResolveFrame(seq, first, last)
             end
             if not spell and claimed and not hintSwing and not hintShield then
                 local area = self:AreaFor(h)
-                if area then what, spell = "tick", area end
+                if area then
+                    what, spell = "tick", area
+                    self:AreaHealed(area, h)
+                end
             end
             if not spell and claimed and h.kind == "heal" then
                 local mending = self:MendingFor(h)

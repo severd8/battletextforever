@@ -1,0 +1,642 @@
+77.012 nameplate3 (hidden amount): no line of yours with it
+77.055 nameplate3 (hidden amount): no line of yours with it
+77.318 nameplate3 (hidden amount): no line of yours with it
+77.476 nameplate3 (hidden amount): no line of yours with it
+77.573 nameplate3 (hidden amount): no line of yours with it
+77.600 nameplate7 (hidden amount): no line of yours with it
+77.600 nameplate3 (hidden amount): no line of yours with it
+77.600 nameplate1 (hidden amount): no line of yours with it
+77.674 nameplate1 (hidden amount): no line of yours with it
+77.674 nameplate3 (hidden amount): no line of yours with it
+77.674 nameplate7 (hidden amount): no line of yours with it
+77.810 nameplate2 (hidden amount): no line of yours with it
+77.821 nameplate3 (hidden amount): no line of yours with it
+77.943 nameplate3 (hidden amount): no line of yours with it
+77.973 nameplate7 (hidden amount): no line of yours with it
+77.984 nameplate3 (hidden amount): no line of yours with it
+78.312 nameplate3 (hidden amount): no line of yours with it
+78.312 party1 (hidden amount): no heal of yours with it
+78.354 nameplate5 (hidden amount): no line of yours with it
+78.413 nameplate3 (hidden amount): no line of yours with it
+78.458 nameplate3 (hidden amount): no line of yours with it
+78.470 nameplate3 (hidden amount): no line of yours with it
+78.492 nameplate3 (hidden amount): no line of yours with it
+78.589 nameplate3 (hidden amount): no line of yours with it
+78.589 nameplate3 (hidden amount): no line of yours with it
+78.600 nameplate1 (hidden amount): no line of yours with it
+78.600 nameplate7 (hidden amount): no line of yours with it
+78.600 nameplate3 (hidden amount): no line of yours with it
+78.623 nameplate7 (hidden amount): no line of yours with it
+78.623 nameplate1 (hidden amount): no line of yours with it
+78.623 nameplate3 (hidden amount): no line of yours with it
+78.673 nameplate1 (hidden amount): no line of yours with it
+78.673 nameplate7 (hidden amount): no line of yours with it
+78.673 nameplate3 (hidden amount): no line of yours with it
+78.938 nameplate3 (hidden amount): no line of yours with it
+78.980 nameplate3 (hidden amount): no line of yours with it
+79.025 nameplate3 (hidden amount): no line of yours with it
+79.268 party1 (hidden amount): cast of Regrowth
+79.408 nameplate3 (hidden amount): no line of yours with it
+79.440 nameplate1 (hidden amount): no line of yours with it
+79.440 nameplate1 (hidden amount): no line of yours with it
+79.607 nameplate7 (hidden amount): no line of yours with it
+79.607 nameplate3 (hidden amount): no line of yours with it
+79.607 nameplate1 (hidden amount): no line of yours with it
+79.619 nameplate1 (hidden amount): no line of yours with it
+79.619 nameplate7 (hidden amount): no line of yours with it
+79.619 nameplate3 (hidden amount): no line of yours with it
+79.750 nameplate2 (hidden amount): no line of yours with it
+79.815 nameplate3 (hidden amount): no line of yours with it
+79.815 party1 (hidden amount): no heal of yours with it
+79.822 nameplate3 (hidden amount): no line of yours with it
+79.936 nameplate3 (hidden amount): no line of yours with it
+79.942 nameplate3 (hidden amount): no line of yours with it
+80.284 nameplate5 (hidden amount): no line of yours with it
+80.411 nameplate3 (hidden amount): no line of yours with it
+80.454 nameplate3 (hidden amount): no line of yours with it
+80.477 nameplate3 (hidden amount): no line of yours with it
+80.513 nameplate3 (hidden amount): no line of yours with it
+80.609 nameplate7 (hidden amount): no line of yours with it
+80.609 nameplate3 (hidden amount): no line of yours with it
+80.609 nameplate1 (hidden amount): no line of yours with it
+80.621 nameplate7 (hidden amount): no line of yours with it
+80.621 nameplate3 (hidden amount): no line of yours with it
+80.621 nameplate1 (hidden amount): no line of yours with it
+80.852 nameplate3 (hidden amount): no line of yours with it
+80.852 nameplate3 (hidden amount): no line of yours with it
+80.938 nameplate3 (hidden amount): no line of yours with it
+81.289 nameplate3 (hidden amount): no line of yours with it
+81.310 nameplate3 (hidden amount): no line of yours with it
+81.310 party1 (hidden amount): no heal of yours with it
+81.412 nameplate3 (hidden amount): no line of yours with it
+81.617 nameplate3 (hidden amount): no line of yours with it
+81.617 nameplate1 (hidden amount): no line of yours with it
+81.617 nameplate7 (hidden amount): no line of yours with it
+81.755 nameplate2 (hidden amount): no line of yours with it
+81.819 nameplate3 (hidden amount): no line of yours with it
+81.931 nameplate3 (hidden amount): no line of yours with it
+81.964 nameplate3 (hidden amount): no line of yours with it
+82.040 nameplate3 (hidden amount): no line of yours with it
+82.156 nameplate8 (hidden amount): no line of yours with it
+82.156 nameplate8 (hidden amount): no line of yours with it
+82.225 nameplate3 (hidden amount): no line of yours with it
+82.225 nameplate3 (hidden amount): no line of yours with it
+82.258 nameplate3 (hidden amount): no line of yours with it
+82.280 party1 (hidden amount): tick of Regrowth
+82.280 nameplate3 (hidden amount): no line of yours with it
+82.300 nameplate2 (hidden amount): no line of yours with it
+82.520 nameplate2 (hidden amount): no line of yours with it
+82.622 nameplate8 (hidden amount): no line of yours with it
+82.622 nameplate1 (hidden amount): no line of yours with it
+83.452 nameplate1 (hidden amount): no line of yours with it
+83.452 nameplate1 (hidden amount): no line of yours with it
+83.615 nameplate1 (hidden amount): no line of yours with it
+83.615 nameplate8 (hidden amount): no line of yours with it
+83.646 nameplate1 (hidden amount): no line of yours with it
+83.646 nameplate1 (hidden amount): no line of yours with it
+83.653 party2 (hidden amount): no heal of yours with it
+83.763 nameplate2 (hidden amount): no line of yours with it
+83.961 party4 (hidden amount): tick of Wild Growth
+83.961 partypet1 (hidden amount): tick of Wild Growth
+83.961 party3 (hidden amount): tick of Wild Growth
+83.961 party1 (hidden amount): tick of Wild Growth
+83.961 party2 (hidden amount): tick of Wild Growth
+84.131 nameplate8 (hidden amount): no line of yours with it
+83.961 player heal: named Wild Growth
+84.533 nameplate2 (hidden amount): no line of yours with it
+84.622 nameplate8 (hidden amount): no line of yours with it
+84.622 nameplate1 (hidden amount): no line of yours with it
+84.880 party4 (hidden amount): waiting: its line may come late
+84.887 nameplate1 (hidden amount): no line of yours with it
+84.887 nameplate1 (hidden amount): no line of yours with it
+84.887 nameplate1 (hidden amount): no line of yours with it
+84.912 nameplate1 (hidden amount): no line of yours with it
+84.969 party2 (hidden amount): tick of Wild Growth
+84.969 party4 (hidden amount): tick of Wild Growth
+84.969 party1 (hidden amount): tick of Wild Growth
+84.969 partypet1 (hidden amount): tick of Wild Growth
+84.969 party3 (hidden amount): tick of Wild Growth
+85.114 nameplate1 (hidden amount): no line of yours with it
+84.880 party4 (hidden amount): no line of yours with it
+85.197 nameplate2 (hidden amount): no line of yours with it
+84.969 player heal: named Wild Growth
+85.281 party1 (hidden amount): tick of Regrowth
+85.331 nameplate1 (hidden amount): no line of yours with it
+85.631 nameplate8 (hidden amount): no line of yours with it
+85.631 nameplate1 (hidden amount): no line of yours with it
+85.964 partypet1 (hidden amount): tick of Wild Growth
+85.964 party1 (hidden amount): tick of Wild Growth
+85.964 party4 (hidden amount): tick of Wild Growth
+85.964 party3 (hidden amount): tick of Wild Growth
+85.964 party2 (hidden amount): tick of Wild Growth
+86.147 party4 (hidden amount): no heal of yours with it
+86.164 nameplate8 (hidden amount): no line of yours with it
+86.164 nameplate8 (hidden amount): no line of yours with it
+86.164 nameplate8 (hidden amount): no line of yours with it
+85.964 player heal: named Wild Growth
+86.264 nameplate1 (hidden amount): shown
+86.331 nameplate1 (hidden amount): no line of yours with it
+86.547 nameplate2 (hidden amount): no line of yours with it
+86.581 nameplate1 (hidden amount): no line of yours with it
+86.764 nameplate1 (hidden amount): no line of yours with it
+86.764 nameplate1 (hidden amount): no line of yours with it
+86.764 nameplate1 (hidden amount): no line of yours with it
+86.764 party4 (hidden amount): no heal of yours with it
+86.797 nameplate1 (hidden amount): no line of yours with it
+86.797 nameplate1 (hidden amount): no line of yours with it
+86.981 partypet1 (hidden amount): tick of Wild Growth
+86.981 party2 (hidden amount): tick of Wild Growth
+86.981 party3 (hidden amount): tick of Wild Growth
+86.981 party1 (hidden amount): tick of Wild Growth
+86.981 party4 (hidden amount): tick of Wild Growth
+87.017 nameplate1 (hidden amount): no line of yours with it
+87.017 nameplate8 (hidden amount): no line of yours with it
+87.100 nameplate1 (hidden amount): no line of yours with it
+87.100 nameplate8 (hidden amount): no line of yours with it
+87.200 nameplate2 (hidden amount): no line of yours with it
+86.981 player heal: named Wild Growth
+87.450 nameplate1 (hidden amount): no line of yours with it
+87.450 nameplate1 (hidden amount): no line of yours with it
+87.967 party1 (hidden amount): tick of Wild Growth
+87.967 party2 (hidden amount): tick of Wild Growth
+87.967 partypet1 (hidden amount): tick of Wild Growth
+87.967 party3 (hidden amount): tick of Wild Growth
+87.967 party4 (hidden amount): tick of Wild Growth
+87.985 nameplate1 (hidden amount): no line of yours with it
+88.102 nameplate1 (hidden amount): no line of yours with it
+88.102 nameplate8 (hidden amount): no line of yours with it
+88.118 nameplate1 (hidden amount): no line of yours with it
+88.118 nameplate1 (hidden amount): no line of yours with it
+88.152 party4 (hidden amount): no heal of yours with it
+88.168 nameplate8 (hidden amount): no line of yours with it
+88.168 nameplate8 (hidden amount): no line of yours with it
+88.168 nameplate8 (hidden amount): no line of yours with it
+87.967 player heal: named Wild Growth
+88.268 nameplate6 (hidden amount): no line of yours with it
+88.268 nameplate1 (hidden amount): no line of yours with it
+88.268 nameplate8 (hidden amount): no line of yours with it
+88.285 party1 (hidden amount): tick of Regrowth
+88.468 nameplate2 (hidden amount): no line of yours with it
+88.485 nameplate1 (hidden amount): no line of yours with it
+88.552 nameplate1 (hidden amount): no line of yours with it
+88.786 nameplate8 (hidden amount): no line of yours with it
+88.802 nameplate1 (hidden amount): no line of yours with it
+88.902 nameplate1 (hidden amount): no line of yours with it
+88.902 nameplate1 (hidden amount): no line of yours with it
+88.969 party2 (hidden amount): tick of Wild Growth
+88.969 party4 (hidden amount): tick of Wild Growth
+88.969 party1 (hidden amount): tick of Wild Growth
+88.969 partypet1 (hidden amount): tick of Wild Growth
+88.969 party3 (hidden amount): tick of Wild Growth
+88.969 nameplate1 (hidden amount): no line of yours with it
+89.003 nameplate8 (hidden amount): no line of yours with it
+89.103 nameplate8 (hidden amount): no line of yours with it
+89.103 nameplate1 (hidden amount): no line of yours with it
+88.969 player heal: named Wild Growth
+89.253 nameplate6 (hidden amount): no line of yours with it
+89.253 nameplate8 (hidden amount): no line of yours with it
+89.253 nameplate1 (hidden amount): no line of yours with it
+89.286 nameplate2 (hidden amount): no line of yours with it
+89.719 nameplate8 (hidden amount): no line of yours with it
+89.969 partypet1 (hidden amount): tick of Wild Growth
+89.969 party3 (hidden amount): tick of Wild Growth
+89.969 party4 (hidden amount): tick of Wild Growth
+89.969 party2 (hidden amount): tick of Wild Growth
+89.969 party1 (hidden amount): tick of Wild Growth
+90.054 nameplate1 (hidden amount): no line of yours with it
+90.104 nameplate1 (hidden amount): no line of yours with it
+90.104 nameplate8 (hidden amount): no line of yours with it
+90.154 party4 (hidden amount): no heal of yours with it
+90.171 nameplate8 (hidden amount): no line of yours with it
+90.171 nameplate8 (hidden amount): no line of yours with it
+90.171 nameplate8 (hidden amount): no line of yours with it
+89.969 player heal: named Wild Growth
+90.254 nameplate6 (hidden amount): no line of yours with it
+90.254 nameplate1 (hidden amount): no line of yours with it
+90.254 nameplate8 (hidden amount): no line of yours with it
+90.487 nameplate2 (hidden amount): no line of yours with it
+91.104 nameplate8 (hidden amount): no line of yours with it
+91.254 nameplate6 (hidden amount): no line of yours with it
+91.254 nameplate8 (hidden amount): no line of yours with it
+91.271 party1 (hidden amount): tick of Regrowth
+91.454 nameplate8 (hidden amount): no line of yours with it
+91.621 nameplate8 (hidden amount): no line of yours with it
+91.787 nameplate8 (hidden amount): no line of yours with it
+92.071 nameplate8 (hidden amount): no line of yours with it
+92.088 nameplate8 (hidden amount): no line of yours with it
+92.088 nameplate8 (hidden amount): no line of yours with it
+92.121 nameplate8 (hidden amount): no line of yours with it
+92.121 nameplate8 (hidden amount): no line of yours with it
+92.154 nameplate8 (hidden amount): no line of yours with it
+92.171 nameplate8 (hidden amount): no line of yours with it
+92.171 nameplate8 (hidden amount): no line of yours with it
+92.254 nameplate6 (hidden amount): no line of yours with it
+92.254 nameplate8 (hidden amount): no line of yours with it
+92.488 nameplate2 (hidden amount): no line of yours with it
+93.104 nameplate8 (hidden amount): no line of yours with it
+93.248 nameplate6 (hidden amount): no line of yours with it
+93.248 nameplate8 (hidden amount): no line of yours with it
+93.248 nameplate8 (hidden amount): no line of yours with it
+93.402 nameplate8 (hidden amount): no line of yours with it
+93.455 nameplate8 (hidden amount): no line of yours with it
+93.911 nameplate8 (hidden amount): no line of yours with it
+94.096 nameplate8 (hidden amount): no line of yours with it
+94.173 nameplate8 (hidden amount): no line of yours with it
+94.173 nameplate8 (hidden amount): no line of yours with it
+94.248 nameplate6 (hidden amount): no line of yours with it
+94.248 nameplate8 (hidden amount): no line of yours with it
+94.279 party1 (hidden amount): tick of Regrowth
+94.485 nameplate2 (hidden amount): no line of yours with it
+94.708 nameplate8 (hidden amount): no line of yours with it
+94.785 nameplate8 (hidden amount): no line of yours with it
+94.874 nameplate8 (hidden amount): no line of yours with it
+95.036 nameplate8 (hidden amount): no line of yours with it
+95.255 nameplate6 (hidden amount): no line of yours with it
+95.255 nameplate8 (hidden amount): no line of yours with it
+95.312 nameplate8 (hidden amount): no line of yours with it
+95.322 nameplate8 (hidden amount): no line of yours with it
+96.177 party4 (hidden amount): no heal of yours with it
+96.185 nameplate8 (hidden amount): no line of yours with it
+96.185 nameplate8 (hidden amount): no line of yours with it
+96.185 nameplate8 (hidden amount): no line of yours with it
+96.432 nameplate8 (hidden amount): no line of yours with it
+96.495 nameplate2 (hidden amount): no line of yours with it
+96.857 party1 (hidden amount): tick of Rejuvenation
+97.142 nameplate8 (hidden amount): no line of yours with it
+97.273 party1 (hidden amount): tick of Regrowth
+97.471 nameplate8 (hidden amount): no line of yours with it
+97.578 nameplate8 (hidden amount): no line of yours with it
+97.627 nameplate8 (hidden amount): no line of yours with it
+97.778 nameplate8 (hidden amount): no line of yours with it
+98.170 party4 (hidden amount): no heal of yours with it
+98.186 nameplate8 (hidden amount): no line of yours with it
+98.186 nameplate8 (hidden amount): no line of yours with it
+98.186 nameplate8 (hidden amount): no line of yours with it
+98.496 nameplate2 (hidden amount): no line of yours with it
+98.844 nameplate8 (hidden amount): no line of yours with it
+99.027 nameplate8 (hidden amount): no line of yours with it
+99.327 nameplate8 (hidden amount): no line of yours with it
+99.410 nameplate8 (hidden amount): no line of yours with it
+99.444 nameplate8 (hidden amount): no line of yours with it
+99.477 nameplate8 (hidden amount): no line of yours with it
+99.727 nameplate8 (hidden amount): no line of yours with it
+99.727 nameplate8 (hidden amount): no line of yours with it
+99.835 nameplate8 (hidden amount): no line of yours with it
+99.835 nameplate8 (hidden amount): no line of yours with it
+99.868 party1 (hidden amount): tick of Rejuvenation
+100.279 party1 (hidden amount): tick of Regrowth
+100.279 party1 (hidden amount): proc of Bloom
+245.088 nameplate6 (hidden amount): no line of yours with it
+245.179 nameplate6 (hidden amount): no line of yours with it
+245.209 nameplate6 (hidden amount): no line of yours with it
+245.248 nameplate6 (hidden amount): no line of yours with it
+245.420 nameplate6 (hidden amount): no line of yours with it
+245.456 nameplate3 (hidden amount): no line of yours with it
+246.051 nameplate6 (hidden amount): no line of yours with it
+246.056 nameplate6 (hidden amount): no line of yours with it
+246.317 nameplate6 (hidden amount): no line of yours with it
+246.340 nameplate5 (hidden amount): no line of yours with it
+246.340 nameplate5 (hidden amount): no line of yours with it
+246.493 nameplate6 (hidden amount): no line of yours with it
+246.493 nameplate6 (hidden amount): no line of yours with it
+246.843 nameplate3 (hidden amount): no line of yours with it
+247.204 nameplate3 (hidden amount): no line of yours with it
+247.289 nameplate6 (hidden amount): no line of yours with it
+247.406 nameplate6 (hidden amount): no line of yours with it
+247.868 nameplate3 (hidden amount): no line of yours with it
+247.982 nameplate5 (hidden amount): no line of yours with it
+247.982 nameplate3 (hidden amount): no line of yours with it
+248.260 nameplate3 (hidden amount): no line of yours with it
+248.491 nameplate3 (hidden amount): no line of yours with it
+248.776 nameplate2 (hidden amount): no line of yours with it
+248.986 nameplate5 (hidden amount): no line of yours with it
+248.986 nameplate3 (hidden amount): no line of yours with it
+249.132 nameplate3 (hidden amount): no line of yours with it
+249.263 party4 (hidden amount): tick of Rejuvenation
+249.782 nameplate3 (hidden amount): no line of yours with it
+249.791 party3 (hidden amount): no heal of yours with it
+249.870 nameplate3 (hidden amount): no line of yours with it
+249.877 party4 (hidden amount): cast of Regrowth
+249.984 nameplate5 (hidden amount): no line of yours with it
+249.984 nameplate3 (hidden amount): no line of yours with it
+250.294 nameplate3 (hidden amount): no line of yours with it
+250.321 nameplate3 (hidden amount): no line of yours with it
+250.335 nameplate3 (hidden amount): no line of yours with it
+250.342 nameplate5 (hidden amount): no line of yours with it
+250.342 nameplate5 (hidden amount): no line of yours with it
+250.342 party1 (hidden amount): no heal of yours with it
+250.397 nameplate3 (hidden amount): no line of yours with it
+250.498 nameplate3 (hidden amount): no line of yours with it
+250.549 nameplate5 (hidden amount): no line of yours with it
+250.549 nameplate3 (hidden amount): no line of yours with it
+250.597 nameplate3 (hidden amount): no line of yours with it
+250.719 nameplate2 (hidden amount): no line of yours with it
+250.869 nameplate3 (hidden amount): no line of yours with it
+250.987 nameplate3 (hidden amount): no line of yours with it
+250.987 nameplate5 (hidden amount): no line of yours with it
+251.296 nameplate2 (hidden amount): no line of yours with it
+251.553 nameplate1 (hidden amount): no line of yours with it
+251.553 nameplate2 (hidden amount): no line of yours with it
+251.613 nameplate2 (hidden amount): no line of yours with it
+251.830 nameplate2 (hidden amount): no line of yours with it
+251.830 party1 (hidden amount): no heal of yours with it
+251.861 nameplate2 (hidden amount): no line of yours with it
+251.891 nameplate2 (hidden amount): no line of yours with it
+251.984 nameplate1 (hidden amount): no line of yours with it
+251.984 nameplate2 (hidden amount): no line of yours with it
+252.074 nameplate2 (hidden amount): no line of yours with it
+252.267 party4 (hidden amount): tick of Rejuvenation
+252.286 nameplate2 (hidden amount): no line of yours with it
+252.352 nameplate1 (hidden amount): no line of yours with it
+252.352 nameplate1 (hidden amount): no line of yours with it
+252.541 nameplate1 (hidden amount): no line of yours with it
+252.541 nameplate2 (hidden amount): no line of yours with it
+252.546 nameplate2 (hidden amount): no line of yours with it
+252.546 nameplate2 (hidden amount): no line of yours with it
+252.795 nameplate3 (hidden amount): no line of yours with it
+252.866 nameplate2 (hidden amount): no line of yours with it
+252.877 party4 (hidden amount): tick of Regrowth
+252.982 nameplate1 (hidden amount): no line of yours with it
+252.982 nameplate2 (hidden amount): no line of yours with it
+253.127 nameplate3 (hidden amount): no line of yours with it
+253.209 nameplate2 (hidden amount): no line of yours with it
+253.286 nameplate2 (hidden amount): no line of yours with it
+253.327 nameplate2 (hidden amount): no line of yours with it
+253.327 party1 (hidden amount): no heal of yours with it
+253.392 nameplate2 (hidden amount): no line of yours with it
+253.403 nameplate2 (hidden amount): no line of yours with it
+253.445 nameplate2 (hidden amount): no line of yours with it
+253.445 nameplate2 (hidden amount): no line of yours with it
+253.445 nameplate2 (hidden amount): no line of yours with it
+253.457 party4 (hidden amount): no heal of yours with it
+253.504 nameplate2 (hidden amount): no line of yours with it
+253.551 nameplate1 (hidden amount): no line of yours with it
+253.551 nameplate2 (hidden amount): no line of yours with it
+253.846 nameplate2 (hidden amount): no line of yours with it
+253.864 nameplate2 (hidden amount): no line of yours with it
+253.987 nameplate1 (hidden amount): no line of yours with it
+253.987 nameplate2 (hidden amount): no line of yours with it
+254.071 nameplate2 (hidden amount): no line of yours with it
+254.290 nameplate2 (hidden amount): no line of yours with it
+254.343 party4 (hidden amount): no heal of yours with it
+254.356 nameplate1 (hidden amount): no line of yours with it
+254.546 nameplate1 (hidden amount): no line of yours with it
+254.546 nameplate2 (hidden amount): no line of yours with it
+254.564 nameplate2 (hidden amount): no line of yours with it
+254.564 nameplate2 (hidden amount): no line of yours with it
+254.564 nameplate2 (hidden amount): no line of yours with it
+254.799 nameplate3 (hidden amount): no line of yours with it
+254.834 nameplate2 (hidden amount): no line of yours with it
+254.834 party1 (hidden amount): no heal of yours with it
+254.864 nameplate2 (hidden amount): no line of yours with it
+254.898 nameplate2 (hidden amount): no line of yours with it
+254.990 nameplate2 (hidden amount): no line of yours with it
+254.990 nameplate1 (hidden amount): no line of yours with it
+255.265 party4 (hidden amount): tick of Rejuvenation
+255.265 nameplate3 (hidden amount): no line of yours with it
+255.284 nameplate2 (hidden amount): no line of yours with it
+255.541 nameplate1 (hidden amount): no line of yours with it
+255.541 nameplate2 (hidden amount): no line of yours with it
+255.711 nameplate2 (hidden amount): no line of yours with it
+255.711 nameplate2 (hidden amount): no line of yours with it
+255.875 nameplate2 (hidden amount): no line of yours with it
+255.887 party4 (hidden amount): tick of Regrowth
+256.113 nameplate2 (hidden amount): no line of yours with it
+256.266 nameplate2 (hidden amount): no line of yours with it
+256.266 nameplate1 (hidden amount): no line of yours with it
+256.266 nameplate2 (hidden amount): no line of yours with it
+256.336 nameplate2 (hidden amount): no line of yours with it
+256.336 party1 (hidden amount): no heal of yours with it
+256.360 nameplate1 (hidden amount): no line of yours with it
+256.360 nameplate1 (hidden amount): no line of yours with it
+256.401 nameplate2 (hidden amount): no line of yours with it
+256.509 nameplate2 (hidden amount): no line of yours with it
+256.551 nameplate1 (hidden amount): no line of yours with it
+256.551 nameplate2 (hidden amount): no line of yours with it
+256.563 party4 (hidden amount): no heal of yours with it
+256.575 nameplate2 (hidden amount): no line of yours with it
+256.575 nameplate2 (hidden amount): no line of yours with it
+256.575 nameplate2 (hidden amount): no line of yours with it
+256.681 nameplate2 (hidden amount): no line of yours with it
+256.698 nameplate2 (hidden amount): no line of yours with it
+256.862 nameplate2 (hidden amount): no line of yours with it
+256.869 nameplate3 (hidden amount): no line of yours with it
+257.055 nameplate2 (hidden amount): no line of yours with it
+257.261 nameplate2 (hidden amount): no line of yours with it
+257.261 nameplate1 (hidden amount): no line of yours with it
+257.273 nameplate3 (hidden amount): no line of yours with it
+257.357 nameplate2 (hidden amount): no line of yours with it
+257.375 nameplate2 (hidden amount): no line of yours with it
+257.387 nameplate2 (hidden amount): no line of yours with it
+257.544 nameplate1 (hidden amount): no line of yours with it
+257.544 nameplate2 (hidden amount): no line of yours with it
+257.705 nameplate2 (hidden amount): no line of yours with it
+257.717 nameplate2 (hidden amount): no line of yours with it
+257.839 nameplate2 (hidden amount): no line of yours with it
+257.839 party1 (hidden amount): no heal of yours with it
+257.875 nameplate2 (hidden amount): no line of yours with it
+257.895 nameplate2 (hidden amount): no line of yours with it
+257.974 nameplate2 (hidden amount): no line of yours with it
+257.974 nameplate2 (hidden amount): no line of yours with it
+258.019 nameplate2 (hidden amount): no line of yours with it
+258.085 nameplate2 (hidden amount): no line of yours with it
+258.266 nameplate1 (hidden amount): no line of yours with it
+258.266 nameplate2 (hidden amount): no line of yours with it
+258.272 party4 (hidden amount): tick of Rejuvenation
+258.272 party4 (hidden amount): proc of Bloom
+258.365 nameplate1 (hidden amount): no line of yours with it
+258.365 nameplate1 (hidden amount): no line of yours with it
+258.425 nameplate2 (hidden amount): no line of yours with it
+258.551 nameplate2 (hidden amount): no line of yours with it
+258.670 nameplate2 (hidden amount): no line of yours with it
+258.670 nameplate2 (hidden amount): no line of yours with it
+258.706 nameplate2 (hidden amount): no line of yours with it
+258.868 nameplate2 (hidden amount): no line of yours with it
+258.876 nameplate3 (hidden amount): no line of yours with it
+258.888 party4 (hidden amount): tick of Regrowth
+258.902 nameplate2 (hidden amount): no line of yours with it
+258.902 nameplate1 (hidden amount): no line of yours with it
+259.267 nameplate2 (hidden amount): no line of yours with it
+259.267 nameplate1 (hidden amount): no line of yours with it
+259.340 nameplate2 (hidden amount): no line of yours with it
+259.340 party1 (hidden amount): no heal of yours with it
+259.395 nameplate2 (hidden amount): no line of yours with it
+259.610 nameplate2 (hidden amount): no line of yours with it
+259.699 nameplate2 (hidden amount): no line of yours with it
+259.713 nameplate2 (hidden amount): no line of yours with it
+259.866 nameplate2 (hidden amount): no line of yours with it
+259.896 nameplate1 (hidden amount): no line of yours with it
+259.896 nameplate2 (hidden amount): no line of yours with it
+260.078 nameplate1 (hidden amount): no line of yours with it
+260.089 nameplate2 (hidden amount): no line of yours with it
+260.107 nameplate1 (hidden amount): no line of yours with it
+260.244 nameplate1 (hidden amount): no line of yours with it
+260.244 nameplate1 (hidden amount): no line of yours with it
+260.257 nameplate2 (hidden amount): no line of yours with it
+260.263 nameplate1 (hidden amount): no line of yours with it
+260.263 nameplate2 (hidden amount): no line of yours with it
+260.359 nameplate1 (hidden amount): no line of yours with it
+260.359 nameplate1 (hidden amount): no line of yours with it
+260.401 nameplate2 (hidden amount): no line of yours with it
+260.460 nameplate2 (hidden amount): no line of yours with it
+260.527 nameplate5 (hidden amount): no line of yours with it
+260.527 nameplate4 (hidden amount): no line of yours with it
+260.527 nameplate3 (hidden amount): no line of yours with it
+260.597 nameplate6 (hidden amount): no line of yours with it
+260.643 nameplate1 (hidden amount): no line of yours with it
+260.875 nameplate3 (hidden amount): no line of yours with it
+260.892 nameplate2 (hidden amount): no line of yours with it
+260.892 nameplate1 (hidden amount): no line of yours with it
+261.268 nameplate2 (hidden amount): no line of yours with it
+261.268 nameplate1 (hidden amount): no line of yours with it
+261.478 party4 (hidden amount): tick of Rejuvenation
+261.634 nameplate2 (hidden amount): no line of yours with it
+261.634 nameplate2 (hidden amount): no line of yours with it
+261.707 nameplate2 (hidden amount): no line of yours with it
+261.725 nameplate2 (hidden amount): no line of yours with it
+261.866 nameplate2 (hidden amount): no line of yours with it
+261.884 party4 (hidden amount): tick of Regrowth
+261.894 nameplate1 (hidden amount): no line of yours with it
+261.894 nameplate2 (hidden amount): no line of yours with it
+262.033 nameplate2 (hidden amount): no line of yours with it
+262.104 nameplate2 (hidden amount): no line of yours with it
+262.271 nameplate1 (hidden amount): no line of yours with it
+262.271 nameplate2 (hidden amount): no line of yours with it
+262.338 nameplate2 (hidden amount): no line of yours with it
+262.338 party1 (hidden amount): no heal of yours with it
+262.376 nameplate1 (hidden amount): no line of yours with it
+262.376 nameplate1 (hidden amount): no line of yours with it
+262.505 nameplate1 (hidden amount): no line of yours with it
+262.505 nameplate1 (hidden amount): no line of yours with it
+262.821 nameplate3 (hidden amount): no line of yours with it
+262.873 nameplate3 (hidden amount): no line of yours with it
+262.892 nameplate2 (hidden amount): no line of yours with it
+262.892 nameplate1 (hidden amount): no line of yours with it
+263.259 nameplate2 (hidden amount): no line of yours with it
+263.259 nameplate1 (hidden amount): no line of yours with it
+263.280 nameplate2 (hidden amount): no line of yours with it
+263.473 nameplate1 (hidden amount): no line of yours with it
+263.508 nameplate2 (hidden amount): no line of yours with it
+263.539 nameplate2 (hidden amount): no line of yours with it
+263.706 nameplate2 (hidden amount): no line of yours with it
+263.814 nameplate1 (hidden amount): no line of yours with it
+263.832 nameplate2 (hidden amount): no line of yours with it
+263.832 nameplate1 (hidden amount): no line of yours with it
+263.832 party1 (hidden amount): no heal of yours with it
+263.844 nameplate1 (hidden amount): no line of yours with it
+263.861 nameplate2 (hidden amount): no line of yours with it
+263.894 nameplate2 (hidden amount): no line of yours with it
+263.894 nameplate1 (hidden amount): no line of yours with it
+263.952 nameplate2 (hidden amount): no line of yours with it
+263.952 nameplate2 (hidden amount): no line of yours with it
+263.965 party2 (hidden amount): no heal of yours with it
+264.255 nameplate2 (hidden amount): no line of yours with it
+264.255 nameplate2 (hidden amount): no line of yours with it
+264.376 nameplate1 (hidden amount): no line of yours with it
+264.376 nameplate1 (hidden amount): no line of yours with it
+264.478 party4 (hidden amount): tick of Rejuvenation
+264.510 nameplate1 (hidden amount): no line of yours with it
+264.544 nameplate2 (hidden amount): no line of yours with it
+264.589 nameplate2 (hidden amount): no line of yours with it
+264.589 nameplate2 (hidden amount): no line of yours with it
+264.772 nameplate1 (hidden amount): no line of yours with it
+264.772 nameplate1 (hidden amount): no line of yours with it
+264.778 nameplate2 (hidden amount): no line of yours with it
+264.873 nameplate2 (hidden amount): no line of yours with it
+264.886 party4 (hidden amount): tick of Regrowth
+264.893 nameplate2 (hidden amount): no line of yours with it
+264.893 nameplate1 (hidden amount): no line of yours with it
+264.893 nameplate3 (hidden amount): no line of yours with it
+264.991 nameplate2 (hidden amount): no line of yours with it
+265.257 nameplate2 (hidden amount): no line of yours with it
+265.264 nameplate1 (hidden amount): no line of yours with it
+265.329 nameplate2 (hidden amount): no line of yours with it
+265.329 party1 (hidden amount): no heal of yours with it
+265.419 nameplate2 (hidden amount): no line of yours with it
+265.724 nameplate2 (hidden amount): no line of yours with it
+265.801 party3 (hidden amount): tick of Wild Growth
+265.801 party4 (hidden amount): tick of Wild Growth
+265.801 party2 (hidden amount): tick of Wild Growth
+265.801 partypet1 (hidden amount): tick of Wild Growth
+265.801 party1 (hidden amount): tick of Wild Growth
+265.864 nameplate2 (hidden amount): no line of yours with it
+265.898 nameplate2 (hidden amount): no line of yours with it
+265.898 nameplate1 (hidden amount): no line of yours with it
+265.801 player heal: named Wild Growth
+266.207 nameplate2 (hidden amount): no line of yours with it
+266.246 nameplate2 (hidden amount): no line of yours with it
+266.279 nameplate2 (hidden amount): no line of yours with it
+266.445 nameplate2 (hidden amount): no line of yours with it
+266.487 nameplate3 (hidden amount): no line of yours with it
+266.509 nameplate1 (hidden amount): no line of yours with it
+266.554 nameplate2 (hidden amount): no line of yours with it
+266.808 party3 (hidden amount): tick of Wild Growth
+266.808 party4 (hidden amount): tick of Wild Growth
+266.808 party1 (hidden amount): tick of Wild Growth
+266.808 partypet1 (hidden amount): tick of Wild Growth
+266.808 party2 (hidden amount): tick of Wild Growth
+266.824 nameplate3 (hidden amount): no line of yours with it
+266.830 nameplate2 (hidden amount): no line of yours with it
+266.830 party1 (hidden amount): no heal of yours with it
+266.878 nameplate2 (hidden amount): no line of yours with it
+266.808 player heal: named Wild Growth
+267.476 party4 (hidden amount): tick of Rejuvenation
+267.550 nameplate1 (hidden amount): no line of yours with it
+267.550 nameplate1 (hidden amount): no line of yours with it
+267.550 nameplate1 (hidden amount): no line of yours with it
+267.559 party3 (hidden amount): no heal of yours with it
+267.600 nameplate1 (hidden amount): no line of yours with it
+267.810 party3 (hidden amount): tick of Wild Growth
+267.810 party4 (hidden amount): tick of Wild Growth
+267.820 party2 (hidden amount): tick of Wild Growth
+267.820 partypet1 (hidden amount): tick of Wild Growth
+267.820 party1 (hidden amount): tick of Wild Growth
+267.882 party4 (hidden amount): tick of Regrowth
+267.810 player heal: named Wild Growth
+268.505 nameplate1 (hidden amount): no line of yours with it
+268.510 nameplate1 (hidden amount): no line of yours with it
+268.813 party3 (hidden amount): tick of Wild Growth
+268.813 party4 (hidden amount): tick of Wild Growth
+268.813 partypet1 (hidden amount): tick of Wild Growth
+268.813 party2 (hidden amount): tick of Wild Growth
+268.813 party1 (hidden amount): tick of Wild Growth
+268.841 nameplate3 (hidden amount): no line of yours with it
+268.813 player heal: named Wild Growth
+269.142 nameplate1 (hidden amount): no line of yours with it
+269.810 party3 (hidden amount): tick of Wild Growth
+269.810 party4 (hidden amount): tick of Wild Growth
+269.810 party2 (hidden amount): tick of Wild Growth
+269.810 party1 (hidden amount): tick of Wild Growth
+269.810 partypet1 (hidden amount): tick of Wild Growth
+269.810 player heal: named Wild Growth
+270.398 nameplate1 (hidden amount): no line of yours with it
+270.398 nameplate1 (hidden amount): no line of yours with it
+270.473 party4 (hidden amount): tick of Rejuvenation
+270.473 party4 (hidden amount): proc of Bloom
+270.516 nameplate1 (hidden amount): no line of yours with it
+270.516 nameplate1 (hidden amount): no line of yours with it
+270.596 nameplate1 (hidden amount): no line of yours with it
+270.814 party4 (hidden amount): tick of Wild Growth
+270.814 party3 (hidden amount): tick of Wild Growth
+270.814 partypet1 (hidden amount): tick of Wild Growth
+270.814 party2 (hidden amount): tick of Wild Growth
+270.814 party1 (hidden amount): tick of Wild Growth
+270.832 nameplate3 (hidden amount): no line of yours with it
+270.876 party4 (hidden amount): tick of Regrowth
+270.876 party4 (hidden amount): proc of Bloom
+270.970 nameplate1 (hidden amount): no line of yours with it
+271.053 nameplate1 (hidden amount): no line of yours with it
+271.053 nameplate1 (hidden amount): no line of yours with it
+271.053 nameplate1 (hidden amount): no line of yours with it
+270.814 player heal: named Wild Growth
+271.130 nameplate1 (hidden amount): no line of yours with it
+271.130 nameplate1 (hidden amount): no line of yours with it
+271.160 nameplate1 (hidden amount): no line of yours with it
+271.530 nameplate1 (hidden amount): no line of yours with it
+271.810 party4 (hidden amount): tick of Wild Growth
+271.810 party3 (hidden amount): tick of Wild Growth
+271.810 party1 (hidden amount): tick of Wild Growth
+271.810 party2 (hidden amount): tick of Wild Growth
+271.810 partypet1 (hidden amount): tick of Wild Growth
+271.998 nameplate1 (hidden amount): no line of yours with it
+272.047 nameplate1 (hidden amount): no line of yours with it

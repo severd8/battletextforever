@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.63.4
+
+- **Healers: Regrowth's tick isn't named Rejuvenation any more.** If Regrowth ticked on a friend just after you cast Rejuvenation on them, that tick showed as "Rejuvenation". Rejuvenation doesn't heal when you cast it, only when it ticks, so the tick now keeps Regrowth's name.
+- **Druids: Wild Growth and Regrowth ticks on the same friend no longer swap names.** When both ticked on someone a split second apart, each could show the other's name, and Regrowth's last tick could lose its Bloom. Each heal now gets the name whose beat it's on, and the Bloom shows.
+
 ## 1.63.3
 
 - **Iron Shield Spike and Aegis of the Scarlet Commander are named.** When you block, an Iron Shield Spike and the Aegis's Scarlet Retribution hit back. The Aegis's hit was named after your seal, and the spike's showed as a plain white hit. They now show as "Iron Shield Spike" and "Scarlet Retribution", like your other damage shields (GitHub #92).

@@ -5190,6 +5190,88 @@ do
     STATE.who = {}
     clear()
 end
+step("a twenty-third real fight: Regrowth's tick just after a Rejuvenation cast (the author, resto druid in a group)")
+-- tests/real_fight23.txt (1.63.3, the author's resto druid in a dungeon group, /btf debug, "My actions"
+-- coloured by kind; two stretches of it). The game's own combat log file of the same fights: Rejuvenation
+-- cast on a friend heals nothing then (SPELL_AURA_APPLIED only), its first tick comes 3s later. Regrowth
+-- (cast 79.268 on party1, 249.877 on party4) ticks every 3s. Its ticks at 94.279 (party1, 0.42s after a
+-- Rejuvenation cast on them at 93.858) and 258.888 (party4, 0.41s after one at 258.478) were each
+-- named "cast of Rejuvenation": a heal on the friend within FRIEND_HEAL_TIME of a cast on them was
+-- taken for that cast's own heal.
+do
+    freshFight()
+    STATE.class, STATE.group, STATE.restrictedMap = "DRUID", true, true
+    local namesBefore = {}
+    for id, name in pairs({ [8910] = "Rejuvenation", [9750] = "Regrowth", [408120] = "Wild Growth" }) do
+        namesBefore[id] = rawget(STATE.spellNames, id) or false
+        STATE.spellNames[id] = name
+    end
+    fire("PLAYER_REGEN_ENABLED")
+    BT:RemakeSpellLists()
+    BT.flying, BT.swings, BT.swungAt, BT.meleeAt, BT.unnamed, BT.tickLines = nil, nil, nil, nil, nil, nil
+    BT.reservedLines, BT.swingLineDue, BT.healLineDue, BT.areaOn, BT.friendHeal = nil, nil, nil, nil, nil
+    BT.db.debug, BT.recorded = true, {}
+    BT.hiddenSeen = true
+    STATE.helpful = { [8910] = true, [9750] = true, [408120] = true }   -- (the game calls them helpful)
+    -- (the replay leaves SENT out: each cast went to the friend under the mouse)
+    local function sentTo(name, id)
+        return function() fire("UNIT_SPELLCAST_SENT", "player", name, "Cast-s-" .. GetTime(), id) end
+    end
+    replay("real_fight23.txt", { { at = 77.263, fn = sentTo("Mate1", 9750) }, { at = 93.858, fn = sentTo("Mate1", 8910) },
+            { at = 246.267, fn = sentTo("Mate4", 8910) }, { at = 247.868, fn = sentTo("Mate4", 9750) },
+            { at = 258.478, fn = sentTo("Mate4", 8910) } },
+            function(who, target)
+        for i = 1, 4 do
+            STATE.unit["mate" .. i] = STATE.unit["mate" .. i] or { enemy = false, guid = "Player-5555-0MATE0" .. i, name = "Mate" .. i }
+            who["party" .. i] = "mate" .. i
+        end
+        STATE.unit.matepet = STATE.unit.matepet or { enemy = false, guid = "Pet-0-5555-0MATEPET", name = "Matepet" }
+        who.partypet1 = "matepet"
+    end)
+    if os.getenv("DUMP") then for _, r in ipairs(BT.recorded) do io.stderr:write(r, "\n") end end
+    local by, offset = {}, nil
+    for _, r in ipairs(BT.recorded) do
+        local t = r:match("^%s*([%d%.]+)%s+CAST ")
+        if t then offset = tonumber(t) - 79.268 break end
+    end
+    for _, r in ipairs(BT.recorded) do
+        local t, unit, what = r:match("^%s*([%d%.]+)%s+(%S+) %(hidden amount%): (.+)$")
+        if t and not what:match("^waiting") then
+            local key = ("%.3f %s"):format(tonumber(t) - offset, unit)
+            by[key] = by[key] or {}
+            table.insert(by[key], what)
+            table.sort(by[key])
+        end
+    end
+    local function on(at, unit) return table.concat(by[at .. " " .. unit] or {}, " / ") end
+    assertEq(on("94.279", "party1"), "tick of Regrowth", "Regrowth's tick 0.42s after Rejuvenation's cast (in 1.63.3: cast of Rejuvenation)")
+    assertEq(on("258.888", "party4"), "tick of Regrowth", "and again on party4 (in 1.63.3: cast of Rejuvenation)")
+    for _, at in ipairs({ "82.280", "85.281", "88.285", "91.271", "97.273" }) do
+        assertEq(on(at, "party1"), "tick of Regrowth", "Regrowth's other ticks, as before, at " .. at)
+    end
+    assertEq(on("96.857", "party1"), "tick of Rejuvenation", "Rejuvenation's first tick, 3s after its cast")
+    assertEq(on("100.279", "party1"), "proc of Bloom / tick of Regrowth", "Regrowth's last tick and its Bloom, as before")
+    assertEq(on("258.272", "party4"), "proc of Bloom / tick of Rejuvenation", "Rejuvenation's last tick and its Bloom, as before")
+    -- Wild Growth (cast 264.807) ticks on everyone each second, right on its beat; Regrowth on party4
+    -- 0.07s after it at 267.882 and 270.876 (its last tick, with its Bloom). In 1.63.3 the first heal took
+    -- Regrowth's name (0.08s early, inside TICK_SLACK) and the second Wild Growth's, and no Bloom.
+    assertEq(on("267.810", "party4"), "tick of Wild Growth", "Wild Growth's tick on its beat (in 1.63.3: tick of Regrowth)")
+    assertEq(on("267.882", "party4"), "tick of Regrowth", "Regrowth's tick on its beat (in 1.63.3: tick of Wild Growth)")
+    assertEq(on("270.814", "party4"), "tick of Wild Growth", "again (in 1.63.3: tick of Regrowth)")
+    assertEq(on("270.876", "party4"), "proc of Bloom / tick of Regrowth",
+        "Regrowth's last tick and its Bloom (in 1.63.3: tick of Wild Growth twice)")
+    assertEq(on("264.886", "party4"), "tick of Regrowth", "Regrowth's tick just after Wild Growth's cast, as before")
+    for _, at in ipairs({ "265.801", "266.808", "268.813", "269.810", "271.810" }) do
+        assertEq(on(at, "party4"), "tick of Wild Growth", "Wild Growth's other ticks, as before, at " .. at)
+    end
+    BT.db.debug, BT.recorded = false, nil
+    STATE.class, STATE.group, STATE.restrictedMap = "DRUID", false, nil
+    for id, name in pairs(namesBefore) do STATE.spellNames[id] = name or nil end
+    BT:RemakeSpellLists()
+    BT.friendHeal, BT.dots, STATE.helpful = nil, nil, nil
+    STATE.who = {}
+    clear()
+end
 step("a fifteenth real fight: two kills with no kill line (the author, cat druid)")
 -- tests/real_fight15.txt (1.51.0 with kill-check debug lines; times past 999.999 carry on from 1000).
 -- Two mobs killed alone, nameplates on. Neither kill has a "You killed" line (PARTY_KILL), hidden or
