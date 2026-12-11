@@ -12986,22 +12986,23 @@ step("/btf share: the recorded lines packed into one string for a Share data iss
     clear()
 end)()
 
-step("a cast that never hurts or heals names no hit (GitHub #95, #98, #100: shared data)")
+step("a cast that never hurts or heals names no hit (GitHub #95, #98, #100, #102: shared data)")
 -- The frame's one cast named any hit after it. In players' shares: a killing swing's late hit
 -- on a dead mob named Prowl (#98), Thorns' Nature hit named Demoralizing Roar (#100), someone's
--- Fire hit named Healing Potion and a party heal named Dire Bear Form (#95). Replays of all six
+-- Fire hit named Healing Potion and a party heal named Dire Bear Form (#95), Rend's ticks named
+-- Demoralizing Shout (#102, warrior). Replays of all the
 -- shares change only those hits. A potion still names its own heal on you.
 ;(function()
     freshFight()
     STATE.who.target, STATE.who.nameplate1 = "mobA", "mobA"
     STATE.unit.mobA = { enemy = true, guid = "Creature-0-1-2-3-100-00000A", target = "me" }
     for id, name in pairs({ [5215] = "Prowl", [99] = "Demoralizing Roar", [768] = "Cat Form", [9634] = "Dire Bear Form",
-            [4042] = "Healing Potion", [1082] = "Claw" }) do STATE.spellNames[id] = name end
+            [4042] = "Healing Potion", [1082] = "Claw", [1160] = "Demoralizing Shout" }) do STATE.spellNames[id] = name end
     BT.castCanDo = nil
     local function cast(id) fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-nohit", id) end
     local function wound(amount, school) fire("UNIT_COMBAT", "target", "WOUND", "", amount, school or 1) end
     for _, c in ipairs({ { 5215, 1, "Prowl" }, { 99, 8, "Demoralizing Roar" }, { 768, 1, "Cat Form" },
-            { 9634, 1, "Dire Bear Form" }, { 4042, 4, "Healing Potion" } }) do
+            { 9634, 1, "Dire Bear Form" }, { 4042, 4, "Healing Potion" }, { 1160, 1, "Demoralizing Shout" } }) do
         Advance(3)
         cast(c[1])
         wound(31, c[2])

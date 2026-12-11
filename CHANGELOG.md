@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.65.3
+
+- **Warriors: Rend's ticks no longer show as "Demoralizing Shout".** A Rend tick landing just as you shouted took the shout's name. Demoralizing Shout does no damage, so it now names nothing, like Demoralizing Roar since 1.65.2. Found in shared data, thanks! (GitHub #102)
+
 ## 1.65.2
 
 - **Fewer hits named after the wrong spell.** When you used a spell that does no damage, like Prowl, Stealth, a druid form or Demoralizing Roar, any hit that landed at the same moment could take its name. A killing swing showed as "Prowl", Thorns as "Demoralizing Roar", and someone else's heal on your party as "Dire Bear Form". A Healing Potion could name another player's Fire hit too. These spells no longer name any hit, and a potion only names its own heal on you. Found in the data players sent with `/btf share`: thank you! (GitHub #95-#101)

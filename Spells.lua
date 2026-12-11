@@ -133,6 +133,7 @@ local SELF_BUFFS = {
 local NO_HIT_SPELLS = {
     { 5215, "Prowl" }, { 1784, "Stealth" }, { 768, "Cat Form" }, { 5487, "Bear Form" },
     { 9634, "Dire Bear Form" }, { 1066, "Aquatic Form" }, { 783, "Travel Form" }, { 99, "Demoralizing Roar" },
+    { 1160, "Demoralizing Shout" },
 }
 -- Casts that only heal you: never a hit on anyone (#95: someone's Fire hit named Healing Potion)
 local HEAL_ONLY_SPELLS = {
