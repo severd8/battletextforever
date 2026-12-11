@@ -126,6 +126,18 @@ local SELF_BUFFS = {
     { 3045, "Rapid Fire" }, { 12042, "Arcane Power" }, { 12043, "Presence of Mind" }, { 11129, "Combustion" },
     { 498, "Divine Protection" }, { 642, "Divine Shield" }, { 20216, "Divine Favor" },
 }
+-- Casts that never hurt or heal anyone: a hit in their frame is something else's. Shared data
+-- (GitHub #95, #98, #100) had the frame's one cast name any hit with it: a killing swing's late
+-- hit named Prowl, Thorns named Demoralizing Roar, a party heal named Dire Bear Form.
+-- { first rank's ID, English name }
+local NO_HIT_SPELLS = {
+    { 5215, "Prowl" }, { 1784, "Stealth" }, { 768, "Cat Form" }, { 5487, "Bear Form" },
+    { 9634, "Dire Bear Form" }, { 1066, "Aquatic Form" }, { 783, "Travel Form" }, { 99, "Demoralizing Roar" },
+}
+-- Casts that only heal you: never a hit on anyone (#95: someone's Fire hit named Healing Potion)
+local HEAL_ONLY_SPELLS = {
+    { 440, "Healing Potion" },
+}
 local SEAL_TIME = 30   -- how long a seal lasts, in seconds, until a reading of your buffs says (db.sealTimes)
 -- Spells that fly to their target, so they land after the cast: { first rank's ID,
 -- English name, school, seconds between ticks of what it leaves burning (if it does) }.
@@ -319,7 +331,7 @@ end
 function BT:RemakeSpellLists()
     if not self.listsMissing or self.listsRemade then return end
     self.listsRemade, self.listsMissing = true, nil
-    self.periodic, self.seals = nil, nil
+    self.periodic, self.seals, self.castCanDo = nil, nil, nil
     self:SpellLists()
     self:SealLists()
 end
@@ -564,6 +576,24 @@ function BT:IsSelfBuffCast(id, name)
     -- A learned one may be a buff you can put on others too (Power Word: Fortitude): with a
     -- friend targeted, it went to them
     return (self.db.learnedBuffs and self.db.learnedBuffs[name] == true and not self:HealGoesToTarget()) or false
+end
+
+-- What a cast can do to anyone, by its name (English, and the game's language): "none" for
+-- the casts above that never hurt or heal, "heal" for those that only heal you, nil otherwise
+function BT:CastCanDo(name)
+    if not name then return nil end
+    if not self.castCanDo then
+        local english = IsEnglish()
+        self.castCanDo = {}
+        for _, set in ipairs({ { NO_HIT_SPELLS, "none" }, { HEAL_ONLY_SPELLS, "heal" } }) do
+            for _, e in ipairs(set[1]) do
+                self.castCanDo[e[2]] = set[2]
+                local own = SpellName(e[1])
+                if own and not english then self.castCanDo[own] = set[2] end
+            end
+        end
+    end
+    return self.castCanDo[name]
 end
 
 -- The seals by name (English, and the game's language), and Judgement's names

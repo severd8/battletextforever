@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.65.2
+
+- **Fewer hits named after the wrong spell.** When you used a spell that does no damage, like Prowl, Stealth, a druid form or Demoralizing Roar, any hit that landed at the same moment could take its name. A killing swing showed as "Prowl", Thorns as "Demoralizing Roar", and someone else's heal on your party as "Dire Bear Form". A Healing Potion could name another player's Fire hit too. These spells no longer name any hit, and a potion only names its own heal on you. Found in the data players sent with `/btf share`: thank you! (GitHub #95-#101)
+
 ## 1.65.1
 
 - **`/btf share` now gives you the form's address to copy.** The game can't open web pages, and chat can't be clicked or copied from, so the GitHub link in chat was no help. `/btf share` now opens in two steps: first the Share data form's address, selected so you can press Ctrl+C and paste it into your browser. Click **OK**, and your packed data comes up to copy into the form.

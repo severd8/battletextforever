@@ -2932,6 +2932,9 @@ function BT:ResolveFrame(seq, first, last)
         if c.cast and not (cast and c.name and cast.name == c.name) then cast, castAt, casts = c, i, casts + 1 end
     end
     if casts ~= 1 or not cast.id then cast = nil end   -- two casts in a frame: no telling which did what
+    -- A cast that never hurts or heals anyone (Prowl, a form, Demoralizing Roar) names nothing
+    local castOnlyHeals = cast and self:CastCanDo(cast.name) == "heal"
+    if cast and self:CastCanDo(cast.name) == "none" then cast = nil end
     -- An area spell with a beat hits nothing in its cast's frame: its first tick is a beat later
     -- (Consecration: xSky7's log, 1.49.4, its cast's frame had Thorns' and Retribution Aura's answers)
     if cast and cast.name and self.areaSpells[cast.name] and AREA_BEATS[self.areaSpells[cast.name].id] then cast = nil end
@@ -3116,7 +3119,7 @@ function BT:ResolveFrame(seq, first, last)
             -- Without a line to go by, the cast's hit comes after the cast (a hit ahead of it in
             -- the frame is something else)
             elseif cast and ((byLine and byLine[i]) or (not byLine and (i > castAt or i == castBefore)))
-                    and not hintSwing and not hintShield
+                    and not hintSwing and not hintShield and not (castOnlyHeals and h.kind ~= "heal")
                     and not (hintTick and not periodic[cast.name or ""]) then
                 local info = periodic[cast.name or ""]
                 if h.kind ~= "damage" then
