@@ -1449,7 +1449,8 @@ local function TextWindow()
 end
 
 -- Shows the window with this title and text (rows: about how many lines it takes)
-function BT:ShowTextWindow(title, text, rows, action)
+-- action: a button in the header (Import, unless actionLabel names it: then without Positions too)
+function BT:ShowTextWindow(title, text, rows, action, actionLabel)
     local f = self.copyWindow or TextWindow()
     self.copyWindow = f
     f.title:SetText(title)
@@ -1457,10 +1458,13 @@ function BT:ShowTextWindow(title, text, rows, action)
     local height = math.max(rows, 4) * 28 + 12
     f.edit:SetHeight(height)
     f.scroll:SetContent(COPY_W - 48, height)
+    f.action:SetText(actionLabel or L["Import"])
+    FitButton(f.action, 80)
     f.action:SetShown(action ~= nil)
     f.action:SetScript("OnClick", action)
-    f.positions:SetShown(action ~= nil)
-    f.positions.label:SetShown(action ~= nil)
+    local positions = action ~= nil and not actionLabel
+    f.positions:SetShown(positions)
+    f.positions.label:SetShown(positions)
     f.positions:SetOn(false)
     f:Show()
     f.edit:SetFocus()
@@ -1802,9 +1806,13 @@ function BT:OpenShareData()
     self.sharedThisSession = true
     local rows = 1
     for _ in text:gmatch("\n") do rows = rows + 1 end
-    self:ShowTextWindow(L["Share data: press Ctrl+C to copy, then paste it on GitHub (link in chat)"], text, rows)
-    Print((L["%d of your %d recorded lines are packed. Paste them in a \"Share data\" issue: %s"])
-        :format(kept, total, "|cffffd100" .. self.SHARE_URL .. "|r"))
+    -- Two steps in the one window (chat can't be clicked or copied from): the form's address to
+    -- copy into your browser, then OK, and the packed lines to paste into the form
+    self:ShowTextWindow(L["Step 1 of 2: Ctrl+C to copy the address, open it in your browser"], self.SHARE_URL, 2,
+        function()
+            BT:ShowTextWindow(L["Step 2 of 2: Ctrl+C to copy your data, paste it in the form"], text, rows)
+        end, L["OK"])
+    Print((L["%d of your %d recorded lines are packed."]):format(kept, total))
 end
 
 -- mode: "export" (your settings, to copy) or "import" (paste, then click Import)

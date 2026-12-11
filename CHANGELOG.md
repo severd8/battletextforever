@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.65.1
+
+- **`/btf share` now gives you the form's address to copy.** The game can't open web pages, and chat can't be clicked or copied from, so the GitHub link in chat was no help. `/btf share` now opens in two steps: first the Share data form's address, selected so you can press Ctrl+C and paste it into your browser. Click **OK**, and your packed data comes up to copy into the form.
+
 ## 1.65.0
 
 - **New: `/btf share`, to help make spell names right for your class.** BattleText now quietly keeps your last 20,000 combat lines (as `/btf debug` did, saved through reloads and logouts). After playing a while, type `/btf share`: it packs them into one string to copy. Paste it in a **Share data** issue on GitHub (the link is in chat). Real play from classes and specs the author doesn't play is what fixes wrong or missing names fastest. If you also typed `/combatlog`, the form says how to add the game's own log file. The lines only hold the names of mobs and players near you, never anything about your account.

@@ -12886,10 +12886,23 @@ step("/btf share: the recorded lines packed into one string for a Share data iss
     BT.recorded = { " 300.000  CAST 5221 Shred" }
     local said = #LOG
     SlashCmdList.BATTLETEXTFOREVER("share")
-    assertEq(BT.copyWindow:IsShown(), true, "/btf share opens the window")
-    assert(BT.copyWindow.edit:GetText():find("^!BattleText:1!\n"), "with the string in it")
-    assert(LOG[#LOG] and #LOG > said and LOG[#LOG]:find("issues/new?template=share_data.yml", 1, true), "the link in chat")
-    BT.copyWindow:Hide()
+    local w = BT.copyWindow
+    assertEq(w:IsShown(), true, "/btf share opens the window")
+    assertEq(w.edit:GetText(), BT.SHARE_URL, "step 1: the form's address, to copy (chat can't be clicked)")
+    assert(w.title:GetText():find("Step 1 of 2", 1, true), "it says step 1")
+    assertEq(w.action:IsShown(), true, "with an OK button")
+    assertEq(w.action:GetText(), "OK", "named OK")
+    assertEq(w.positions:IsShown(), false, "and no Positions too switch")
+    assert(LOG[#LOG] and #LOG > said and LOG[#LOG]:find("lines are packed", 1, true), "a line in chat")
+    w.action.__scripts.OnClick(w.action)
+    assertEq(w:IsShown(), true, "OK: the window stays")
+    assert(w.edit:GetText():find("^!BattleText:1!\n"), "step 2: the string in it")
+    assert(w.title:GetText():find("Step 2 of 2", 1, true), "it says step 2")
+    assertEq(w.action:IsShown(), false, "no button now")
+    BT:OpenShareWindow("import")
+    assertEq(w.action:GetText(), "Import", "Import settings still has its own button")
+    assertEq(w.positions:IsShown(), true, "with Positions too")
+    w:Hide()
     -- Nothing recorded, or a game that can't pack: says so, no error
     BT.recorded = {}
     SlashCmdList.BATTLETEXTFOREVER("share")
