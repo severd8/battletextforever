@@ -10,9 +10,10 @@ body:
         Thanks for helping! Your lines show exactly what the game sends while you play, so spells get named right for classes the author doesn't play.
 
         1. Set your Combat Log tab to **My actions** (the buttons at the top of the Combat Log tab).
-        2. Type `/btf debug` and play as usual: questing, a dungeon, anything with fights.
-        3. Type `/btf share`. Press Ctrl+C in the window that opens and paste it below.
-        4. Type `/btf debug` again when you're done, to stop recording.
+        2. Play as usual: questing, a dungeon, anything with fights. BattleText records your combat lines by itself.
+        3. Type `/btf share`. Click **OK** in the window that opens, press Ctrl+C to copy your data and paste it below.
+
+        If `/btf share` says recording is off, type `/btf debug` to turn it back on, then play a while.
 
         The lines hold the names of the mobs and players around you, nothing else about your account.
   - type: textarea
