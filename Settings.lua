@@ -135,7 +135,7 @@ end
 ---------------------------------------------------------------------------
 local SHARE_PREFIX = "BTF1:"
 local NOT_SHARED = { enabled = true, locked = true, debug = true, minimap = true, minimapAngle = true, edgeAlign = true,
-    startReminder = true, loginMessage = true, shieldAmounts = true }
+    startReminder = true, loginMessage = true, shieldAmounts = true, shareReminder = true }
 
 local function Serialize(v)
     local t = type(v)
@@ -713,6 +713,32 @@ function BT:UpdateMinimapButton()
 end
 
 ---------------------------------------------------------------------------
+-- Asking for shared data (/btf share): after a fight, never in one, at most once a week (account
+-- wide, BattleTextForeverDB.shareAskedAt), and only with SHARE_READY lines recorded and none shared
+-- this session. General -> "Ask me to share data" turns it off.
+---------------------------------------------------------------------------
+BT.SHARE_ASK_EVERY = 7 * 24 * 3600   -- seconds between the asks
+BT.SHARE_READY = 3000                -- recorded lines before asking
+-- test: show the line now, whatever the rules say, and leave the week's count alone (/btf share test)
+function BT:ShareReminder(test)
+    if test then
+        Print((L["you have %d combat lines recorded. Type %s to send them and help name spells right for your class. "
+            .. "(Turn this off: General -> Ask me to share data.)"]):format(self.recorded and #self.recorded or 0,
+            "|cffffd100/btf share|r"))
+        return
+    end
+    if not (self.db and self.db.shareReminder and self.db.debug) or type(BattleTextForeverDB) ~= "table" then return end
+    if self.sharedThisSession or not (self.recorded and #self.recorded >= self.SHARE_READY) then return end
+    local now = time and time()
+    if type(now) ~= "number" then return end
+    local asked = BattleTextForeverDB.shareAskedAt
+    if type(asked) == "number" and asked <= now and now - asked < self.SHARE_ASK_EVERY then return end
+    BattleTextForeverDB.shareAskedAt = now
+    Print((L["you have %d combat lines recorded. Type %s to send them and help name spells right for your class. "
+        .. "(Turn this off: General -> Ask me to share data.)"]):format(#self.recorded, "|cffffd100/btf share|r"))
+end
+
+---------------------------------------------------------------------------
 -- Slash commands
 ---------------------------------------------------------------------------
 local function Help()
@@ -723,9 +749,10 @@ local function Help()
     print("  |cffffd100/btf reset|r  " .. L["put the text areas back where they started"])
     print("  |cffffd100/btf resetall|r  " .. L["put every setting back to how it started"])
     print("  |cffffd100/btf on|r, |cffffd100/btf off|r  " .. L["turn the text on or off"])
-    print("  |cffffd100/btf debug|r  " .. L["record the combat lines the game sends; |cffffd100/btf copy|r shows them (for bug reports)"])
+    print("  |cffffd100/btf debug|r  " .. L["turn off (or back on) the recording of the combat lines the game sends; |cffffd100/btf copy|r shows them (for bug reports)"])
     print("  |cffffd100/btf mark|r " .. L["note"] .. "  " .. L["with debug on: puts a note in the recorded lines where something looked wrong"])
     print("  |cffffd100/btf report|r  " .. L["after a while with debug on: only what looks wrong, to send in one go"])
+    print("  |cffffd100/btf share|r  " .. L["pack the recorded combat lines into one string to paste on GitHub (helps name spells right)"])
     print("  |cffffd100/btf verify|r  " .. L["show the game's own combat lines beside what BattleText named (to check it)"])
     print("  |cffffd100/btf last|r  " .. L["your last fight, spell by spell"])
     print("  |cffffd100/btf check|r  " .. L["check the spells, texts and icons BattleText uses against this game"])
@@ -761,7 +788,8 @@ SlashCmdList.BATTLETEXTFOREVER = function(msg)
     elseif cmd == "debug" then
         BT.db.debug = not BT.db.debug
         if BT.db.debug then BT.recorded = {} end
-        Print(BT.db.debug and L["debug on. Play for a while, then type /btf report to see what looked wrong (or /btf copy for everything)."] or L["debug off."])
+        Print(BT.db.debug and L["recording the combat lines again. Play for a while, then /btf share to send them (or /btf report, /btf copy)."]
+            or L["recording off: /btf share, copy and report have nothing new. /btf debug turns it back on."])
     elseif cmd == "mark" then
         BT:Mark(msg:match("^%s*%S+%s*(.-)%s*$"))
     elseif cmd == "verify" then
@@ -770,6 +798,12 @@ SlashCmdList.BATTLETEXTFOREVER = function(msg)
         BT:OpenCopyWindow()
     elseif cmd == "report" then
         BT:OpenReport()
+    elseif cmd == "share" then
+        if msg:lower():match("^%s*share%s+test%s*$") then
+            BT:ShareReminder(true)   -- (the weekly line, to see it now)
+        else
+            BT:OpenShareData()
+        end
     elseif cmd == "check" then
         BT:CheckGameData()
     elseif cmd == "gear" then
@@ -851,12 +885,12 @@ events:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
         if BT.db.debug then BT:LoadDebugLog(BattleTextForeverDB.debugLog) end
         return
     elseif event == "PLAYER_LOGIN" then
-        -- /btf debug stays on through a /reload and a new login, its log kept in the saved settings
-        -- (written by the game at /reload, logout and exit), so a session can be read from the
-        -- SavedVariables file with no /btf copy. Each start is marked with the date and the clock.
+        -- The recording (on unless /btf debug turned it off) goes on through a /reload and a new login,
+        -- its log kept in the saved settings (written by the game at /reload, logout and exit), so a
+        -- session can be read from the SavedVariables file with no /btf copy. Each start is marked
+        -- with the date and the clock.
         if BT.db.debug then
             BT:Record(("SESSION %s clock %.3f"):format(date and date("%Y-%m-%d %H:%M:%S") or "?", GetTime()))
-            Print(L["debug is still on: its log is saved when you /reload or log out (/btf debug turns it off)."])
         end
         BT:AddSharedFonts()   -- (other addons have loaded by now)
         Parser:Init()
@@ -968,6 +1002,7 @@ events:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
         BT:ApplyBlizzardText()
         BT:ApplyFriendPlates()   -- (logged in during a fight: nameplate settings wait for it to end)
         BT:ScanItemShields()   -- (gear changed in the fight is read now)
+        BT:ShareReminder()
     elseif event == "UPDATE_STEALTH" then
         BT:UpdateStealthSign()
     elseif event == "CVAR_UPDATE" then

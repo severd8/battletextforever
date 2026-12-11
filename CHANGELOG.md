@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.65.0
+
+- **New: `/btf share`, to help make spell names right for your class.** BattleText now quietly keeps your last 20,000 combat lines (as `/btf debug` did, saved through reloads and logouts). After playing a while, type `/btf share`: it packs them into one string to copy. Paste it in a **Share data** issue on GitHub (the link is in chat). Real play from classes and specs the author doesn't play is what fixes wrong or missing names fastest. If you also typed `/combatlog`, the form says how to add the game's own log file. The lines only hold the names of mobs and players near you, never anything about your account.
+- **`/btf debug` is now the off switch.** Recording is on to start with, also for existing players. Type `/btf debug` to stop it (and clear the saved lines), and again to turn it back on.
+- **A gentle reminder.** At most once a week, after a fight and only once you've played enough to have something to share, a line in chat asks if you'd send your lines. Turn it off on the General tab: **Ask me to share data**.
+
 ## 1.64.1
 
 - **Mithril and Thorium Shield Spikes are named.** When you block, the spike on your shield hits back. Only the Iron Shield Spike was known, so a Mithril or Thorium spike's hit showed as a plain white hit with your weapon's icon. It now shows as "Mithril Shield Spike" or "Thorium Shield Spike", like your other damage shields (GitHub #85).

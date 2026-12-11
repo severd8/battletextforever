@@ -345,6 +345,9 @@ local function BuildGeneral(p, refs)
         L["If BattleText couldn't start by itself, a line in chat after your first fight says to click Start BattleText."])
     Setting(card, L["Login message"], 12, -108, "loginMessage",
         L["\"BattleText Forever loaded. Type /btf for options.\" in chat when you log in or /reload."])
+    Setting(card, L["Ask me to share data"], COL2, -108, "shareReminder",
+        L["At most once a week, after a fight, a line in chat asks you to send your recorded combat lines "
+        .. "with /btf share. They help name spells right for your class."])
     local own = T.LabeledSwitch(card, L["Settings for this character only"], COL2, -82)
     own:SetScript("OnClick", function(self)
         BT:SetOwnSettings(not self:IsOn())
@@ -1657,6 +1660,151 @@ function BT:OpenReport()
     for i, line in ipairs(lines) do lines[i] = self.Str(line) or "(a line with a hidden value)" end
     self:ShowTextWindow(L["Report: press Ctrl+C to copy, then paste into your report"],
         (table.concat(lines, "\n"):gsub("|", "||")), #lines)
+end
+
+-- /btf share: the lines /btf debug recorded, packed into one string to paste into a "Share data"
+-- issue on GitHub (like Questie's trace export). The text (a few header lines about the game and
+-- the character, then the recorded lines as /btf copy has them) is compressed and encoded by the
+-- game (C_EncodingUtil, Gethe forever EncodingUtilDocumentation) and wrapped in a versioned
+-- header and footer: "!BattleText:1!" ... "!End:BattleText:1!". A GitHub issue's text can't pass
+-- 65,536 letters, so only the newest lines that fit in BT.SHARE_MOST are kept, starting at a
+-- pause between fights when there is one. tests/tools/decode_share.py unpacks it.
+BT.SHARE_VERSION = 1
+BT.SHARE_MOST = 60000     -- letters in the whole string (room left for the issue form's own text)
+BT.SHARE_WIDTH = 80       -- letters a row (the encoded text is split into rows, so the box can wrap it)
+BT.SHARE_PAUSE = 8        -- seconds without a line: a pause between fights, where the kept lines may start
+BT.SHARE_URL = "https://github.com/severd8/battletextforever/issues/new?template=share_data.yml"
+
+-- The header: what the lines can't tell (the version, the game's language, your class and level).
+-- No character or realm name.
+function BT:ShareHeader(total, kept)
+    -- (a hidden or missing answer is left out)
+    local function plain(v)
+        return self.Str(v) or (self.Num(v) and tostring(self.Num(v))) or nil
+    end
+    local function ask(f, ...)
+        local ok, a, b = pcall(f, ...)
+        if not ok then return nil end
+        return plain(a), plain(b)
+    end
+    local get = C_AddOns and C_AddOns.GetAddOnMetadata
+    local version = get and ask(get, ADDON, "Version")
+    if not version or version:find("@", 1, true) then version = "dev" end
+    local build = GetBuildInfo and select(2, ask(GetBuildInfo)) or "?"
+    local _, class = ask(UnitClass, "player")
+    local _, race = ask(UnitRace, "player")
+    local level = UnitLevel and ask(UnitLevel, "player")
+    local filter = "?"
+    if self.LogFilters then
+        local ok, mine, current, name = pcall(self.LogFilters, self)
+        if ok and mine then filter = mine == current and "My actions" or tostring(self.Str(name) or "?") end
+    end
+    return {
+        "# BattleText share " .. self.SHARE_VERSION,
+        "# version " .. tostring(version) .. ", build " .. tostring(build or "?") .. ", language "
+            .. tostring(GetLocale and GetLocale() or "?"),
+        "# " .. tostring(class or "?") .. " level " .. tostring(level or "?") .. " " .. tostring(race or "?")
+            .. (IsInGroup and IsInGroup() and ", in a group" or ""),
+        "# Combat Log filter: " .. filter,
+        ("# %d of %d lines%s"):format(kept, total, date and (", " .. date("%Y-%m-%d %H:%M")) or ""),
+    }
+end
+
+-- Compressed (zlib: its checksum finds a paste that was cut short) and in base64; nil if this
+-- game can't
+local function Pack(text)
+    local E = C_EncodingUtil
+    if not (E and E.CompressString and E.EncodeBase64) then return nil end
+    local method = Enum and Enum.CompressionMethod and Enum.CompressionMethod.Zlib or 1
+    local level = Enum and Enum.CompressionLevel and Enum.CompressionLevel.OptimizeForSize or 2
+    local ok, packed = pcall(E.CompressString, text, method, level)
+    if not ok or type(packed) ~= "string" then return nil end
+    local ok2, encoded = pcall(E.EncodeBase64, packed)
+    if not ok2 or type(encoded) ~= "string" then return nil end
+    return encoded
+end
+
+-- The share string for the recorded lines (newest first to keep), and how many lines are in it.
+-- nil, reason when there's nothing to pack or this game can't.
+function BT:BuildShare(list)
+    list = list or self.recorded or {}
+    local lines = {}
+    for _, line in ipairs(list) do
+        local s = self.Str(line)
+        if s then lines[#lines + 1] = s end
+    end
+    if #lines == 0 then return nil, "empty" end
+    local head, tail = ("!BattleText:%d!"):format(self.SHARE_VERSION), ("!End:BattleText:%d!"):format(self.SHARE_VERSION)
+    local width = self.SHARE_WIDTH
+    -- The full string's length for an encoded text: header, rows with their line breaks, footer
+    local function Size(encoded)
+        return #head + #tail + #encoded + 2 * math.ceil(#encoded / width)
+    end
+    local function Encode(first)
+        local text = table.concat(self:ShareHeader(#lines, #lines - first + 1), "\n") .. "\n"
+            .. table.concat(lines, "\n", first) .. "\n"
+        return Pack(text)
+    end
+    local first = 1
+    local encoded = Encode(first)
+    if not encoded then return nil, "unsupported" end
+    -- Too long: keep fewer of the oldest lines, by how much too long it was, until it fits
+    for _ = 1, 12 do
+        local size = Size(encoded)
+        if size <= self.SHARE_MOST then break end
+        local count = #lines - first + 1
+        local keep = math.floor(count * (self.SHARE_MOST / size) * 0.97)
+        if keep >= count then keep = count - 1 end
+        if keep < 1 then return nil, "too long" end
+        first = #lines - keep + 1
+        encoded = Encode(first)
+    end
+    if Size(encoded) > self.SHARE_MOST then return nil, "too long" end
+    -- Cut: start at the first pause between fights in the first third of what's kept (cutting
+    -- there only makes it shorter), so the first fight isn't missing its start
+    if first > 1 then
+        local function TimeOf(s) return tonumber(s:match("^%s*(%d+%.%d+)  ")) end
+        local stop = first + math.floor((#lines - first) / 3)
+        local prev = TimeOf(lines[first])
+        for i = first + 1, stop do
+            local t = TimeOf(lines[i])
+            if t and prev then
+                local gap = t - prev
+                if gap < 0 then gap = gap + 1000 end   -- (the times wrap at 1000)
+                if gap >= self.SHARE_PAUSE then
+                    first = i
+                    encoded = Encode(first)
+                    break
+                end
+            end
+            prev = t or prev
+        end
+    end
+    local out = { head }
+    for i = 1, #encoded, width do out[#out + 1] = encoded:sub(i, i + width - 1) end
+    out[#out + 1] = tail
+    return table.concat(out, "\n"), #lines - first + 1, #lines
+end
+
+function BT:OpenShareData()
+    if not (self.recorded and #self.recorded > 0) then
+        self:ShowTextWindow(L["Share data"], self.db.debug
+            and L["Nothing recorded yet. Play as usual for a while (with your Combat Log tab on \"My actions\"), then /btf share."]
+            or L["Recording is off. Type /btf debug to turn it on, play as usual for a while, then /btf share."], 2)
+        return
+    end
+    local text, kept, total = self:BuildShare()
+    if not text then
+        Print(kept == "unsupported" and L["this game can't pack the lines. Use /btf copy instead."]
+            or L["couldn't pack the lines. Use /btf copy instead."])
+        return
+    end
+    self.sharedThisSession = true
+    local rows = 1
+    for _ in text:gmatch("\n") do rows = rows + 1 end
+    self:ShowTextWindow(L["Share data: press Ctrl+C to copy, then paste it on GitHub (link in chat)"], text, rows)
+    Print((L["%d of your %d recorded lines are packed. Paste them in a \"Share data\" issue: %s"])
+        :format(kept, total, "|cffffd100" .. self.SHARE_URL .. "|r"))
 end
 
 -- mode: "export" (your settings, to copy) or "import" (paste, then click Import)

@@ -180,9 +180,10 @@ local DEFAULTS = {
     minimap = true,
     startReminder = true,   -- a line in chat after logging in, while Start hasn't been clicked
     loginMessage = true,    -- "BattleText Forever loaded. Type /btf for options." in chat at login
+    shareReminder = true,   -- now and then a line in chat asks for /btf share data (ShareReminder)
     minimapAngle = 215,
     edgeAlign = true,       -- the areas' places are for lines that start at the box's edge (1.43.0)
-    debug = false,
+    debug = true,           -- the last combat lines kept (and saved) for /btf share, copy and report (1.65.0)
     areas = {
         -- (the side boxes' inner edges at 230 from the middle, where their lines start)
         incoming = { x = -305, y = 20 },
@@ -351,6 +352,12 @@ function BT:MoveOldSettings(db)
     -- they were (an empty table is a new install, before FillDefaults: checked first,
     -- as the lines below write to it)
     if db.critsAbove == nil and next(db) ~= nil then db.critsAbove = false end
+    -- The combat lines are recorded all the time since 1.65.0 (for /btf share): a save from before
+    -- has debug false from the old default, so it's turned on once (/btf debug turns it off)
+    if db.recordAlways == nil then
+        if next(db) ~= nil then db.debug = true end
+        db.recordAlways = true
+    end
     -- "Own area for heals" off (until 1.16.0): heals went with damage
     if db.healArea == false then
         db.routeOutHeals = db.routeOutHeals or "outgoing"

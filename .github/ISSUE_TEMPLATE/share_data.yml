@@ -1,0 +1,54 @@
+name: Share data
+description: Send your recorded combat lines so spells get named right for your class
+title: "[Data] "
+labels: ["data"]
+assignees: ["severd8"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping! Your lines show exactly what the game sends while you play, so spells get named right for classes the author doesn't play.
+
+        1. Set your Combat Log tab to **My actions** (the buttons at the top of the Combat Log tab).
+        2. Type `/btf debug` and play as usual: questing, a dungeon, anything with fights.
+        3. Type `/btf share`. Press Ctrl+C in the window that opens and paste it below.
+        4. Type `/btf debug` again when you're done, to stop recording.
+
+        The lines hold the names of the mobs and players around you, nothing else about your account.
+  - type: textarea
+    id: data
+    attributes:
+      label: Your data
+      description: "Paste everything from !BattleText:1! to !End:BattleText:1!"
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: class
+    attributes:
+      label: Your class
+      options: [Druid, Hunter, Mage, Paladin, Priest, Rogue, Shaman, Warlock, Warrior]
+    validations:
+      required: true
+  - type: input
+    id: spec
+    attributes:
+      label: What did you play?
+      description: Your spec or main spells, and where (solo, a group, a dungeon).
+      placeholder: Feral, solo questing
+  - type: textarea
+    id: combatlog
+    attributes:
+      label: The game's combat log file (optional, very helpful)
+      description: |
+        It holds the game's own name for every hit, so it shows exactly what BattleText got right or wrong.
+
+        1. Type `/combatlog` before you play.
+        2. Type `/combatlog` again when you're done (the game only finishes the file then).
+        3. In your World of Warcraft folder open `_forever_\Logs`, right-click the newest `WoWCombatLog` file, Send to, Compressed (zipped) folder.
+        4. Drag the zip file into this box (up to 25 MB). It holds the names of the characters near you.
+  - type: textarea
+    id: wrong
+    attributes:
+      label: Anything that looked wrong?
+      description: Optional. A spell shown with the wrong name, or not shown at all. `/btf mark` while playing puts a note in the lines right where it happened.

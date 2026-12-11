@@ -6406,7 +6406,7 @@ for _, f in ipairs(ALL_FRAMES) do
         end
     end
 end
-assertEq(switches, 75, "the switches are there (Show Windfury hits separately, GitHub #89; Low health and Low mana on both Incoming and Sounds, 1.58.0; Show pet name and Pet in its own color, 1.59.0; Show hit notes, GitHub #82)")
+assertEq(switches, 76, "the switches are there (Ask me to share data, 1.65.0; Show Windfury hits separately, GitHub #89; Low health and Low mana on both Incoming and Sounds, 1.58.0; Show pet name and Pet in its own color, 1.59.0; Show hit notes, GitHub #82)")
 do   -- The two copies of a switch show the same setting
     local copies = {}
     for _, f in ipairs(ALL_FRAMES) do
@@ -12806,6 +12806,170 @@ step("Auto Shot names only a hit with the shot's line (lines coloured by kind, 2
     BT:ReadKindPalette()
     assertEq(BT:FlightFor(h) ~= nil, true, "lines not coloured: as before")
     BT.flying, BT.shotLineAt, STATE.unit.shotMob = nil, nil, nil
+    clear()
+end)()
+
+step("/btf share: the recorded lines packed into one string for a Share data issue (1.65.0)");
+(function()
+    local E = C_EncodingUtil
+    local function Unpack(share)
+        local body = share:match("^!BattleText:1!\n(.-)\n!End:BattleText:1!$")
+        assert(body, "header and footer: " .. share:sub(1, 40))
+        return E.DecompressString(E.DecodeBase64(body)), body
+    end
+    local debugWas, recordedWas = BT.db.debug, BT.recorded
+    local classWas, levelWas = STATE.class, STATE.level
+    STATE.class, STATE.level = "DRUID", 20
+    BT.db.debug = true
+    -- A short session: everything fits
+    BT.recorded = { " 100.000  CAST 5221 Shred", " 100.250  UNIT_COMBAT target WOUND  (hidden amount) school 1",
+        "   100.250    target (hidden amount): cast of Shred" }
+    local share, kept, total = BT:BuildShare()
+    assertEq(kept, 3, "every line kept")
+    assertEq(total, 3, "of three")
+    local text, body = Unpack(share)
+    for row in body:gmatch("[^\n]+") do assert(#row <= BT.SHARE_WIDTH, "rows of at most 80 letters") end
+    assert(text:find("^# BattleText share 1\n"), "the text starts with its own header")
+    assert(text:find("# DRUID level 20", 1, true), "your class and level")
+    assert(text:find("language enUS", 1, true), "the game's language")
+    assert(text:find("# Combat Log filter: ", 1, true), "the Combat Log filter")
+    assert(text:find("# 3 of 3 lines", 1, true), "how many lines")
+    local header = text:match("^(.-)\n%s*%d+%.%d+  ")
+    assert(header and not header:find(UnitName("player"), 1, true), "no character name")
+    assert(text:find(" 100.000  CAST 5221 Shred\n 100.250  UNIT_COMBAT", 1, true), "then the lines as /btf copy has them")
+    assert(text:find("cast of Shred\n$"), "the newest last")
+    -- A long session: only the newest lines that fit, from a pause between fights
+    local long = {}
+    local t = 0
+    for i = 1, 4000 do
+        t = t + (i == 3500 and 12 or 0.05)   -- (a 12s pause before line 3500)
+        long[i] = ("%8.3f  UNIT_COMBAT nameplate%d WOUND  (hidden amount) school 1 line %d"):format(t % 1000, i % 5, i)
+    end
+    BT.recorded = long
+    share, kept, total = BT:BuildShare()
+    assertEq(total, 4000, "all 4000 lines looked at")
+    assert(#share <= BT.SHARE_MOST, "the string fits a GitHub issue: " .. #share)
+    assert(kept < 4000 and kept > 300, "fewer lines kept: " .. tostring(kept))
+    text = Unpack(share)
+    assert(text:find("line 4000\n$"), "the newest line is in")
+    assertEq(kept, 4000 - 3500 + 1, "it starts right after the pause")
+    assert(text:find("# DRUID", 1, true) and text:find("\n%s*%d+%.%d+  UNIT_COMBAT nameplate%d WOUND  %(hidden amount%) school 1 line 3500\n"),
+        "with the line after the pause first")
+    assert(text:find(("# %d of 4000 lines"):format(kept), 1, true), "and the header says how many")
+    -- Mutation guard: the size really is checked
+    local most = BT.SHARE_MOST
+    BT.SHARE_MOST = 5000
+    share = BT:BuildShare()
+    assert(#share <= 5000, "a smaller limit is kept too: " .. #share)
+    BT.SHARE_MOST = most
+    -- The decoder tool reads it back (when Python is here)
+    local py = io.popen("python3 -c 'import zlib' 2>/dev/null && echo yes")
+    local hasPy = py and py:read("*a"):find("yes")
+    if py then py:close() end
+    if hasPy then
+        BT.recorded = { " 200.000  CAST 1079 Rip", " 200.010  hidden  ||Ky7||k" }
+        share = BT:BuildShare()
+        local path = os.tmpname()
+        local f = assert(io.open(path, "w"))
+        f:write("### Your data\n\n```text\n" .. share .. "\n```\n\n### Your class\n\nDruid\n")
+        f:close()
+        local p = io.popen("python3 " .. ADDON_DIR .. "/tests/tools/decode_share.py " .. path)
+        local out = p:read("*a")
+        p:close()
+        os.remove(path)
+        assert(out:find("^# BattleText share 1\n"), "decode_share.py unpacks an issue's text: " .. out:sub(1, 60))
+        assert(out:find(" 200.000  CAST 1079 Rip\n 200.010  hidden  ||Ky7||k\n", 1, true), "line for line")
+    else
+        print("(no python3: decode_share.py not checked)")
+    end
+    -- /btf share opens it to copy, and says where to paste it
+    BT.recorded = { " 300.000  CAST 5221 Shred" }
+    local said = #LOG
+    SlashCmdList.BATTLETEXTFOREVER("share")
+    assertEq(BT.copyWindow:IsShown(), true, "/btf share opens the window")
+    assert(BT.copyWindow.edit:GetText():find("^!BattleText:1!\n"), "with the string in it")
+    assert(LOG[#LOG] and #LOG > said and LOG[#LOG]:find("issues/new?template=share_data.yml", 1, true), "the link in chat")
+    BT.copyWindow:Hide()
+    -- Nothing recorded, or a game that can't pack: says so, no error
+    BT.recorded = {}
+    SlashCmdList.BATTLETEXTFOREVER("share")
+    assert(BT.copyWindow.edit:GetText():find("Nothing recorded yet", 1, true), "nothing recorded yet")
+    BT.db.debug = false
+    SlashCmdList.BATTLETEXTFOREVER("share")
+    assert(BT.copyWindow.edit:GetText():find("Recording is off", 1, true), "recording turned off")
+    BT.copyWindow:Hide()
+    BT.db.debug = true
+    local compress = E.CompressString
+    E.CompressString = nil
+    BT.recorded = { " 300.000  CAST 5221 Shred" }
+    said = #LOG
+    SlashCmdList.BATTLETEXTFOREVER("share")
+    assert(#LOG > said and LOG[#LOG]:find("can't pack", 1, true), "a game without C_EncodingUtil: a line in chat")
+    E.CompressString = compress
+
+    -- The issue form the link opens
+    local form = read_file(ADDON_DIR .. "/.github/ISSUE_TEMPLATE/share_data.yml")
+    assert(BT.SHARE_URL:find("template=share_data.yml$"), "the link names the form")
+    assert(form:find("name: Share data", 1, true) and form:find("render: text", 1, true), "the form has a box for the data")
+
+    -- Asked for, after a fight: once a week at most, only with enough lines, and the switch turns it off
+    local lines = {}
+    for i = 1, BT.SHARE_READY do lines[i] = (" %7.3f  SWING 0"):format(i % 1000) end
+    BT.recorded = lines
+    BT.sharedThisSession = nil
+    BattleTextForeverDB.shareAskedAt = nil
+    STATE.clock = 1765400000
+    local function asked()
+        local before = #LOG
+        fire("PLAYER_REGEN_ENABLED")
+        for i = before + 1, #LOG do
+            if LOG[i]:find("combat lines recorded", 1, true) then return true end
+        end
+        return false
+    end
+    BT.recorded = { " 1.000  SWING 0" }
+    assertEq(asked(), false, "not with only a few lines")
+    BT.recorded = lines
+    assertEq(asked(), true, "asked after a fight with enough lines")
+    assertEq(asked(), false, "not again after the next fight")
+    STATE.clock = STATE.clock + 6 * 24 * 3600
+    assertEq(asked(), false, "nor six days later")
+    STATE.clock = STATE.clock + 24 * 3600
+    assertEq(asked(), true, "a week later, again")
+    STATE.clock = STATE.clock + 8 * 24 * 3600
+    BT.db.shareReminder = false
+    assertEq(asked(), false, "never with Ask me to share data off")
+    BT.db.shareReminder = true
+    BT.sharedThisSession = true
+    assertEq(asked(), false, "nor after you shared this session")
+    BT.sharedThisSession = nil
+    BT.db.debug = false
+    assertEq(asked(), false, "nor with recording off")
+    BT.db.debug = true
+    -- /btf share test: the line now, the week's count untouched
+    local askedAt = BattleTextForeverDB.shareAskedAt
+    said = #LOG
+    SlashCmdList.BATTLETEXTFOREVER("share test")
+    assert(#LOG > said and LOG[#LOG]:find("combat lines recorded", 1, true), "/btf share test shows the line")
+    assertEq(BattleTextForeverDB.shareAskedAt, askedAt, "and doesn't count as this week's")
+    assertEq(BT.copyWindow:IsShown(), false, "(and doesn't open the share window)")
+    STATE.clock = nil
+    assertEq(BT.db.shareReminder, true, "Ask me to share data is on to start with")
+    assertEq(ns.S.DEFAULTS.debug, true, "recording is on to start with")
+
+    -- Recording is on for saves from before 1.65.0 too (once: /btf debug can turn it off)
+    local old = { debug = false, fontSize = 20 }
+    BT:MoveOldSettings(old)
+    assertEq(old.debug, true, "an old save records")
+    old.debug = false
+    BT:MoveOldSettings(old)
+    assertEq(old.debug, false, "and stays off once turned off")
+    local fresh = {}
+    BT:MoveOldSettings(fresh)
+    assertEq(fresh.debug, nil, "a new install gets the default")
+    assertEq(fresh.critsAbove, nil, "(still a new install for Crits above their area)")
+    BT.db.debug, BT.recorded = debugWas, recordedWas
+    STATE.class, STATE.level = classWas, levelWas
     clear()
 end)()
 

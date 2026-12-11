@@ -45,7 +45,8 @@ Install it with the CurseForge app, or download the file and unzip it into your 
 | `/btf unlock` · `/btf lock` | Move or lock the text areas |
 | `/btf reset` | Put the text areas back |
 | `/btf last` | Your last fight, spell by spell |
-| `/btf debug` · `/btf report` · `/btf copy` | Record combat lines for a bug report, then copy what looked wrong (or everything) |
+| `/btf share` | Pack your recorded combat lines to send in a Share data issue on GitHub |
+| `/btf report` · `/btf copy` | Copy what looked wrong (or everything) for a bug report |
 
 ## Good to know
 
@@ -60,11 +61,11 @@ WoW: Forever doesn't let addons read the combat log, so BattleText reads what ha
 - **No numbers for your hits**: target what you're hitting, or turn on enemy nameplates.
 - **Numbers show twice**: turn on **Hide the game's own numbers** in the options.
 - **Start BattleText does nothing**: a chat addon like Chattynator hides the Combat Log tab it needs. Your hits still show; right-click the button to hide it.
-- **Something's missing or wrong**: type `/btf debug`, play for a while, then `/btf report` and add it to a bug report.
+- **Something's missing or wrong**: play for a while, then type `/btf share` and paste it in a [Share data](https://github.com/severd8/battletextforever/issues/new?template=share_data.yml) issue.
 
 ## Feedback and bug reports
 
-Found a bug or have an idea? Please [submit it on GitHub](https://github.com/severd8/battletextforever/issues/new/choose), or leave a comment here on CurseForge.
+Found a bug or have an idea? Please [submit it on GitHub](https://github.com/severd8/battletextforever/issues/new/choose), or leave a comment here on CurseForge. Want to help? Type `/btf share` after playing a while and paste it in a **Share data** issue: real play from every class makes the spell names right.
 
 ## Support the addon
 
