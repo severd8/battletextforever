@@ -1,0 +1,44 @@
+507.565  SENT 1238640 to ? (no name match, mouse not on a friend, target not a friend)
+ 507.565  CAST 1238640 Ghost Wolf
+ 515.125  SWING 0
+ 515.125  hidden  |Ky204|k color 0.702 0.702 0.702
+ 515.271  SENT 17364 to target [sent a name]
+ 515.271  CAST 17364 Stormstrike
+ 515.271  hidden  |Ky205|k color 0.702 0.702 0.702
+ 515.271  UNIT_COMBAT nameplate1 WOUND BLOCK_REDUCED (hidden amount) school 1
+ 515.271  UNIT_COMBAT target WOUND BLOCK_REDUCED (hidden amount) school 1: same hit, under another name
+ 515.271    nameplate1 (hidden amount): cast of Stormstrike
+ 515.370  hidden  |Ky206|k color 0.702 0.702 0.702
+ 515.370  hidden  |Ky207|k color 0.702 0.702 0.702
+ 515.696  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 515.761  UNIT_COMBAT nameplate1 WOUND CRITICAL (hidden amount) school 1
+ 515.761  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1: same hit, under another name
+ 515.761    nameplate1 (hidden amount): shown
+ 516.117  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 516.117  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 516.117    nameplate1 (hidden amount): shown
+ 516.804  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 516.804  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 516.804    nameplate1 (hidden amount): shown
+ 517.712  SWING 0
+ 517.712  hidden  |Ky208|k color 0.702 0.702 0.702
+ 517.712  hidden  |Ky209|k color 0.702 0.702 0.702
+ 517.712  hidden  |Ky210|k color 1.000 1.000 1.000
+ 517.712  hidden  |Ky211|k color 0.702 0.702 0.702
+ 518.005  PLATE GONE nameplate1 [dead yes, hit by you 1.20s ago]
+ 518.806  UNIT_COMBAT player DODGE  (hidden amount) school 1
+ 519.736  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 519.736  hidden  |Ky4|k color 0.702 0.702 0.702
+ 519.736    player heal: no cast of yours with it
+ 521.750  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 521.750  hidden  |Ky4|k color 0.702 0.702 0.702
+ 521.750    player heal: named Thrill of Adventure
+ 523.778  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 523.778  hidden  |Ky84|k color 0.702 0.702 0.702
+ 523.778    player heal: named Thrill of Adventure
+ 525.703  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 525.703  hidden  |Ky212|k color 0.702 0.702 0.702
+ 525.703    player heal: named Thrill of Adventure
+ 527.779  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 527.779  hidden  |Ky84|k color 0.702 0.702 0.702
+ 527.779    player heal: named Thrill of Adventure

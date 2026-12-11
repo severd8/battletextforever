@@ -492,17 +492,37 @@ end
 function BT:CheckKill(unit, now)
     local key = UnitKey(unit)
     local w = key and self.killWatch and self.killWatch[key]
-    if not w or w.dead or not w.hit or not w.mine or not self.db.enabled then return end
-    if now - w.hit > KILL_GAP or now - w.mine > KILL_FOUGHT then return end
+    if not w or w.dead or not w.mine or not self.db.enabled then return end
+    if now - w.mine > KILL_FOUGHT then return end
+    local hitNear = w.hit ~= nil and now - w.hit <= KILL_GAP
+    local swing = not hitNear and self:KillingSwing(unit, now)
+    if not (hitNear or swing) then return end
     if not Flag(UnitIsDead, unit) or self:InGroup() then return end
     w.dead = now
     if self.db.debug then
-        self:Record(("KILL %s (last hit %.2fs before, yours %.2fs before)"):format(unit, now - w.hit, now - w.mine))
+        if swing then
+            self:Record(("KILL %s (your swing %.2fs before, yours %.2fs before)"):format(unit, now - swing, now - w.mine))
+        else
+            self:Record(("KILL %s (last hit %.2fs before, yours %.2fs before)"):format(unit, now - w.hit, now - w.mine))
+        end
     end
     self:YourKill(now)
     self:NoteThrillKill(now, false)
     -- (Victory Rush opens with the kill: look whether it can be used now, GitHub #83)
     self:CheckUsable()
+end
+
+-- A killing auto attack (GitHub #94): a swing's UNIT_COMBAT comes about 0.4s after its PLAYER_SWING,
+-- but a mob's nameplate goes 0.2-0.3s after it dies, so the killing swing's hit never arrives
+-- (518.005 in the reporter's shaman log: swing at 517.712, no hit; 103.067 in real_fight22: swing
+-- at 102.868 with its line and the kill line, no hit). The kill check saw no hit near the death and
+-- stayed quiet. A melee swing of yours (not a shot) at your target, within KILL_GAP of it reading
+-- dead, is that hit. Gives the swing's time, or nil.
+function BT:KillingSwing(unit, now)
+    local at = self.meleeAt
+    if not at or at ~= self.swungAt or now < at or now - at > KILL_GAP then return nil end
+    if not Flag(UnitIsUnit, unit, "target") then return nil end
+    return at
 end
 
 -- The kill sound and "Killing blow!" (from the kill check above, or a readable PARTY_KILL line:
@@ -1514,12 +1534,17 @@ end
 -- (the item link's second field), in any language. Named after the spell the game's line names.
 -- Aegis of the Scarlet Commander: "Equip: Deals 13 to 15 Holy damage every time you block."
 -- (/btf gear, GitHub #92); Iron Shield Spike (item 6042) puts enchant 43 on the shield (Wowhead
--- Forever, its spell 7216: "Enchant Item: (43)"), its hit is spell 9784, Physical.
+-- Forever, its spell 7216: "Enchant Item: (43)"), its hit is spell 9784, Physical. Mithril Shield
+-- Spike (item 7967, its spell 9781 puts enchant 463 on, "Mithril Spike (16-20)") hits with spell 9782,
+-- Thorium Shield Spike (item 12645, enchant 1704, "Thorium Spike (20-30)") with 16624, both Physical
+-- (GitHub #85; the enchant and spell IDs as the Forever sims and item databases list them).
 local BLOCK_ITEMS = {
     [7726] = { id = 1293539, name = "Scarlet Retribution", school = 2 },
 }
 local BLOCK_ENCHANTS = {
     [43] = { id = 9784, name = "Iron Shield Spike", school = 1 },
+    [463] = { id = 9782, name = "Mithril Shield Spike", school = 1 },
+    [1704] = { id = 16624, name = "Thorium Shield Spike", school = 1 },
 }
 local function BlockShield(known)
     return { id = known.id, name = SpellName(known.id) or known.name, school = known.school, block = true }

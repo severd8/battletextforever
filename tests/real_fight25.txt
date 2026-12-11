@@ -1,0 +1,125 @@
+ 170.866  SENT 2687 to ? (no name match, mouse not on a friend, target not a friend)
+ 170.866  CAST 2687 Bloodrage
+ 171.260  SENT 2565 to ? (no name match, mouse not on a friend, target not a friend)
+ 171.260  CAST 2565 Shield Block
+ 175.610  SWING 0
+ 175.610  hidden  |Ky4309|k color 0.851 0.851 0.851 (swing)
+ 176.276  UNIT_COMBAT player DODGE  (hidden amount) school 1
+ 177.273  SWING 0
+ 177.273  hidden  |Ky4310|k color 0.851 0.851 0.851 (swing)
+ 177.337  UNIT_COMBAT player MISS  (hidden amount) school 1
+ 177.590  UNIT_COMBAT target WOUND  (hidden amount) school 1
+ 177.590    target (hidden amount): shown
+ 178.284  UNIT_COMBAT player WOUND  (hidden amount) school 4
+ 178.372  SENT 2565 to ? (no name match, mouse not on a friend, target not a friend)
+ 178.372  CAST 2565 Shield Block
+ 179.081  SWING 0
+ 179.081  hidden  |Ky4311|k color 0.851 0.851 0.851 (swing)
+ 179.362  UNIT_COMBAT player DODGE  (hidden amount) school 1
+ 179.395  UNIT_COMBAT target WOUND  (hidden amount) school 1
+ 179.395    target (hidden amount): shown
+ 179.566  UNIT_COMBAT player MISS  (hidden amount) school 1
+ 180.836  SWING 0
+ 180.836  hidden  |Ky4312|k color 0.851 0.851 0.851 (swing)
+ 180.836  hidden  |Ky4313|k color 1.000 1.000 1.000 (kill)
+ 181.202  UNIT_COMBAT player MISS  (hidden amount) school 1
+ 181.330  KILL softinteract (last hit 0.00s before, yours 1.94s before)
+ 181.330  SOUND UI_LEGENDARY_LOOT_TOAST (63971) at 100%: the game plays it at ?
+ 181.330  UNIT_COMBAT softinteract WOUND  (hidden amount) school 1
+ 181.330    DEATH softinteract [dead yes, hit by you 1.94s ago]
+ 181.330    softinteract (hidden amount): shown
+ 182.625  SWING 0
+ 182.625  hidden  |Ky4309|k color 0.851 0.851 0.851 (swing)
+ 183.114  UNIT_COMBAT target WOUND  (hidden amount) school 1
+ 183.114    target (hidden amount): shown
+ 183.219  UNIT_COMBAT player MISS  (hidden amount) school 1
+ 183.421  SENT 2565 to ? (no name match, mouse not on a friend, target not a friend)
+ 183.421  CAST 2565 Shield Block
+ 183.555  SENT 2565 to ? (no name match, mouse not on a friend, target not a friend)
+ 184.163  UNIT_COMBAT player MISS  (hidden amount) school 1
+ 184.363  SWING 0
+ 184.363  hidden  |Ky4309|k color 0.851 0.851 0.851 (swing)
+ 184.853  UNIT_COMBAT target WOUND  (hidden amount) school 1
+ 184.853    target (hidden amount): shown
+ 186.094  UNIT_COMBAT player MISS  (hidden amount) school 1
+ 186.104  SWING 0
+ 186.104  hidden  |Ky4314|k color 0.851 0.851 0.851 (swing)
+ 186.104  hidden  |Ky4315|k color 1.000 1.000 1.000 (kill)
+ 186.104  hidden  |Ky4316|k color 1.000 0.851 0.251 (direct)
+ 186.104  UNIT_COMBAT target WOUND  (hidden amount) school 1
+ 186.104    target (hidden amount): shown
+ 186.174  KILL target (last hit 0.00s before, yours 0.07s before)
+ 186.174  SOUND UI_LEGENDARY_LOOT_TOAST (63971) at 100%: the game plays it at ?
+ 186.174  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1
+ 186.174    DEATH target [dead yes, hit by you 0.07s ago]
+ 186.189  SOUND UI_PROFESSION_CRAFTING_RESULT_CRIT (208810) at 100%: the game plays it at ?
+ 186.174    target (hidden amount): shown
+ 187.601  UNIT_COMBAT player BLOCK BLOCK (hidden amount) school 1
+ 188.666  hidden  |Ky4317|k color 1.000 0.851 0.251 (direct)
+ 188.666  UNIT_COMBAT target WOUND  (hidden amount) school 1
+ 188.666  UNIT_COMBAT softenemy WOUND  (hidden amount) school 1: same hit, under another name
+ 188.666    target (hidden amount): shown
+ 188.873  SENT 2565 to ? (no name match, mouse not on a friend, target not a friend)
+ 188.873  CAST 2565 Shield Block
+ 188.961  UNIT_COMBAT player BLOCK BLOCK (hidden amount) school 1
+ 189.395  UNIT_COMBAT player MISS  (hidden amount) school 1
+ 190.683  hidden  |Ky4318|k color 1.000 0.851 0.251 (direct)
+ 190.683  UNIT_COMBAT target WOUND  (hidden amount) school 1
+ 190.683  UNIT_COMBAT softenemy WOUND  (hidden amount) school 1: same hit, under another name
+ 190.683    target (hidden amount): shown
+ 191.348  UNIT_COMBAT player BLOCK BLOCK (hidden amount) school 1
+ 192.143  UNIT_COMBAT player MISS  (hidden amount) school 1
+ 192.708  hidden  |Ky4319|k color 1.000 0.851 0.251 (direct)
+ 192.708  UNIT_COMBAT target WOUND  (hidden amount) school 1
+ 192.708  UNIT_COMBAT softenemy WOUND  (hidden amount) school 1: same hit, under another name
+ 192.708    target (hidden amount): shown
+ 193.376  UNIT_COMBAT player BLOCK BLOCK (hidden amount) school 1
+ 193.852  SENT 2565 to ? (no name match, mouse not on a friend, target not a friend)
+ 193.852  CAST 2565 Shield Block
+ 193.960  SENT 2565 to ? (no name match, mouse not on a friend, target not a friend)
+ 194.711  hidden  |Ky4319|k color 1.000 0.851 0.251 (direct)
+ 194.711  UNIT_COMBAT target WOUND  (hidden amount) school 1
+ 194.711  UNIT_COMBAT softenemy WOUND  (hidden amount) school 1: same hit, under another name
+ 194.711    target (hidden amount): shown
+ 194.955  UNIT_COMBAT player MISS  (hidden amount) school 1
+ 195.377  UNIT_COMBAT player BLOCK BLOCK (hidden amount) school 1
+ 196.718  hidden  |Ky4319|k color 1.000 0.851 0.251 (direct)
+ 196.718  UNIT_COMBAT target WOUND  (hidden amount) school 1
+ 196.718  UNIT_COMBAT softenemy WOUND  (hidden amount) school 1: same hit, under another name
+ 196.718    target (hidden amount): shown
+ 197.384  UNIT_COMBAT player BLOCK BLOCK (hidden amount) school 1
+ 197.805  UNIT_COMBAT player MISS  (hidden amount) school 1
+ 198.834  SENT 2565 to ? (no name match, mouse not on a friend, target not a friend)
+ 198.834  CAST 2565 Shield Block
+ 198.834  SENT 2565 to ? (no name match, mouse not on a friend, target not a friend)
+ 199.390  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 201.389  UNIT_COMBAT player DODGE  (hidden amount) school 1
+ 202.741  hidden  |Ky4320|k color 1.000 0.851 0.251 (direct)
+ 202.741  UNIT_COMBAT target WOUND  (hidden amount) school 1
+ 202.741  UNIT_COMBAT softenemy WOUND  (hidden amount) school 1: same hit, under another name
+ 202.741    target (hidden amount): shown
+ 203.403  UNIT_COMBAT player BLOCK BLOCK (hidden amount) school 1
+ 203.814  SENT 2565 to ? (no name match, mouse not on a friend, target not a friend)
+ 203.814  CAST 2565 Shield Block
+ 205.398  UNIT_COMBAT player MISS  (hidden amount) school 1
+ 206.763  hidden  |Ky4318|k color 1.000 0.851 0.251 (direct)
+ 206.763  UNIT_COMBAT target WOUND  (hidden amount) school 1
+ 206.763  UNIT_COMBAT softenemy WOUND  (hidden amount) school 1: same hit, under another name
+ 206.763    target (hidden amount): shown
+ 207.326  UNIT_COMBAT player BLOCK BLOCK (hidden amount) school 1
+ 208.767  hidden  |Ky4321|k color 1.000 0.851 0.251 (direct)
+ 208.767  UNIT_COMBAT target WOUND  (hidden amount) school 1
+ 208.767  UNIT_COMBAT softenemy WOUND  (hidden amount) school 1: same hit, under another name
+ 208.767    target (hidden amount): shown
+ 209.315  UNIT_COMBAT player BLOCK BLOCK (hidden amount) school 1
+ 209.721  SENT 2565 to ? (no name match, mouse not on a friend, target not a friend)
+ 209.721  CAST 2565 Shield Block
+ 210.795  hidden  |Ky4321|k color 1.000 0.851 0.251 (direct)
+ 210.795  UNIT_COMBAT target WOUND  (hidden amount) school 1
+ 210.795  UNIT_COMBAT softenemy WOUND  (hidden amount) school 1: same hit, under another name
+ 210.795    target (hidden amount): shown
+ 211.353  UNIT_COMBAT player BLOCK BLOCK (hidden amount) school 1
+ 212.754  hidden  |Ky4317|k color 1.000 0.851 0.251 (direct)
+ 212.754  UNIT_COMBAT target WOUND  (hidden amount) school 1
+ 212.754  UNIT_COMBAT softenemy WOUND  (hidden amount) school 1: same hit, under another name
+ 212.754    target (hidden amount): shown

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.64.1
+
+- **Mithril and Thorium Shield Spikes are named.** When you block, the spike on your shield hits back. Only the Iron Shield Spike was known, so a Mithril or Thorium spike's hit showed as a plain white hit with your weapon's icon. It now shows as "Mithril Shield Spike" or "Thorium Shield Spike", like your other damage shields (GitHub #85).
+- **"Killing blow!" and the kill sound now come when an auto attack kills.** The game sends a white hit's damage a moment after the swing, and by then the mob is dead and its nameplate gone, so the killing swing never reached BattleText: no notice, no sound. A swing of yours at your target right before it dies now counts as the kill. (The killing swing's number still can't be shown: the game never sends it to addons.) Thrill of Adventure's first heal after such a kill is named too. (GitHub #94)
+
 ## 1.64.0
 
 - **`/btf debug` now stays on and saves its log.** It no longer turns itself off when you log in or reload. While it's on, the last 20,000 lines are saved with your settings each time you /reload or log out, so a whole play session can be sent from the saved file without `/btf copy`. A chat line at login reminds you it's still on. Type `/btf debug` again to stop it (that also clears the saved log).

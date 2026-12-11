@@ -1,0 +1,26 @@
+177.590 target (hidden amount): shown
+179.395 target (hidden amount): shown
+181.330 softinteract (hidden amount): shown
+183.114 target (hidden amount): shown
+184.853 target (hidden amount): shown
+186.104 target (hidden amount): shown
+186.174 target (hidden amount): shown
+188.666 target (hidden amount): waiting: your shield's answer to a block?
+188.666 target (hidden amount): answer to your block: Mithril Shield Spike
+190.683 target (hidden amount): waiting: your shield's answer to a block?
+190.683 target (hidden amount): answer to your block: Mithril Shield Spike
+192.708 target (hidden amount): waiting: your shield's answer to a block?
+192.708 target (hidden amount): answer to your block: Mithril Shield Spike
+194.711 target (hidden amount): waiting: your shield's answer to a block?
+194.711 target (hidden amount): answer to your block: Mithril Shield Spike
+196.718 target (hidden amount): waiting: your shield's answer to a block?
+196.718 target (hidden amount): answer to your block: Mithril Shield Spike
+202.741 target (hidden amount): waiting: your shield's answer to a block?
+202.741 target (hidden amount): answer to your block: Mithril Shield Spike
+206.763 target (hidden amount): waiting: your shield's answer to a block?
+206.763 target (hidden amount): answer to your block: Mithril Shield Spike
+208.767 target (hidden amount): waiting: your shield's answer to a block?
+208.767 target (hidden amount): answer to your block: Mithril Shield Spike
+210.795 target (hidden amount): waiting: your shield's answer to a block?
+210.795 target (hidden amount): answer to your block: Mithril Shield Spike
+212.754 target (hidden amount): waiting: your shield's answer to a block?

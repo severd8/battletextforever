@@ -5196,6 +5196,81 @@ do
     STATE.who = {}
     clear()
 end
+step("a twenty-fifth real fight: a warrior's Mithril Shield Spike answering his blocks (GitHub #85)")
+-- tests/real_fight25.txt (timeba's warrior tank, /btf debug, "My actions", a Mithril Shield Spike on
+-- his shield). The game's line for it: "Your Mithril Shield Spike hit Plaguebat 18 Physical." From
+-- 188.666 on he only blocks (no swing, no cast): every 2s a Physical hit on his mob with its own
+-- "direct" line, 0.30-0.67s ahead of a BLOCK on him, and none ahead of a blow that wasn't blocked
+-- (199.390 hit, 201.389 dodge, 205.398 miss). Each showed as a white hit with the weapon icon.
+do
+    freshFight()
+    STATE.class = "WARRIOR"
+    local namesBefore = {}
+    for id, name in pairs({ [9782] = "Mithril Shield Spike", [2565] = "Shield Block", [2687] = "Bloodrage",
+            [6603] = "Attack" }) do
+        namesBefore[id] = rawget(STATE.spellNames, id) or false
+        STATE.spellNames[id] = name
+    end
+    BT.periodic, BT.seals = nil, nil
+    BT:RemakeSpellLists()
+    local function run(spike)
+        STATE.equipped[17] = spike and { id = 6214, name = "Heavy Copper Shield", icon = 134955, enchant = 463, lines = {} } or nil
+        fire("PLAYER_EQUIPMENT_CHANGED", 17, spike and true or false)
+        BT.flying, BT.swings, BT.hands, BT.swungAt, BT.meleeAt, BT.unnamed, BT.actTimes = nil, nil, nil, nil, nil, nil, nil
+        BT.recentBlows, BT.sealWait, BT.blockWait, BT.areaOn, BT.schoolSeen = nil, nil, nil, nil, nil
+        BT.hiddenSeen, BT.hiddenAt, BT.credits, BT.dots, BT.spellSchool = nil, nil, nil, nil, nil
+        fire("PLAYER_REGEN_ENABLED")
+        BT.db.debug, BT.recorded = true, {}
+        -- (no nameplates in his log: his target, a second mob under softinteract that dies at 181.330,
+        -- and after his target dies at 186.174 the next one, under target and softenemy)
+        for _, id in ipairs({ "w25a", "w25b", "w25c" }) do
+            STATE.unit[id] = { enemy = true, guid = "Creature-0-1-2-3-425-" .. id, target = "me" }
+        end
+        local out = replay("real_fight25.txt", nil, function(who)
+            local mob = STATE.unit.w25a.dead and "w25b" or "w25a"
+            who.target, who.softenemy, who.softinteract = mob, mob, "w25c"
+        end)
+        Advance(3)
+        if os.getenv("DUMP25") then for _, r in ipairs(BT.recorded) do io.stderr:write(r, "\n") end end
+        BT.db.debug, BT.recorded = false, nil
+        for _, id in ipairs({ "w25a", "w25b", "w25c" }) do STATE.unit[id] = nil end
+        return out
+    end
+    local after = run(true)
+    assertEq(#BT.blockShields, 1, "the spike on his shield hits back when he blocks")
+    assertEq(BT.blockShields[1].name .. " " .. BT.blockShields[1].school, "Mithril Shield Spike 1", "known by its enchant (463)")
+    assert(table.concat(BT:ReportGear(), "\n"):find("when you block: Mithril Shield Spike (enchant 463)", 1, true), "/btf gear says so")
+    local before = run(false)
+    local function spikes(out)
+        local n = 0
+        for _, text in ipairs(out) do
+            if tostring(text):find("Mithril Shield Spike", 1, true) then n = n + 1 end
+        end
+        return n
+    end
+    -- (the last one, at 212.754, has no block in the log: it ends there)
+    assertEq(spikes(after), 9, "each blocked blow's spike hit named")
+    assertEq(spikes(before), 0, "(1.64.0: white hits)")
+    -- (nothing else shown or dropped: the last spike hit is still waiting for its block when the log ends)
+    assertEq(#after, #before - 1, "nothing else shown or dropped")
+    -- Thorium Shield Spike the same way (enchant 1704, its hit 16624)
+    STATE.spellNames[16624] = "Thorium Shield Spike"
+    STATE.equipped[17] = { id = 6214, name = "Heavy Copper Shield", icon = 134955, enchant = 1704, lines = {} }
+    fire("PLAYER_EQUIPMENT_CHANGED", 17, true)
+    assertEq(BT.blockShields[1] and (BT.blockShields[1].name .. " " .. BT.blockShields[1].id .. " " .. BT.blockShields[1].school),
+        "Thorium Shield Spike 16624 1", "a Thorium Shield Spike, by its enchant (1704)")
+    STATE.spellNames[16624] = nil
+    STATE.equipped[17] = nil
+    fire("PLAYER_EQUIPMENT_CHANGED", 17, false)
+    STATE.buffs = {} fire("PLAYER_REGEN_ENABLED")
+    BT.areaOn, BT.recentBlows, BT.sealWait, BT.blockWait = nil, nil, nil, nil
+    for id, name in pairs(namesBefore) do STATE.spellNames[id] = name or nil end
+    BT.periodic, BT.seals = nil, nil
+    BT:RemakeSpellLists()
+    STATE.class = "DRUID"
+    STATE.who = {}
+    clear()
+end
 step("a twenty-third real fight: Regrowth's tick just after a Rejuvenation cast (the author, resto druid in a group)")
 -- tests/real_fight23.txt (1.63.3, the author's resto druid in a dungeon group, /btf debug, "My actions"
 -- coloured by kind; two stretches of it). The game's own combat log file of the same fights: Rejuvenation
@@ -5434,6 +5509,79 @@ do
         STATE.who = {}
         clear()
     end
+end
+step("a killing auto attack: the kill check counts your swing (GitHub #94, shaman)")
+-- tests/real_fight26.txt (the reporter's /btf debug, 1.64.0, from the issue). The killing swing at
+-- 517.712 (SWING 0 and its lines) never gets its UNIT_COMBAT: that comes about 0.4s after a swing,
+-- and the mob's nameplate goes dead at 518.005. The last hit that did come was 1.20s before, so the
+-- kill check (a hit within 0.5s of the death) stayed quiet: no "Killing blow!", no kill sound.
+-- Now a melee swing of yours at your target within 0.5s of the death counts as that hit. In a group
+-- still nothing; nor when the dead mob isn't your target (your swings only go at your target).
+do
+    for _, case in ipairs({ "alone", "grouped", "other target" }) do
+        freshFight()
+        STATE.group = case == "grouped"
+        fire("PLAYER_REGEN_ENABLED")
+        BT.killWatch, BT.killedAt = nil, nil
+        BT.db.soundKill, BT.db.nKill = true, true
+        STATE.sounds = {}
+        BT.db.debug, BT.recorded = true, {}
+        local said = {}
+        local realNotify = BT.Notify
+        BT.Notify = function(self, text, ...)
+            said[#said + 1] = text
+            return realNotify(self, text, ...)
+        end
+        local away = false
+        local happenings = {}
+        if case == "other target" then
+            happenings[1] = { at = 517.9, fn = function() away = true end }
+        end
+        replay("real_fight26.txt", happenings, function(who)
+            if away then who.target, who.softenemy = nil, nil end
+        end)
+        BT.Notify = realNotify
+        local kills = {}
+        for _, r in ipairs(BT.recorded) do
+            local what = r:match("^%s*[%d%.]+%s+(KILL .+)$")
+            if what then kills[#kills + 1] = what end
+        end
+        local blows, killSounds = 0, 0
+        for _, t in ipairs(said) do if t == "Killing blow!" then blows = blows + 1 end end
+        for _, kit in ipairs(STATE.sounds) do if kit == 50111 then killSounds = killSounds + 1 end end
+        if case == "alone" then
+            assertEq(#kills, 1, "the kill found: " .. table.concat(kills, " / "))
+            assert(kills[1]:find("^KILL nameplate1 %(your swing 0%.29s before, yours 1%.20s before%)"),
+                "by the swing 0.29s before the nameplate went: " .. tostring(kills[1]))
+            assertEq(blows, 1, "\"Killing blow!\" once")
+            assertEq(killSounds, 1, "the kill sound once")
+        else
+            assertEq(#kills, 0, case .. ": no kill check by the swing")
+            assertEq(blows + killSounds, 0, case .. ": nothing said or heard")
+        end
+        BT.db.debug, BT.recorded = false, nil
+        BT.db.soundKill, BT.db.nKill = false, BT.DEFAULTS.nKill
+        STATE.group = false
+        STATE.who = {}
+        clear()
+    end
+end
+-- Only a melee swing counts (a shot's swing has its own hit, with its line), and only within 0.5s
+do
+    freshFight()
+    local now = GetTime()
+    STATE.unit.killSwing = { enemy = true, guid = "Creature-0-1-2-3-301-00000099" }
+    STATE.who = { target = "killSwing", nameplate1 = "killSwing" }
+    BT.swungAt, BT.meleeAt = now - 0.3, now - 0.3
+    assertEq(BT:KillingSwing("nameplate1", now), now - 0.3, "a melee swing at your target 0.3s before")
+    BT.swungAt, BT.meleeAt = now - 0.2, now - 0.45
+    assertEq(BT:KillingSwing("nameplate1", now), nil, "a ranged swing after the melee one: the shot is the last swing")
+    BT.swungAt, BT.meleeAt = now - 0.6, now - 0.6
+    assertEq(BT:KillingSwing("nameplate1", now), nil, "0.6s before is too long")
+    BT.swungAt, BT.meleeAt = nil, nil
+    STATE.unit.killSwing = nil
+    STATE.who = {}
+    clear()
 end
 -- A Holy hit on Consecration's beat with no line (none late either), a blow on you just before it that
 -- another answer already had, and a blow after it: the aura's answer to that one (in 1.49.4 it was

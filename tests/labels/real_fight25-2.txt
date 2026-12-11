@@ -1,0 +1,17 @@
+177.590 target (hidden amount): shown
+179.395 target (hidden amount): shown
+181.330 softinteract (hidden amount): shown
+183.114 target (hidden amount): shown
+184.853 target (hidden amount): shown
+186.104 target (hidden amount): shown
+186.174 target (hidden amount): shown
+188.666 target (hidden amount): shown
+190.683 target (hidden amount): shown
+192.708 target (hidden amount): shown
+194.711 target (hidden amount): shown
+196.718 target (hidden amount): shown
+202.741 target (hidden amount): shown
+206.763 target (hidden amount): shown
+208.767 target (hidden amount): shown
+210.795 target (hidden amount): shown
+212.754 target (hidden amount): shown

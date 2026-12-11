@@ -1,0 +1,8 @@
+515.271 nameplate1 (hidden amount): cast of Stormstrike
+515.761 nameplate1 (hidden amount): shown
+516.117 nameplate1 (hidden amount): shown
+516.804 nameplate1 (hidden amount): shown
+519.736 player heal: named Thrill of Adventure
+521.750 player heal: named Thrill of Adventure
+523.778 player heal: named Thrill of Adventure
+525.703 player heal: named Thrill of Adventure
