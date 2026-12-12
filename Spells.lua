@@ -134,10 +134,21 @@ local NO_HIT_SPELLS = {
     { 5215, "Prowl" }, { 1784, "Stealth" }, { 768, "Cat Form" }, { 5487, "Bear Form" },
     { 9634, "Dire Bear Form" }, { 1066, "Aquatic Form" }, { 783, "Travel Form" }, { 99, "Demoralizing Roar" },
     { 1160, "Demoralizing Shout" },
+    -- (#104: a white hit in Taunt's frame; #107: a dodge named Hunter's Mark, a hit Aspect of the Hawk)
+    { 355, "Taunt" }, { 1130, "Hunter's Mark" }, { 13165, "Aspect of the Hawk" }, { 13163, "Aspect of the Monkey" },
+    { 5118, "Aspect of the Cheetah" }, { 13159, "Aspect of the Pack" }, { 13161, "Aspect of the Beast" },
+    { 20043, "Aspect of the Wild" },
 }
--- Casts that only heal you: never a hit on anyone (#95: someone's Fire hit named Healing Potion)
+-- Casts that only heal: never a hit on anyone (#95: someone's Fire hit named Healing Potion;
+-- #105: a Shadow Word: Pain tick named Greater Heal)
 local HEAL_ONLY_SPELLS = {
-    { 440, "Healing Potion" },
+    { 440, "Healing Potion" }, { 2060, "Greater Heal" }, { 2054, "Heal" }, { 2050, "Lesser Heal" },
+    { 2061, "Flash Heal" },
+}
+-- Casts that never heal: a heal in their frame is someone else's (#104: a party member's group
+-- heal on three of the party named Sunder Armor)
+local HARM_ONLY_SPELLS = {
+    { 7386, "Sunder Armor" },
 }
 local SEAL_TIME = 30   -- how long a seal lasts, in seconds, until a reading of your buffs says (db.sealTimes)
 -- Spells that fly to their target, so they land after the cast: { first rank's ID,
@@ -580,13 +591,14 @@ function BT:IsSelfBuffCast(id, name)
 end
 
 -- What a cast can do to anyone, by its name (English, and the game's language): "none" for
--- the casts above that never hurt or heal, "heal" for those that only heal you, nil otherwise
+-- the casts above that never hurt or heal, "heal" for those that only heal, "harm" for those
+-- that never heal, nil otherwise
 function BT:CastCanDo(name)
     if not name then return nil end
     if not self.castCanDo then
         local english = IsEnglish()
         self.castCanDo = {}
-        for _, set in ipairs({ { NO_HIT_SPELLS, "none" }, { HEAL_ONLY_SPELLS, "heal" } }) do
+        for _, set in ipairs({ { NO_HIT_SPELLS, "none" }, { HEAL_ONLY_SPELLS, "heal" }, { HARM_ONLY_SPELLS, "harm" } }) do
             for _, e in ipairs(set[1]) do
                 self.castCanDo[e[2]] = set[2]
                 local own = SpellName(e[1])

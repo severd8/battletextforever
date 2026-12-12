@@ -12986,7 +12986,7 @@ step("/btf share: the recorded lines packed into one string for a Share data iss
     clear()
 end)()
 
-step("a cast that never hurts or heals names no hit (GitHub #95, #98, #100, #102: shared data)")
+step("a cast that never hurts or heals names no hit (GitHub #95, #98, #100, #102, #104, #105, #107: shared data)")
 -- The frame's one cast named any hit after it. In players' shares: a killing swing's late hit
 -- on a dead mob named Prowl (#98), Thorns' Nature hit named Demoralizing Roar (#100), someone's
 -- Fire hit named Healing Potion and a party heal named Dire Bear Form (#95), Rend's ticks named
@@ -13014,7 +13014,63 @@ step("a cast that never hurts or heals names no hit (GitHub #95, #98, #100, #102
     wound(40)
     assertEq(last("outgoing"), "Claw 40", "a cast that hurts still names its hit")
     clear()
+
+    -- #104 (warrior): a white hit in Taunt's frame named Taunt, and a party member's group heal on
+    -- three of the party named Sunder Armor. #105 (priest): a Shadow Word: Pain tick named Greater
+    -- Heal. #107 (hunter): a dodge named Hunter's Mark, a pet's hit named Aspect of the Hawk.
+    for id, name in pairs({ [355] = "Taunt", [1130] = "Hunter's Mark", [13165] = "Aspect of the Hawk",
+            [2060] = "Greater Heal", [7386] = "Sunder Armor" }) do STATE.spellNames[id] = name end
+    BT.castCanDo = nil
+    local function every()
+        local all = {}
+        for _, area in ipairs({ "outgoing", "heal", "incoming" }) do
+            for _, t in ipairs(lines(area)) do all[#all + 1] = t end
+        end
+        return table.concat(all, " / ")
+    end
+    for _, c in ipairs({ { 355, "WOUND", "Taunt" }, { 1130, "DODGE", "Hunter's Mark" },
+            { 13165, "WOUND", "Aspect of the Hawk" }, { 2060, "WOUND", "Greater Heal", 32 } }) do
+        Advance(3)
+        cast(c[1])
+        fire("UNIT_COMBAT", "target", c[2], "", c[2] == "WOUND" and 31 or 0, c[4] or 1)
+        local shown = every()
+        assert(not shown:find(c[3], 1, true), c[3] .. " names no hit: " .. shown)
+    end
+    -- (in a group, with the lines coming and food eaten lately, as in the share: a heal of yours can be going)
+    Advance(3)
+    STATE.group = true
+    STATE.helpful = STATE.helpful or {}
+    STATE.helpful[435] = true
+    hidden(92)
+    cast(435)
+    Advance(3)
+    BT.db.debug, BT.recorded = true, {}
+    cast(7386)
+    fire("UNIT_COMBAT", "party1", "HEAL", "CRITICAL", Secret(120), 1)
+    fire("UNIT_COMBAT", "party2", "HEAL", "", Secret(121), 1)
+    BT:FlushHits(true)
+    local said = table.concat(BT.recorded, " / ")
+    assert(said:find("party1 (hidden amount):", 1, true), "(the heals were worked out: " .. said .. ")")
+    assert(not said:find("cast of Sunder Armor", 1, true), "Sunder Armor names no heal: " .. said)
+    BT.db.debug, BT.recorded = false, nil
+    STATE.group, STATE.helpful[435] = false, nil
+    Advance(3)
+    cast(7386)
+    fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
+    assert(every():find("Sunder Armor", 1, true), "Sunder Armor still names its own miss: " .. every())
+    clear()
+    -- Greater Heal still names its heal on a party member
+    STATE.helpful = STATE.helpful or {}
+    STATE.helpful[2060] = true
+    Advance(3)
+    hidden(91)
+    cast(2060)
+    fire("UNIT_COMBAT", "party1", "HEAL", "", 300, 2)
+    assert(every():find("Greater Heal", 1, true), "Greater Heal still names its heal: " .. every())
+    STATE.helpful[2060] = nil
+    clear()
 end)()
+
 
 assertClean("by the end")
 print("ALL TESTS PASSED")
