@@ -1,0 +1,38 @@
+729.768 nameplate1 (hidden amount): cast of Rake
+729.786 nameplate1 (hidden amount): shown
+730.537 nameplate1 (hidden amount): shown
+730.797 nameplate1 (hidden amount): no line of yours with it
+731.022 nameplate1 (hidden amount): cast of Rake
+731.793 nameplate1 (hidden amount): shown
+732.028 nameplate1 (hidden amount): no line of yours with it
+732.256 nameplate1 (hidden amount): shown
+733.253 nameplate1 (hidden amount): shown
+734.026 nameplate1 (hidden amount): tick of Rake
+734.026 nameplate1 (hidden amount): shown
+737.028 nameplate1 (hidden amount): tick of Rake
+737.335 nameplate1 (hidden amount): no line of yours with it
+737.567 nameplate1 (hidden amount): cast of Swipe
+738.693 nameplate1 (hidden amount): no line of yours with it
+738.772 nameplate1 (hidden amount): cast of Maul
+739.985 nameplate1 (hidden amount): tick of Rake
+740.154 nameplate1 (hidden amount): no line of yours with it
+741.332 nameplate1 for nothing: the other part of a blow that landed
+741.332 nameplate1 (hidden amount): cast of Maul
+742.145 nameplate1 (hidden amount): no line of yours with it
+743.843 nameplate1 for nothing: the other part of a blow that landed
+743.843 nameplate1 (hidden amount): cast of Maul
+746.354 nameplate1 for nothing: the other part of a blow that landed
+746.354 nameplate1 (hidden amount): cast of Maul
+746.993 player heal: named Frenzied Regeneration
+747.999 player heal: named Frenzied Regeneration
+748.995 player heal: named Frenzied Regeneration
+749.352 nameplate1 (hidden amount): shown
+749.995 player heal: named Frenzied Regeneration
+750.910 player heal: named Frenzied Regeneration
+751.809 nameplate1 (hidden amount): shown
+751.994 player heal: named Frenzied Regeneration
+752.999 player heal: named Frenzied Regeneration
+753.990 player heal: named Frenzied Regeneration
+754.360 nameplate1 (hidden amount): shown
+754.962 player heal: named Frenzied Regeneration
+757.016 nameplate1 (hidden amount): shown

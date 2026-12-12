@@ -1,0 +1,183 @@
+ 729.185  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 729.768  SENT 1824 to target [sent a name]
+ 729.768  CAST 1824 Rake
+ 729.768  SWING 0
+ 729.768  hidden  |Ky3013|k color 0.851 0.851 0.851 (swing)
+ 729.768  hidden  |Ky3014|k color 1.000 0.851 0.251 (direct)
+ 729.768  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 729.768  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 729.768    nameplate1 (hidden amount): cast of Rake
+ 729.786  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 729.786  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 729.786    nameplate1 (hidden amount): shown
+ 730.537  UNIT_COMBAT nameplate1 WOUND GLANCING (hidden amount) school 1
+ 730.537  UNIT_COMBAT target WOUND GLANCING (hidden amount) school 1: same hit, under another name
+ 730.537    nameplate1 (hidden amount): shown
+ 730.797  SWING 0
+ 730.797  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 8
+ 730.797  UNIT_COMBAT target WOUND  (hidden amount) school 8: same hit, under another name
+ 730.797    nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+ 731.022  SENT 1824 to target [sent a name]
+ 731.022  CAST 1824 Rake
+ 731.022  hidden  |Ky3015|k color 1.000 0.851 0.251 (direct)
+ 731.022  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 731.022  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 731.022    nameplate1 (hidden amount): cast of Rake
+ 731.197  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 730.797    nameplate1 (hidden amount): shield of Thorns
+ 731.793  UNIT_COMBAT nameplate1 PARRY  (hidden amount) school 1
+ 731.793  UNIT_COMBAT target PARRY  (hidden amount) school 1: same hit, under another name
+ 731.793    nameplate1 (hidden amount): shown
+ 731.823  SWING 0
+ 731.823  hidden  |Ky3016|k color 0.851 0.851 0.851 (swing)
+ 732.028  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 8
+ 732.028  UNIT_COMBAT target WOUND  (hidden amount) school 8: same hit, under another name
+ 732.028    nameplate1 (hidden amount): shield of Thorns
+ 732.028    nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+ 732.256  UNIT_COMBAT nameplate1 WOUND CRITICAL (hidden amount) school 1
+ 732.256  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1: same hit, under another name
+ 732.256    nameplate1 (hidden amount): shown
+ 732.424  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 732.821  SWING 0
+ 732.821  hidden  |Ky3017|k color 0.851 0.851 0.851 (swing)
+ 733.253  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 733.253  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 733.253    nameplate1 (hidden amount): shown
+ 733.371  SENT 9634 to ? (no name match, mouse not on a friend, target not a friend)
+ 733.371  CAST 9634 Dire Bear Form
+ 733.821  SWING 0
+ 733.821  hidden  |Ky3018|k color 0.851 0.851 0.851 (swing)
+ 734.026  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 734.026  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 734.026  hidden  |Ky3019|k color 0.749 0.549 1.000 (tick)
+ 734.026  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 8
+ 734.026  UNIT_COMBAT target WOUND  (hidden amount) school 8: same hit, under another name
+ 734.026    nameplate1 (hidden amount): tick of Rake
+ 734.026    nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+ 734.330  SENT 5229 to ? (no name match, mouse not on a friend, target not a friend)
+ 734.330  CAST 5229 Enrage
+ 734.427  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 734.026    nameplate1 (hidden amount): shield of Thorns
+ 735.706  SENT 9747 to ? (no name match, mouse not on a friend, target not a friend)
+ 735.706  CAST 9747 Demoralizing Roar
+ 736.339  SWING 0
+ 736.339  hidden  |Ky3020|k color 0.851 0.851 0.851 (swing)
+ 737.028  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 737.028  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 737.028  hidden  |Ky3021|k color 0.749 0.549 1.000 (tick)
+ 737.028    nameplate1 (hidden amount): tick of Rake
+ 737.335  UNIT_COMBAT nameplate1 WOUND BLOCK_REDUCED (hidden amount) school 1
+ 737.335  UNIT_COMBAT target WOUND BLOCK_REDUCED (hidden amount) school 1: same hit, under another name
+ 737.335    nameplate1 (hidden amount): no line of yours with it
+ 737.567  SENT 9754 to target [sent a name]
+ 737.567  CAST 9754 Swipe
+ 737.567  hidden  |Ky3022|k color 1.000 0.851 0.251 (direct)
+ 737.567  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 737.567  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 737.567    nameplate1 (hidden amount): cast of Swipe
+ 738.121  SENT 9745 to target [sent a name]
+ 738.485  UNIT_COMBAT player WOUND  (hidden amount) school 8
+ 738.693  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 738.693  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 738.693    nameplate1 (hidden amount): no line of yours with it
+ 738.772  CAST 9745 Maul
+ 738.772  UNIT_COMBAT nameplate1 DODGE  (hidden amount) school 1
+ 738.772  UNIT_COMBAT target DODGE  (hidden amount) school 1: same hit, under another name
+ 738.772  SWING 0
+ 738.772    nameplate1 (hidden amount): cast of Maul
+ 738.923  SENT 9745 to target [sent a name]
+ 739.985  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 739.985  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 739.985  hidden  |Ky3019|k color 0.749 0.549 1.000 (tick)
+ 739.985    nameplate1 (hidden amount): tick of Rake
+ 740.154  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 8
+ 740.154  UNIT_COMBAT target WOUND  (hidden amount) school 8: same hit, under another name
+ 740.154    nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+ 740.561  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 740.154    nameplate1 (hidden amount): shield of Thorns
+ 741.332  CAST 9745 Maul
+ 741.332  UNIT_COMBAT nameplate1 WOUND BLOCK (hidden amount) school 1
+ 741.332  UNIT_COMBAT target WOUND BLOCK (hidden amount) school 1: same hit, under another name
+ 741.332  SWING 0
+ 741.332  hidden  |Ky3023|k color 1.000 0.851 0.251 (direct)
+ 741.332  UNIT_COMBAT nameplate1 WOUND BLOCK_REDUCED (hidden amount) school 1
+ 741.332  UNIT_COMBAT target WOUND BLOCK_REDUCED (hidden amount) school 1: same hit, under another name
+ 741.332    nameplate1 for nothing: the other part of a blow that landed
+ 741.332    nameplate1 (hidden amount): cast of Maul
+ 741.536  SENT 9745 to target [sent a name]
+ 742.145  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 8
+ 742.145  UNIT_COMBAT target WOUND  (hidden amount) school 8: same hit, under another name
+ 742.145    nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+ 742.540  UNIT_COMBAT player WOUND  (hidden amount) school 1
+ 742.145    nameplate1 (hidden amount): shield of Thorns
+ 743.843  CAST 9745 Maul
+ 743.843  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 743.843  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 743.843  SWING 0
+ 743.843  hidden  |Ky3024|k color 1.000 0.851 0.251 (direct)
+ 743.843  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 743.843  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 743.843    nameplate1 for nothing: the other part of a blow that landed
+ 743.843    nameplate1 (hidden amount): cast of Maul
+ 744.146  SENT 9745 to target [sent a name]
+ 745.992  SENT 22842 to ? (no name match, mouse not on a friend, target not a friend)
+ 745.992  CAST 22842 Frenzied Regeneration
+ 746.354  CAST 9745 Maul
+ 746.354  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 746.354  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 746.354  SWING 0
+ 746.354  hidden  |Ky3025|k color 1.000 0.851 0.251 (direct)
+ 746.354  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 746.354  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 746.354    nameplate1 for nothing: the other part of a blow that landed
+ 746.354    nameplate1 (hidden amount): cast of Maul
+ 746.993  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 746.993  hidden  |Ky3026|k color 0.302 1.000 0.400 (heal)
+ 746.993  UNIT_COMBAT player WOUND  (hidden amount) school 8
+ 746.993    player heal: no cast of yours with it
+ 747.999  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 747.999  hidden  |Ky3027|k color 0.302 1.000 0.400 (heal)
+ 747.999    player heal: no cast of yours with it
+ 748.855  SWING 0
+ 748.855  hidden  |Ky3028|k color 0.851 0.851 0.851 (swing)
+ 748.995  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 748.995  hidden  |Ky3026|k color 0.302 1.000 0.400 (heal)
+ 748.995    player heal: no cast of yours with it
+ 749.352  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 749.352  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 749.352    nameplate1 (hidden amount): shown
+ 749.995  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 749.995  hidden  |Ky3029|k color 0.302 1.000 0.400 (heal)
+ 749.995    player heal: no cast of yours with it
+ 750.270  UNIT_COMBAT player WOUND  (hidden amount) school 8
+ 750.910  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 750.910  hidden  |Ky3030|k color 0.302 1.000 0.400 (heal)
+ 750.910    player heal: no cast of yours with it
+ 751.308  SWING 0
+ 751.308  hidden  |Ky3031|k color 0.851 0.851 0.851 (swing)
+ 751.809  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 751.809  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 751.809    nameplate1 (hidden amount): shown
+ 751.994  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 751.994  hidden  |Ky3032|k color 0.302 1.000 0.400 (heal)
+ 751.994    player heal: no cast of yours with it
+ 752.999  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 752.999  hidden  |Ky3029|k color 0.302 1.000 0.400 (heal)
+ 752.999    player heal: no cast of yours with it
+ 753.867  SWING 0
+ 753.867  hidden  |Ky3020|k color 0.851 0.851 0.851 (swing)
+ 753.990  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 753.990  hidden  |Ky3032|k color 0.302 1.000 0.400 (heal)
+ 754.231  UNIT_COMBAT player WOUND  (hidden amount) school 8
+ 753.990    player heal: no cast of yours with it
+ 754.360  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 754.360  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 754.360    nameplate1 (hidden amount): shown
+ 754.962  UNIT_COMBAT player HEAL  (hidden amount) school 1
+ 754.962  hidden  |Ky3033|k color 0.302 1.000 0.400 (heal)
+ 754.962    player heal: no cast of yours with it
+ 756.384  SWING 0
+ 756.384  hidden  |Ky3034|k color 0.851 0.851 0.851 (swing)
+ 757.016  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+ 757.016  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+ 757.016    nameplate1 (hidden amount): shown

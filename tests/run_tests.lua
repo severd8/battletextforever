@@ -12986,7 +12986,7 @@ step("/btf share: the recorded lines packed into one string for a Share data iss
     clear()
 end)()
 
-step("a cast that never hurts or heals names no hit (GitHub #95, #98, #100, #102, #104, #105, #107: shared data)")
+step("a cast that never hurts or heals names no hit (GitHub #95, #98, #100, #102, #104, #105, #107: shared data; Frenzied Regeneration)")
 -- The frame's one cast named any hit after it. In players' shares: a killing swing's late hit
 -- on a dead mob named Prowl (#98), Thorns' Nature hit named Demoralizing Roar (#100), someone's
 -- Fire hit named Healing Potion and a party heal named Dire Bear Form (#95), Rend's ticks named
@@ -13069,6 +13069,95 @@ step("a cast that never hurts or heals names no hit (GitHub #95, #98, #100, #102
     fire("UNIT_COMBAT", "party1", "HEAL", "", 300, 2)
     assert(every():find("Greater Heal", 1, true), "Greater Heal still names its heal: " .. every())
     STATE.helpful[2060] = nil
+    clear()
+    -- Frenzied Regeneration (the author's bear, 2026-12-12, with the game's combat log file): a heal on
+    -- him every second after the cast, nine in all, up to 0.09s off the beat. They showed unnamed.
+    STATE.spellNames[22842] = "Frenzied Regeneration"
+    BT.selfHots, BT.thrill, BT.fought, BT.healCasts, BT.frenzied = nil, nil, nil, nil, nil
+    Advance(3)
+    BT.db.debug, BT.recorded = true, {}
+    cast(22842)
+    local function healOnYou(wait)
+        Advance(wait)
+        local from = #BT.recorded
+        fire("UNIT_COMBAT", "player", "HEAL", "", Secret(40), 1)
+        Advance(0.3)
+        for i = from + 1, #BT.recorded do
+            if BT.recorded[i]:find("player heal: named Frenzied Regeneration", 1, true) then return true end
+        end
+        return false
+    end
+    local named, castAt = 0, GetTime()
+    for _, at in ipairs({ 1, 2, 3, 4, 4.9, 6, 7.05, 8, 8.95 }) do
+        if healOnYou(castAt + at - GetTime()) then named = named + 1 end
+    end
+    assertEq(named, 9, "Frenzied Regeneration's nine heals are named")
+    BT.frenzied = nil
+    Advance(1)
+    cast(22842)
+    castAt = GetTime()
+    assertEq(healOnYou(0.5), false, "a heal off its beat isn't Frenzied Regeneration's")
+    assertEq(healOnYou(castAt + 2 - GetTime()), true, "the next on its beat is")
+    local from = #BT.recorded
+    Advance(castAt + 3 - GetTime())
+    fire("UNIT_COMBAT", "player", "HEAL", "", Secret(40), 1)
+    fire("UNIT_COMBAT", "player", "HEAL", "", Secret(41), 1)
+    Advance(0.3)
+    local twice = 0
+    for i = from + 1, #BT.recorded do
+        if BT.recorded[i]:find("named Frenzied Regeneration", 1, true) then twice = twice + 1 end
+    end
+    assertEq(twice, 1, "one heal a beat")
+    assertEq(healOnYou(castAt + 11 - GetTime()), false, "nor after it ends")
+    BT.db.debug, BT.recorded, BT.frenzied = false, nil, nil
+    clear()
+end)()
+
+
+step("Frenzied Regeneration's heals on you (the author's bear, a real fight)")
+-- tests/real_fight27.txt (1.65.3, the author's bear alone, /btf debug, "My actions" coloured by kind).
+-- The game's own combat log file of that fight: Frenzied Regeneration cast at 745.992, then nine heals
+-- on him (SPELL_HEAL) a second apart, each with its "heal" line. In 1.65.5 all nine showed with no name.
+;(function()
+    freshFight()
+    STATE.class = "DRUID"
+    local namesBefore = {}
+    for id, name in pairs({ [22842] = "Frenzied Regeneration", [1824] = "Rake", [9745] = "Maul", [9754] = "Swipe",
+            [9747] = "Demoralizing Roar", [5229] = "Enrage", [9634] = "Dire Bear Form" }) do
+        namesBefore[id] = rawget(STATE.spellNames, id) or false
+        STATE.spellNames[id] = name
+    end
+    BT:RemakeSpellLists()
+    local mine = Blizzard_CombatLog_Filters.filters[1]
+    local settingsWas, colorsWas = mine.settings, mine.colors
+    local coloring = {}
+    for event, kind in pairs(BT.LINE_KIND_EVENTS) do
+        local c = BT.LINE_KIND_COLORS[kind]
+        coloring[event] = { r = c[1], g = c[2], b = c[3] }
+    end
+    mine.settings = { lineColoring = true, lineColorPriority = 3 }
+    mine.colors = { eventColoring = coloring, highlightedEvents = {} }
+    BT:ReadKindPalette()
+    BT.selfHots, BT.thrill, BT.fought, BT.healCasts, BT.healKinds, BT.frenzied = nil, nil, nil, nil, nil, nil
+    BT.db.debug, BT.recorded = true, {}
+    BT.hiddenSeen = true
+    replay("real_fight27.txt")
+    local named, other = 0, 0
+    for _, r in ipairs(BT.recorded) do
+        if r:find("player heal: named Frenzied Regeneration", 1, true) then named = named + 1
+        elseif r:find("player heal:", 1, true) then other = other + 1 end
+    end
+    assertEq(named, 9, "Frenzied Regeneration's nine heals named (in 1.65.5: no cast of yours)")
+    assertEq(other, 0, "no other heal on you here")
+    BT.db.debug, BT.recorded = false, nil
+    mine.settings, mine.colors = settingsWas, colorsWas
+    BT:ReadKindPalette()
+    for id, name in pairs(namesBefore) do STATE.spellNames[id] = name or nil end
+    BT:RemakeSpellLists()
+    BT.healCasts, BT.healKinds, BT.frenzied, BT.thrill, BT.tickLines, BT.dots, BT.swings = nil, nil, nil, nil, nil, nil, nil
+    BT.swingLineSeen, BT.swingHitLine, BT.rangedSwings = nil, nil, nil
+    BT.flushing = nil   -- (the replay ends with a flush still due: its timer never runs here)
+    STATE.who = {}
     clear()
 end)()
 

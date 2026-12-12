@@ -496,6 +496,37 @@ function BT:BloomOnYou(at)
     return nil
 end
 
+-- Frenzied Regeneration (druid, bear form, 22842; every rank shares the name): it turns rage into
+-- health for 10 sec. The author's bear, 2026-12-12, with the game's combat log file: cast at 0, then
+-- a heal on him (SPELL_HEAL 22845) every second, nine in all, at most 0.09s off the beat, each with a
+-- direct heal's line. They showed with no name ("no cast of yours with it").
+local FRENZIED = { 22842, "Frenzied Regeneration" }
+local FRENZIED_BEAT, FRENZIED_SLACK, FRENZIED_TICKS = 1, 0.15, 10
+function BT:NoteFrenzied(id, name)
+    if name and name == (SpellName(FRENZIED[1]) or FRENZIED[2]) then
+        self.frenzied = { id = id, name = name, at = GetTime(), beat = 0 }
+    end
+end
+-- A heal on you on Frenzied Regeneration's beat while it lasts (one a beat)
+function BT:FrenziedFor(at, school)
+    local f = self.frenzied
+    if not f or (school and school > 1) then return nil end
+    local since = at - f.at
+    if since > FRENZIED_TICKS * FRENZIED_BEAT + FRENZIED_SLACK then
+        self.frenzied = nil
+        return nil
+    end
+    -- (each came with its own line: with the lines' colours known, a heal on you with no direct
+    -- heal's line in its frame is someone else's)
+    local k = self.healKinds and self.healKinds[at]
+    if self:KindKnown("heal") and not (k and k.left.heal > 0) then return nil end
+    local beats = math.floor(since / FRENZIED_BEAT + 0.5)
+    if beats < 1 or beats > FRENZIED_TICKS or beats <= f.beat
+            or math.abs(since - beats * FRENZIED_BEAT) > FRENZIED_SLACK then return nil end
+    f.beat = beats
+    return f
+end
+
 -- A heal on someone else (a hit from ResolveFrame) that's Light's Vigil's
 function BT:VigilFor(h)
     local v = self.vigilHeal

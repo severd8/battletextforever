@@ -1317,6 +1317,7 @@ function BT:OnSpellcast(spellId)
     self:NoteAction(GetTime())
     if self:IsLifeTap(id, name) then self:LifeTapCast(id, name) end
     if not name then return end
+    self:NoteFrenzied(id, name)
     local periodic, shields = self:SpellLists()
     -- A spell that flies is on its way to your target: its hit comes later (FlightFor)
     local flight = self.flights[name] or self:RangedSpell(id)

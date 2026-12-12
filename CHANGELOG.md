@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.65.6
+
+- **Druids: Frenzied Regeneration's heals now show its name.** In bear form, the heal you get every second from Frenzied Regeneration showed as a plain heal with no name. Each one is now named Frenzied Regeneration, with its icon.
+
 ## 1.65.5
 
 - **Druids: Shifting Power no longer names a hit.** Shifting Power only gives you energy, but a Rake tick that landed as you used it showed as "Shifting Power". It now names nothing, so the tick keeps its own name.

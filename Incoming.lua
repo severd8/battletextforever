@@ -1126,14 +1126,15 @@ end
 -- What a heal on you with no line of its own read can be, in this order. kind: the kind of combat log
 -- line it comes with ("heal" for SPELL_HEAL, "hot" for SPELL_PERIODIC_HEAL), checked when the lines
 -- are coloured by kind (HealKindLeft); nil: either, or not known. From the game's combat log file
--- (the author's druid and Undead priest): Regrowth's heal as cast, Bloom, Touch of the Grave and
--- Seal of Light are SPELL_HEAL; Rejuvenation's and Regrowth's ticks and Thrill of Adventure are
--- SPELL_PERIODIC_HEAL. A Thrill heal in the frame of a Regrowth tick on you was named Bloom, and
+-- (the author's druid and Undead priest): Regrowth's heal as cast, Bloom, Frenzied Regeneration,
+-- Touch of the Grave and Seal of Light are SPELL_HEAL; Rejuvenation's and Regrowth's ticks and
+-- Thrill of Adventure are SPELL_PERIODIC_HEAL. A Thrill heal in the frame of a Regrowth tick on you was named Bloom, and
 -- Thrill's next four heals then went unnamed (its beat was lost).
 local SELF_HEAL_WAYS = {
         { kind = "heal", find = function(at) return BT:GraveHealFor(at) end },
         { find = function(at) return BT:VigilOnYou(at) end },
         { kind = "heal", find = function(at) return BT:TakeHealCast(at) end },
+        { kind = "heal", find = function(at, school) return BT:FrenziedFor(at, school) end },
         -- (a tick of your heal over time on you, unless Thrill of Adventure's beat is closer: the author's
         -- druid, Thrill's heal 0.15s before his Rejuvenation's tick took the tick's name, and the
         -- tick then took Thrill's. A tick keeps its beat to 0.04s, Thrill's heals to about 0.1s)
