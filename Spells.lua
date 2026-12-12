@@ -138,6 +138,9 @@ local NO_HIT_SPELLS = {
     { 355, "Taunt" }, { 1130, "Hunter's Mark" }, { 13165, "Aspect of the Hawk" }, { 13163, "Aspect of the Monkey" },
     { 5118, "Aspect of the Cheetah" }, { 13159, "Aspect of the Pack" }, { 13161, "Aspect of the Beast" },
     { 20043, "Aspect of the Wild" },
+    -- (Forever's Shifting Power, a druid's shift that gives energy: the author's combat log file has
+    -- only its casts and energy for it, and a Rake tick in its frame took its name)
+    { 1322605, "Shifting Power" },
 }
 -- Casts that only heal: never a hit on anyone (#95: someone's Fire hit named Healing Potion;
 -- #105: a Shadow Word: Pain tick named Greater Heal)

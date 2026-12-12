@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.65.5
+
+- **Druids: Shifting Power no longer names a hit.** Shifting Power only gives you energy, but a Rake tick that landed as you used it showed as "Shifting Power". It now names nothing, so the tick keeps its own name.
+
 ## 1.65.4
 
 - **More hits no longer take the name of a spell that couldn't have done them.** A few more spells were lending their name to whatever landed at the same moment. Warriors: a white hit showed as "Taunt", and another player's group heal on your party as "Sunder Armor". Priests: a Shadow Word: Pain tick showed as "Greater Heal". Hunters: a dodge showed as "Hunter's Mark" and a hit as "Aspect of the Hawk". Taunt, Hunter's Mark and the Aspects now name no hit, the priest's direct heals only name heals, and Sunder Armor never names a heal. Found in shared data, thank you! (GitHub #103-#107)
