@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.69.0
+
+- **New: hide the game's purple XP text.** Turn on "Hide the game's XP text" (General tab, off by default), then close the game and start it again. A /reload isn't enough, and the same goes for turning it off. The game can't hide its XP alone, so all of its own pop-up numbers in the world go with it; BattleText's text stays. This is a new way of doing it: the XP is drawn with an empty font, at its normal size, so it no longer needs the huge text size that crashed the Hardcore PTR. If you set WorldTextScale_v2 to 1000 yourself, put it back to 1. (GitHub #135, #172)
+- **Fixed: a wrong tooltip.** "Hide the game's own numbers" still said it hides the game's XP too. It hasn't since 1.66.2.
+
 ## 1.68.5
 
 - **Fixed: Faerie Fire tells you when it fails again.** Since 1.66.5, BattleText often hid Faerie Fire's own "Immune", "Miss" and "Resist". They show again, and Faerie Fire still never takes the name of someone else's hit. (GitHub #178)

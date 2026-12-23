@@ -52,7 +52,7 @@ The options have the same look as TauntMaster Forever, ToppedOff Forever and Out
 
 | Tab | What's there |
 |---|---|
-| **General** | Show BattleText, move the text areas, hide the game's own numbers, minimap button, remind me to click Start, login message, settings for this character only, share settings (export and import). On every tab, beside Close: show sample text, reset positions, reset all |
+| **General** | Show BattleText, move the text areas, hide the game's own numbers, hide the game's XP text, minimap button, remind me to click Start, login message, settings for this character only, share settings (export and import). On every tab, beside Close: show sample text, reset positions, reset all |
 | **Text** | Font (a list of 23, plus fonts other addons share through LibSharedMedia), outline (none, thin, thick or shadow), text size, short numbers (12.3k), size by hit, icon zoom |
 | **Motion** | Add up rapid hits, keep Pop numbers apart, time on screen, area height, how long ticks and area hits add up |
 | **Crits** | Everything about crits: crit font, crit outline, crit size (50% to 400%), smallest crit; crits stay in place, crits in their own box (drag each area's crit box anywhere while the areas are unlocked), crits above their area; crit colors for your crits, crit heals and crits on you, each with a switch and its own color |
@@ -131,6 +131,7 @@ WoW: Forever doesn't let addons read the combat log. The game tells an addon **w
 - **Start BattleText does nothing.** A chat addon that replaces the game's chat window (like Chattynator) hides the game's Combat Log tab, which the button opens, and there's no real way around that. Your hits still show without it, but other people's hits on your target may show as yours, and bleed ticks have no name. Right-click the button to hide it. The button also goes away by itself if the combat lines start some other way.
 - **Other people's hits show as mine.** Click **Start BattleText** if it shows, and keep the Combat Log's filter on **My actions**. Alone, a mob your pet is fighting still shows every hit on it.
 - **Numbers show twice.** Turn on **Hide the game's own numbers** in the options.
+- **The game's purple XP shows over the mobs you kill.** Turn on **Hide the game's XP text** (General tab), then close the game and start it again (a `/reload` isn't enough). All of the game's own pop-up numbers in the world go with it; BattleText's text stays.
 - **Something isn't shown, or has the wrong name.** Play as usual for a while (BattleText keeps the last 20,000 combat lines, through reloads and logouts), then type `/btf share` and paste it in a [Share data](https://github.com/severd8/battletextforever/issues/new?template=share_data.yml) issue. `/btf report` lists only what looks wrong, and `/btf copy` shows everything recorded.
 - **A spell or icon looks wrong.** Type `/btf check`, then `/btf copy`, and add the report to a bug report.
 - **Your gear's hits have no name** (a cloak or ring that hits back, a weapon's "Chance on hit", a poison), or the wrong one. Type `/btf gear` out of combat, then `/btf copy`, and add it to a bug report. This helps most when your game isn't in English.

@@ -856,6 +856,8 @@ function IsStealthed() return STATE.stealthed == true end
 -- The game's English text (the same words the real client uses)
 dofile((ADDON_DIR or ".") .. "/tests/strings_enus.lua")
 
+DAMAGE_TEXT_FONT = "Fonts\\FRIZQT__.TTF"   -- the font of the game's own numbers in the world
+
 -- Everything defined above that isn't a test control is the game's. An addon
 -- may read it and add to its tables, but never replace it.
 local TEST = { LOG = 1, ALL_FRAMES = 1, BLOCKED = 1, VIOLATIONS = 1, COMBAT = 1, SECRET_MODE = 1, SECURE = 1,

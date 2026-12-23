@@ -3,6 +3,9 @@
 -- fight ends.
 local ADDON = "BattleTextForever"
 local ns = {}
+-- "Hide the game's XP text" is on in the saved settings, which are there before the files load
+-- (LoadSavedVariablesFirst): the empty font is set right then, in time for the game to take it
+BattleTextForeverDB = { hideXP = true }
 for _, file in ipairs({ "Theme.lua", "Locales/Locales.lua", "Locales/koKR.lua", "Parse.lua", "Core.lua", "Display.lua", "Incoming.lua", "Spells.lua", "Alerts.lua", "Attribution.lua", "Notices.lua", "Settings.lua", "Options.lua" }) do
     local f = assert(io.open(ADDON_DIR .. "/" .. file)) local src = f:read("*a") f:close()
     assert(loadstring(src, "@" .. file))(ADDON, ns)
@@ -16,6 +19,11 @@ end
 local function assertEq(a, b, msg)
     if a ~= b then error(("ASSERT %s: got %s expected %s"):format(msg, tostring(a), tostring(b)), 2) end
 end
+
+assertEq(DAMAGE_TEXT_FONT, "Interface\\AddOns\\BattleTextForever\\Media\\Blank.ttf", "the empty font is set as the files load")
+assertEq(table.concat(VIOLATIONS, "; "), "assigned the game's global DAMAGE_TEXT_FONT", "and nothing else of the game's")
+VIOLATIONS[1], BT.gameFontBlank = nil, nil
+getmetatable(_G).__index.DAMAGE_TEXT_FONT = "Fonts\\FRIZQT__.TTF"
 
 print("STEP logging in during a fight, with the Combat Log tab showing")
 -- The window is up from the moment you log in, but the game hasn't loaded its

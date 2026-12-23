@@ -88,6 +88,8 @@ local function Setting(parent, text, x, y, key, tip, enabledIf)
             BT:ApplySettings()
             if key == "hideBlizzard" and InCombatLockdown() then
                 Print(L["the game's own numbers change when this fight ends."])
+            elseif key == "hideXP" and BT.db.hideXP ~= (BT.gameFontBlank or false) then
+                Print(L["close the game and start it again for this to change."])
             end
         end
         BT:RefreshConfig()   -- (other controls may depend on it)
@@ -327,7 +329,7 @@ end
 -- The pages. refs collects the widgets the window keeps a name for.
 ---------------------------------------------------------------------------
 local function BuildGeneral(p, refs)
-    local card = Card(p, L["Basics"], 0, 0, PAGE_W, 150)
+    local card = Card(p, L["Basics"], 0, 0, PAGE_W, 176)
     Setting(card, L["Show BattleText"], 12, -30, "enabled",
         L["Turns all of BattleText's text on or off (also /btf on and /btf off)."])
     Setting(card, L["Move the text areas"], COL2, -30, "locked",
@@ -335,15 +337,18 @@ local function BuildGeneral(p, refs)
         .. "Closing the options locks them again."] .. " "
         .. L["Click a box to pick it: the arrow keys then move it one pixel at a time (Shift: 10). Click it again to let go."])
     Setting(card, L["Hide the game's own numbers"], 12, -56, "hideBlizzard",
-        L["Turns off the game's floating combat text so numbers aren't shown twice (and its \"+XP\" while Experience "
-        .. "is on in Notifications: the game has no setting for that alone, so all of its pop-up text in the world "
-        .. "goes with it). Turn it off to bring them back. "
+        L["Turns off the game's floating combat text so numbers aren't shown twice. Its \"XP\" stays: "
+        .. "that has a switch of its own. Turn it off to bring them back. "
         .. "During a fight, the change waits until the fight ends."])
     Setting(card, L["Minimap button"], COL2, -56, "minimap",
         L["The BattleText button on the minimap: left-click opens the options, right-click shows sample text."])
-    Setting(card, L["Remind me to click Start"], 12, -82, "startReminder",
+    Setting(card, L["Hide the game's XP text"], 12, -82, "hideXP",
+        L["Hides the purple \"XP\" the game shows over a mob you kill. The game can't hide that alone, so all of its own "
+        .. "pop-up numbers in the world go with it (BattleText's text stays). Turning it on or off needs the game "
+        .. "closed and started again, not just a /reload."])
+    Setting(card, L["Remind me to click Start"], 12, -108, "startReminder",
         L["If BattleText couldn't start by itself, a line in chat after your first fight says to click Start BattleText."])
-    Setting(card, L["Login message"], 12, -108, "loginMessage",
+    Setting(card, L["Login message"], 12, -134, "loginMessage",
         L["\"BattleText Forever loaded. Type /btf for options.\" in chat when you log in or /reload."])
     Setting(card, L["Ask me to share data"], COL2, -108, "shareReminder",
         L["At most once a week, after a fight, a line in chat asks you to send your recorded combat lines "
@@ -359,7 +364,7 @@ local function BuildGeneral(p, refs)
     AddRefresher(function() own:SetOn(BT:OwnSettings()) end)
     refs.ownSwitch = own
 
-    local know = Card(p, L["Good to know"], 0, -160, PAGE_W, 124)
+    local know = Card(p, L["Good to know"], 0, -186, PAGE_W, 124)
     local text = Text(know, L["Your hits are read from the unit you hit: your target, and the mobs attacking you or your "
         .. "pet. Turn on enemy nameplates for the ones you aren't targeting.\n\n"
         .. "The game doesn't say whose hit it was: alone, your pet's hits show as yours.\n\n"
@@ -373,7 +378,7 @@ local function BuildGeneral(p, refs)
     -- Longer text (other languages) makes the card taller, and the next one moves down
     local knowH = math.max(124, 34 + TextHeight(text) + 10)
     know:SetHeight(knowH)
-    local share = Card(p, L["Share settings"], 0, -(170 + knowH), PAGE_W, 90)
+    local share = Card(p, L["Share settings"], 0, -(196 + knowH), PAGE_W, 90)
     local export = FlatButton(share, L["Export"], 90)
     export:SetPoint("TOPLEFT", 12, -28)
     export:SetScript("OnClick", function() BT:OpenShareWindow("export") end)
@@ -384,7 +389,7 @@ local function BuildGeneral(p, refs)
         .. "(your text areas stay where they are unless you choose)."]
     local note = CardNote(share, shareText, -58)
     local shareH = math.max(90, 58 + TextHeight(note) + 8)
-    if 170 + knowH + shareH > T.WINDOW.BODY_H then
+    if 196 + knowH + shareH > T.WINDOW.BODY_H then
         -- No room left on the page: the note goes on the buttons' tooltips instead
         note:Hide()
         shareH = 64

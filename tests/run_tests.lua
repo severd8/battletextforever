@@ -6304,6 +6304,42 @@ SlashCmdList.BATTLETEXTFOREVER("on")
 assertEq(STATE.filteredEvents, true, "back on")
 clear()
 
+step("the game's XP text, with an empty font")
+-- GitHub #135: the only way that hides it in game without drawing it huge (which crashed the PTR)
+do
+    local GAME = getmetatable(_G).__index
+    local GAMES, BLANK = "Fonts\\FRIZQT__.TTF", "Interface\\AddOns\\BattleTextForever\\Media\\Blank.ttf"
+    assert(toc:find("## LoadSavedVariablesFirst: 1", 1, true), "the saved settings come before the files")
+    assert(read_file(ADDON_DIR .. "/Media/Blank.ttf"):find("^%z\1%z%z"), "the empty font is there")
+    assertEq(BT.DEFAULTS.hideXP, false, "off unless you turn it on")
+    assertClean("before the XP text")
+    BT:BlankGameFont()
+    assertEq(DAMAGE_TEXT_FONT, GAMES, "off: the game's font is left alone")
+    local dbWas, sharedWas, charWas = BT.db, BattleTextForeverDB, BattleTextForeverCharDB
+    -- What's saved, before the settings are read: the shared ones, or this character's own
+    local function Loads(shared, char)
+        GAME.DAMAGE_TEXT_FONT = GAMES
+        BT.db, BT.gameFontBlank, BattleTextForeverDB, BattleTextForeverCharDB = nil, nil, shared, char
+        BT:BlankGameFont()
+        for i = #VIOLATIONS, 1, -1 do
+            assertEq(VIOLATIONS[i], "assigned the game's global DAMAGE_TEXT_FONT", "nothing else is touched")
+            VIOLATIONS[i] = nil
+        end
+        return DAMAGE_TEXT_FONT
+    end
+    assertEq(Loads(nil, nil), GAMES, "a first login: left alone")
+    assertEq(Loads({ hideXP = true }, nil), BLANK, "on: the empty font")
+    assertEq(BT.gameFontBlank, true, "and known")
+    assertEq(Loads({ hideXP = true, enabled = false }, nil), GAMES, "BattleText off: left alone, or no numbers would show at all")
+    assertEq(Loads({ hideXP = "yes" }, nil), GAMES, "a broken save: left alone")
+    assertEq(Loads({ hideXP = true }, { own = true, settings = { hideXP = false } }), GAMES, "this character's own say no")
+    assertEq(Loads({}, { own = true, settings = { hideXP = true } }), BLANK, "or yes")
+    assertEq(Loads({}, { settings = { hideXP = true } }), GAMES, "its own aren't used: the shared ones count")
+    GAME.DAMAGE_TEXT_FONT, BT.gameFontBlank = GAMES, nil
+    BT.db, BattleTextForeverDB, BattleTextForeverCharDB = dbWas, sharedWas, charWas
+    assert(not BT:ExportSettings():find("hideXP", 1, true), "not in shared settings: it needs a restart")
+end
+
 step("the game's own numbers")
 BT.db.hideBlizzard = true
 BT:ApplySettings()
@@ -6521,7 +6557,7 @@ for _, f in ipairs(ALL_FRAMES) do
         end
     end
 end
-assertEq(switches, 77, "the switches are there (All rage and energy gains, GitHub #156; Ask me to share data, 1.65.0; Show Windfury hits separately, GitHub #89; Low health and Low mana on both Incoming and Sounds, 1.58.0; Show pet name and Pet in its own color, 1.59.0; Show hit notes, GitHub #82)")
+assertEq(switches, 78, "the switches are there (Hide the game's XP text, GitHub #135; All rage and energy gains, GitHub #156; Ask me to share data, 1.65.0; Show Windfury hits separately, GitHub #89; Low health and Low mana on both Incoming and Sounds, 1.58.0; Show pet name and Pet in its own color, 1.59.0; Show hit notes, GitHub #82)")
 do   -- The two copies of a switch show the same setting
     local copies = {}
     for _, f in ipairs(ALL_FRAMES) do
@@ -6581,6 +6617,25 @@ control("hideBlizzard").__scripts.OnClick(control("hideBlizzard"))
 assert(LOG[#LOG]:find("when this fight ends", 1, true), "said in chat")
 control("hideBlizzard").__scripts.OnClick(control("hideBlizzard"))
 COMBAT = false
+-- Hiding the game's XP text says it needs a restart, and nothing changes until then
+do
+    LOG = {}
+    control("hideXP").__scripts.OnClick(control("hideXP"))
+    assertEq(BT.db.hideXP, true, "Hide the game's XP text on")
+    assert((LOG[#LOG] or ""):find("start it again", 1, true), "said in chat")
+    assertEq(DAMAGE_TEXT_FONT, "Fonts\\FRIZQT__.TTF", "not before the restart")
+    LOG = {}
+    control("hideXP").__scripts.OnClick(control("hideXP"))
+    assertEq(tostring(BT.db.hideXP) .. #LOG, "false0", "back to how the game started: nothing to say")
+    BT.gameFontBlank = true
+    LOG = {}
+    BT.db.hideXP = true
+    BT:RefreshConfig()
+    control("hideXP").__scripts.OnClick(control("hideXP"))
+    assert((LOG[#LOG] or ""):find("start it again", 1, true), "turning it off needs the restart too")
+    BT.gameFontBlank = nil
+    LOG = {}
+end
 -- Show sample text, Reset positions and Reset all are in the footer beside Close (a player's ask,
 -- 1.43.0: test the look from any tab), and Close looks unlike them
 for _, name in ipairs({ "sampleButton", "resetButton", "resetAllButton" }) do

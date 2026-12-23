@@ -60,6 +60,7 @@ WoW: Forever doesn't let addons read the combat log, so BattleText reads what ha
 
 - **No numbers for your hits**: target what you're hitting, or turn on enemy nameplates.
 - **Numbers show twice**: turn on **Hide the game's own numbers** in the options.
+- **The game's purple XP shows over your kills**: turn on **Hide the game's XP text** in the options, then close the game and start it again. The game's other pop-up numbers go with it.
 - **Start BattleText does nothing**: a chat addon like Chattynator hides the Combat Log tab it needs. Your hits still show; right-click the button to hide it.
 - **Something's missing or wrong**: play for a while, then type `/btf share` and paste it in a [Share data](https://github.com/severd8/battletextforever/issues/new?template=share_data.yml) issue.
 

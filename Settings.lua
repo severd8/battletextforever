@@ -135,7 +135,7 @@ end
 ---------------------------------------------------------------------------
 local SHARE_PREFIX = "BTF1:"
 local NOT_SHARED = { enabled = true, locked = true, debug = true, minimap = true, minimapAngle = true, edgeAlign = true,
-    startReminder = true, loginMessage = true, shieldAmounts = true, shareReminder = true }
+    startReminder = true, loginMessage = true, shieldAmounts = true, shareReminder = true, hideXP = true }
 
 local function Serialize(v)
     local t = type(v)
@@ -504,6 +504,25 @@ function BT:FixWorldText()
     end
     if db.savedCVars and next(db.savedCVars) == nil then db.savedCVars = nil end
 end
+
+-- Hiding the game's "+XP" (hideXP, 1.69.0, GitHub #135). No setting of the game hides it safely, so
+-- it's drawn with a font whose letters are all empty (Media/Blank.ttf). The game takes the font of its
+-- numbers in the world from DAMAGE_TEXT_FONT as you log in, so this runs as the files load (the saved
+-- settings come first: LoadSavedVariablesFirst in the .toc), and a change needs the game restarted.
+-- The one Blizzard global BattleText sets: only when asked to, and Blizzard's own code never reads it.
+local BLANK_FONT = "Interface\\AddOns\\BattleTextForever\\Media\\Blank.ttf"
+function BT:BlankGameFont()
+    local db = self.db
+    if not db then
+        local char = BattleTextForeverCharDB
+        local own = type(char) == "table" and char.own and type(char.settings) == "table"
+        db = own and char.settings or BattleTextForeverDB
+    end
+    if type(db) ~= "table" or db.hideXP ~= true or db.enabled == false then return end
+    DAMAGE_TEXT_FONT = BLANK_FONT
+    self.gameFontBlank = true
+end
+BT:BlankGameFont()
 
 function BT:ApplyBlizzardText(restore)
     if not (GetCVar and SetCVar) then return end
@@ -893,6 +912,7 @@ events:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
             char.own = nil
             BT.db = BattleTextForeverDB
         end
+        BT:BlankGameFont()   -- (again, for a game that gives the saved settings only now)
         BT:ApplyColors()
         -- /btf debug's log, saved at the last /reload or logout (SaveDebugLog): it carries on
         if BT.db.debug then BT:LoadDebugLog(BattleTextForeverDB.debugLog) end
