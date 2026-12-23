@@ -517,6 +517,14 @@ function BT:QuietComboPoints()
     if n ~= nil then self.combo = n end
 end
 
+-- Your target dodged you. On Forever that alone doesn't open Overpower: the combo point the game gives
+-- with it does (OnComboPoints), a moment before or after. GitHub #177: "sometimes Overpower is shown even
+-- if it can't be executed"; in that share and seven more, dodges with no point left Overpower unusable.
+-- Only when the game hides the points does the dodge itself say it.
+function BT:TargetDodged()
+    if ComboPoints() == nil then self:React("dodged") end
+end
+
 -- A warrior's combo points are Overpower's charge: on Forever, Overpower costs "1 to 5 Combo
 -- Points", and the hidden spell that opens it (1282733 "Overpower": Give Power, Combo Points) is
 -- cast both after a dodge (Offensive State) and by the Fury talent Bloodthrill (1289682: main hand

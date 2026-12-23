@@ -673,7 +673,7 @@ function BT:ShowCombat(info)
             end
             return true
         elseif mine or pet then
-            if mine and info.missType == "DODGE" then self:React("dodged") end   -- (Overpower)
+            if mine and info.missType == "DODGE" then self:TargetDodged() end   -- (Overpower)
             if pet and not db.outPet then return true end
             if mine and (info.melee or self:IsRangedName(info.spell)) and not db.outSwings then return true end
             local rule = self:SpellRule(info.spell)
@@ -1166,6 +1166,7 @@ local SELF_HEAL_WAYS = {
         { find = function(at) return BT:VigilOnYou(at) end },
         { kind = "heal", find = function(at, _, heal) return BT:TakeHealCast(at, heal) end },
         { kind = "heal", find = function(at, school) return BT:FrenziedFor(at, school) end },
+        { find = function(at, school) return BT:ChannelHealFor(at, school) end },   -- (a bandage, Cannibalize)
         -- (a tick of your heal over time on you, unless Thrill of Adventure's beat is closer: the author's
         -- druid, Thrill's heal 0.15s before his Rejuvenation's tick took the tick's name, and the
         -- tick then took Thrill's. A tick keeps its beat to 0.04s, Thrill's heals to about 0.1s)

@@ -9037,6 +9037,7 @@ BT.dispelLineAt = nil
 clear()
 
 step("ability alerts: Overpower, Revenge, Riposte")
+STATE.comboHidden = true   -- (with the points hidden a dodge says it; with them, OnComboPoints below)
 assertEq(BT.DEFAULTS.nAlerts, true, "on to start with")
 BT.db.nAlerts = true
 BT.reactAt = nil
@@ -9201,6 +9202,7 @@ Advance(1.1)
 on("target", 0, 1, "DODGE")
 assertEq(last("notify"), "|T132223:0|t Overpower!", "with its icon when icons are on")
 SetIcons(false)
+STATE.comboHidden = nil
 STATE.class = "DRUID"
 STATE.who.target, STATE.who.nameplate1, STATE.who.nameplate2 = nil, nil, nil
 clear()
@@ -9428,10 +9430,12 @@ do
     -- Overpower from a dodge and from its button lighting up: once
     STATE.class, STATE.level = "WARRIOR", 30
     Advance(2)
+    STATE.comboHidden = true
     fire("UNIT_COMBAT", "target", "DODGE", "", 0, 1)
     BT:FlushHits(true)
     fire("SPELL_ACTIVATION_OVERLAY_GLOW_SHOW", 7384)
     assertEq(alerts(), "Overpower!", "a dodge and the button lighting up: one Overpower")
+    STATE.comboHidden = nil
     STATE.class = "DRUID"
     STATE.who.target = nil
     BT.Notify = notifyWas
@@ -9490,6 +9494,18 @@ do
     BT:FlushHits(true)
     cp(0) cp(1)
     assertEq(table.concat(lines("notify"), " / "):gsub("Dodge / ", ""), "Overpower!", "a dodge and its combo point: one Overpower")
+    clear()
+    -- (GitHub #177: a dodge that brings no point leaves Overpower unusable)
+    Advance(1.1)
+    cp(0)
+    clear()
+    STATE.who.target = "mobE"
+    on("target", 0, 1, "DODGE")
+    BT:FlushHits(true)
+    assertEq(last("outgoing"), "Dodge", "the dodge is yours")
+    assertEq(table.concat(lines("notify"), " / "), "", "a dodge with no combo point: Overpower isn't open")
+    assertEq(cp(1), "Overpower!", "its point a moment later: now it is")
+    STATE.who.target = nil
     clear()
     Advance(1.1)
     cp(0)
@@ -13583,6 +13599,109 @@ step("Frenzied Regeneration's heals on you (the author's bear, a real fight)")
     BT.swingLineSeen, BT.swingHitLine, BT.rangedSwings = nil, nil, nil
     BT.flushing = nil   -- (the replay ends with a flush still due: its timer never runs here)
     STATE.who = {}
+    clear()
+end)()
+
+step("a bandage, Cannibalize, and casts that hit nothing (GitHub #173, #175, #177, #178)")
+;(function()
+    freshFight()
+    STATE.class = "WARRIOR"
+    local names = { [746] = "First Aid", [3273] = "First Aid", [20577] = "Cannibalize", [6546] = "Rend",
+        [11566] = "Heroic Strike", [1161] = "Challenging Shout", [1850] = "Dash", [1309967] = "Stein ins Gesicht",
+        [11555] = "Demoralisierungsruf" }
+    local namesBefore = {}
+    for id, name in pairs(names) do
+        namesBefore[id] = rawget(STATE.spellNames, id) or false
+        STATE.spellNames[id] = name
+    end
+    BT:RemakeSpellLists()
+    BT.castCanDo = nil
+    local function reset()
+        BT.selfHots, BT.thrill, BT.fought, BT.healCasts, BT.channelHeal, BT.unnamedHeals, BT.thrillKills = nil, nil, nil, nil, nil, nil, nil
+        BT.db.debug, BT.recorded = true, {}
+    end
+    local function cast(id) fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", id) end
+    local function heal() fire("UNIT_COMBAT", "player", "HEAL", "", Secret(20), 1) end
+    local function named()
+        BT:FlushHits(true)
+        Advance(1)
+        local list = {}
+        for _, r in ipairs(BT.recorded) do
+            local what = r:match("player heal: (.+)$")
+            if what then list[#list + 1] = what:gsub("named ", ""):gsub("no cast of yours with it", "-") end
+        end
+        return table.concat(list, ", ")
+    end
+    -- #175 at 493.447: Thrill's heals on 0, 2.1, 4.1, the bandage's on 1, 2, 3, 4 (in 1.68.2 Thrill's beat
+    -- latched on to the bandage: it named 1 and 3, and Thrill's own went unnamed)
+    reset()
+    BT.thrill = { ticks = 1, last = GetTime() - 2 }
+    cast(746) heal()
+    Advance(1.0) heal()
+    Advance(0.963) heal()
+    Advance(0.143) heal()
+    Advance(0.894) heal()
+    Advance(0.99) heal()
+    Advance(0.108) heal()
+    assertEq(named(), "Thrill of Adventure, First Aid, First Aid, Thrill of Adventure, First Aid, First Aid, Thrill of Adventure",
+        "a bandage's heals are First Aid, Thrill of Adventure's stay its own")
+    -- Cannibalize: every 2s, five heals, and no more
+    reset()
+    cast(20577)
+    for _ = 1, 6 do Advance(2) heal() end
+    assertEq(named(), "Cannibalize, Cannibalize, Cannibalize, Cannibalize, Cannibalize, -", "Cannibalize's five heals")
+    -- Off the beat, after a beat that brought nothing, after another cast, or after the channel stopped
+    reset()
+    cast(20577)
+    Advance(1) heal()
+    assertEq(named(), "-", "a heal between the beats isn't the channel's")
+    reset()
+    cast(746)
+    Advance(3) heal()
+    assertEq(named(), "-", "beats missed: the channel was cut short")
+    reset()
+    cast(746)
+    Advance(1) heal()
+    cast(6546)
+    Advance(1) heal()
+    assertEq(named(), "First Aid, -", "another cast ends it")
+    reset()
+    cast(746)
+    Advance(0.5)
+    fire("UNIT_SPELLCAST_CHANNEL_STOP", "player", "cast", 746)
+    Advance(0.5) heal()
+    assertEq(named(), "-", "the channel stopped: nothing more is its")
+    reset()
+    cast(3273)
+    Advance(1) heal()
+    assertEq(named(), "-", "opening the First Aid window heals nothing")
+    -- What casts can do
+    for name, can in pairs({ ["Challenging Shout"] = "none", Dash = "none", ["Stein ins Gesicht"] = "none",
+            ["Heroic Strike"] = "harm", Whirlwind = "harm", ["Entangling Roots"] = "harm" }) do
+        assertEq(BT:CastCanDo(name), can, name)
+    end
+    local localeWas = STATE.locale
+    STATE.locale = "deDE"
+    BT.castCanDo = nil
+    assertEq(BT:CastCanDo("Demoralisierungsruf"), "none", "Demoralizing Shout by a higher rank's name")
+    STATE.locale = localeWas
+    -- #177: the proc in the frame of Heroic Strike no longer takes its name away
+    reset()
+    freshFight()
+    BT.db.debug, BT.recorded = true, {}
+    STATE.who.target, STATE.who.nameplate1 = "mobA", "mobA"
+    STATE.unit.mobA = { enemy = true, guid = "Creature-0-1-2-3-100-00000A", target = "me" }
+    Advance(3)
+    cast(11566) cast(1309967)
+    fire("UNIT_COMBAT", "target", "WOUND", "", 90, 1)
+    Advance(1)   -- (it waits a moment for Heroic Strike's second part)
+    assertEq(last("outgoing"), "Heroic Strike 90", "Heroic Strike keeps its name beside the proc")
+    reset()
+    BT.db.debug, BT.recorded = false, nil
+    STATE.who = {}
+    for id, name in pairs(namesBefore) do STATE.spellNames[id] = name or nil end
+    BT.castCanDo = nil
+    BT:RemakeSpellLists()
     clear()
 end)()
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.68.4
+
+- **New: bandages and Cannibalize are named.** Healing from a bandage now shows as "First Aid" and healing from Cannibalize shows as "Cannibalize". Before, those heals had no name, and when they lined up with Thrill of Adventure they were called "Thrill of Adventure" instead, while the real Thrill of Adventure heals lost their name. (GitHub #175)
+- **Fixed: "Overpower!" showing when Overpower wasn't ready.** A dodge doesn't always open Overpower: the game gives you a combo point when it does. BattleText now waits for that point, so a dodge that brings none no longer shows "Overpower!". You still get the alert in any stance, so you have time to switch to Battle Stance. (GitHub #177)
+- **Fixed: warrior abilities losing their names.** Some warriors have a hidden effect that goes off together with their attacks. When it did, Heroic Strike, Bloodthirst, Execute, Overpower or Victory Rush showed as a plain number, or not at all. They now keep their names. (GitHub #177)
+- **Fixed: more casts taking the names of other hits.** Challenging Shout, Dash and (in German) Demoralizing Shout no longer name a hit that lands at the same moment, and Heroic Strike, Whirlwind and Entangling Roots no longer name someone else's heal. (GitHub #173, #177, #178)
+
+Thanks to everyone who shared their data!
+
 ## 1.68.3
 
 - **Fixed: BattleText no longer undoes your own world text size.** Since 1.66.2, BattleText put the game's world text size ("WorldTextScale_v2") back to normal whenever it was set to 1000, even when you set it yourself (with Advanced Interface Options or /console) to hide the game's purple XP. Now it only puts back a size it changed itself in an older version. Note: a size of 1000 crashed the Hardcore PTR on kills, so only use it on live realms. (GitHub #172)

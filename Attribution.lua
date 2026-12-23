@@ -1398,6 +1398,7 @@ function BT:OnSpellcast(spellId)
     if self:PowerSpell(name) then self:PowerSpellCast(id, name) end
     if not name then return end
     self:NoteFrenzied(id, name)
+    self:NoteChannelHeal(id, name)
     self:NoteEmbrace(id, name)
     self:NoteImbue(name)
     local periodic, shields = self:SpellLists()
@@ -3623,7 +3624,7 @@ function BT:ResolveFrame(seq, first, last)
             end
             -- Your target dodged you (a warrior's Overpower)
             if claimed and h.kind == "miss" and (h.action == "DODGE" or (h.action == "WOUND" and h.flag == "DODGE")) then
-                self:React("dodged")
+                self:TargetDodged()
             end
             if self.db.debug then
                 self:Record(("  %s %s: %s"):format(h.unit, h.secret and "(hidden amount)" or AmountText(h.amount),

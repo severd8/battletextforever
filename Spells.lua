@@ -183,6 +183,15 @@ local NO_HIT_SPELLS = {
     { 1253106, "Head Scratcher area" }, { 22810, "Opening - No Text" }, { 15487, "Silence" },
     { 21084, "Seal of Righteousness" }, { 21082, "Seal of the Crusader" },
     { 20164, "Seal of Justice" }, { 20165, "Seal of Light" }, { 20166, "Seal of Wisdom" }, { 1311649, "Seal of Fury" },
+    -- (#177, a German warrior's share: Rend ticks, with their tick lines, named Challenging Shout and,
+    -- twice, Demoralizing Shout: its rank 5, 11555, is listed too, so its own name counts whatever the
+    -- game calls the first rank; #178: a tick on the mob named Dash)
+    { 1161, "Challenging Shout" }, { 11555, "Demoralizing Shout" }, { 1850, "Dash" },
+    -- (#177: 1309967, "Stein ins Gesicht" in German, a proc cast in the frame of the warrior's blow: 38
+    -- casts, never a hit beyond that blow's own. It made two casts in the frame, so Heroic Strike,
+    -- Bloodthirst, Execute, Overpower and Victory Rush lost their names. Its English name isn't known
+    -- here: the game's own name for the ID is what counts, in English too)
+    { 1309967 },
 }
 -- Casts that only heal: never a hit on anyone (#95: someone's Fire hit named Healing Potion;
 -- #105: a Shadow Word: Pain tick named Greater Heal)
@@ -209,7 +218,21 @@ local HARM_ONLY_SPELLS = {
     { 15407, "Mind Flay" },
     -- (#139: a raid member's heal on the party in Arcane Missiles' cast frame named Arcane Missiles)
     { 5143, "Arcane Missiles" },
+    -- (#173, a warrior's share: heals on the party in the frames of Heroic Strike and Whirlwind;
+    -- #178: a heal on a mob in Entangling Roots' frame)
+    { 78, "Heroic Strike" }, { 1680, "Whirlwind" }, { 339, "Entangling Roots" },
 }
+-- Channels that heal you on a steady beat, with no name on the heals: { spell ID, English name, seconds
+-- between heals, most heals }. (GitHub #175, an Undead warrior: "the heal is labeled Thrill of Adventure
+-- even though it comes from Cannibalize or the bandage". In the share the bandage's heals came 1s apart
+-- from the cast and Cannibalize's 2s apart, up to 0.12s off; none was named, and Thrill of Adventure's
+-- own 2s beat latched on to them.) A bandage of any rank is cast as "First Aid".
+local CHANNEL_HEALS = {
+    { 746, "First Aid", 1, 8 }, { 20577, "Cannibalize", 2, 5 },
+}
+-- Opening the First Aid window is a cast of the same name, and heals nothing
+local FIRST_AID_SKILL = { [3273] = true, [3274] = true, [7924] = true, [10846] = true }
+local CHANNEL_HEAL_SLACK = 0.15
 -- Attacks that also heal you as they land: the heal on you comes in the cast's very frame, just
 -- before it (GitHub #119, a warrior's share: all four Victory Rush heals were in the cast's frame,
 -- none named, and in the open world Thrill of Adventure took their name). Victory Rush (Wowhead
@@ -311,7 +334,7 @@ local WRACK_SPEEDS = { [172] = true, [980] = true, [18265] = true }
 local AREA_SLACK = 1   -- what's still on its way when a channel stops (Arcane Missiles) lands this late
 -- Abilities you can use only just after something happens: { first rank's ID, English
 -- name, class, what opens it, level it's learned at (none: a talent) }. What opens it:
--- "dodged" your target dodged you (or a warrior gained a combo point: Overpower's charge, Alerts.lua); "avoided" you dodged, parried or blocked; "parried" you parried;
+-- "dodged" a warrior gained a combo point, Overpower's charge (or the target dodged and the points are hidden, Alerts.lua); "avoided" you dodged, parried or blocked; "parried" you parried;
 -- "usable" the game says it can be cast (Execute, Hammer of Wrath: the target is low on health).
 local REACTIVE_SPELLS = {
     { 7384, "Overpower", "WARRIOR", "dodged", 12 },
@@ -788,6 +811,40 @@ function BT:ProcSpell(name)
     return self.procSpells[name]
 end
 
+-- Your cast: a channel that heals you starts its beat, any other cast ends the one before (a heal is
+-- named a moment after it lands, so one that came before this cast is still the channel's)
+function BT:NoteChannelHeal(id, name)
+    if self.channelHeal then self.channelHeal.ends = math.min(self.channelHeal.ends or GetTime(), GetTime()) end
+    if not name or FIRST_AID_SKILL[id] then return end
+    for _, e in ipairs(CHANNEL_HEALS) do
+        if name == e[2] or name == SpellName(e[1]) then
+            -- (a bandage on a friend heals the friend)
+            if e[1] == 746 and self:HealGoesToTarget() then return end
+            self.channelHeal = { id = id, name = name, at = GetTime(), period = e[3], most = e[4], done = 0 }
+            return
+        end
+    end
+end
+
+-- The channel stopped (its last heal can come with the stop)
+function BT:StopChannelHeal(id)
+    local c = self.channelHeal
+    if c and id and SpellName(id) == c.name then c.ends = GetTime() + CHANNEL_HEAL_SLACK end
+end
+
+-- A heal on you on the beat of the channel you're in: that channel's, one a beat, the beats in a row
+-- (one that brought nothing means the channel was cut short). Not when Thrill of Adventure's beat is closer.
+function BT:ChannelHealFor(at, school)
+    local c = self.channelHeal
+    if not c or c.done >= c.most or (c.ends and at > c.ends) or (school and school > 1) then return nil end
+    local off = math.abs(at - c.at - (c.done + 1) * c.period)
+    if off > CHANNEL_HEAL_SLACK then return nil end
+    local thrill = self:ThrillOffset(at)
+    if thrill and thrill < off then return nil end
+    c.done = c.done + 1
+    return c
+end
+
 -- What a cast can do to anyone, by its name (English, and the game's language): "none" for
 -- the casts above that never hurt or heal, "heal" for those that only heal, "harm" for those
 -- that never heal, nil otherwise
@@ -798,9 +855,9 @@ function BT:CastCanDo(name)
         self.castCanDo = {}
         for _, set in ipairs({ { NO_HIT_SPELLS, "none" }, { HEAL_ONLY_SPELLS, "heal" }, { HARM_ONLY_SPELLS, "harm" } }) do
             for _, e in ipairs(set[1]) do
-                self.castCanDo[e[2]] = set[2]
+                if e[2] then self.castCanDo[e[2]] = set[2] end
                 local own = SpellName(e[1])
-                if own and not english then self.castCanDo[own] = set[2] end
+                if own and (not english or not e[2]) then self.castCanDo[own] = set[2] end
             end
         end
     end

@@ -959,6 +959,7 @@ events:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
         if name then BT:SpellLists() BT:CastTo(id, name) BT:NoteHelpfulCast(id, name) BT:StartArea(name, id) end
     elseif event == "UNIT_SPELLCAST_CHANNEL_STOP" then
         BT:StopArea(Num(a3))
+        BT:StopChannelHeal(Num(a3))
     elseif event == "UNIT_AURA" then
         BT:ScanShield()
         BT:CheckProcs()
