@@ -6400,7 +6400,10 @@ do
     assertEq(BT.db.savedCVars and BT.db.savedCVars.WorldTextScale_v2, nil, "and no longer kept to put back")
     STATE.cvars.WorldTextScale_v2 = "1000"
     BT:ApplySettings()
-    assertEq(STATE.cvars.WorldTextScale_v2, "1", "nothing saved: the game's own")
+    assertEq(STATE.cvars.WorldTextScale_v2, "1000", "nothing saved: the player's own choice (GitHub #172)")
+    BT:OnCVarChanged("WorldTextScale_v2", "1000")
+    BT:ApplySettings()
+    assertEq(STATE.cvars.WorldTextScale_v2, "1000", "still left alone after the player sets it again")
     STATE.cvars.WorldTextScale_v2 = "1000"
     BT.db.savedCVars.WorldTextScale_v2 = "1000"
     BT:ApplySettings()

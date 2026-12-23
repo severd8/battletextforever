@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.68.3
+
+- **Fixed: BattleText no longer undoes your own world text size.** Since 1.66.2, BattleText put the game's world text size ("WorldTextScale_v2") back to normal whenever it was set to 1000, even when you set it yourself (with Advanced Interface Options or /console) to hide the game's purple XP. Now it only puts back a size it changed itself in an older version. Note: a size of 1000 crashed the Hardcore PTR on kills, so only use it on live realms. (GitHub #172)
+
 ## 1.68.2
 
 - **Fixed: wand shots showing as melee hits.** In a group, when another player's melee hit landed on your mob just before your wand's bolt, it could take your shot's place: it showed as a white hit of yours and your wand's real hit was left out. Your wand's bolt is never physical, so a melee hit can no longer take it. (GitHub #160)

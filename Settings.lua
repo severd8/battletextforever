@@ -469,7 +469,8 @@ local POWER_CVARS = { "floatingCombatTextEnergyGains_v2", "floatingCombatTextPer
 -- hid it by drawing the world text huge ("WorldTextScale_v2" = 1000). On the Hardcore PTR that crashes
 -- the game on a kill (GitHub #135: "ASSERT(rightCoordinate - LEFTBORDER > width)", SmartScreenRects.cpp,
 -- the moment the +XP text is drawn), so it's no longer done, and a size BattleText left at 1000 goes
--- back to the game's own (FixWorldText).
+-- back to the game's own (FixWorldText). A size the player set themselves (even 1000, with another
+-- addon or /console) is left alone (GitHub #172).
 local XP_CVARS, XP_HIDDEN = { "WorldTextScale_v2", "WorldTextScale" }, "1000"
 function BT:BlizzardHides()
     local db = self.db
@@ -483,7 +484,8 @@ function BT:BlizzardHides()
 end
 
 -- The world text's size, if BattleText (before 1.66.2) left it drawn too big to see: the size saved
--- before it, or the game's own default (nothing saved, or the hidden size itself saved after a crash)
+-- before it, or the game's own default (the hidden size itself saved after a crash). Only when
+-- BattleText saved one: with nothing saved, a size of 1000 is the player's own choice (GitHub #172).
 function BT:FixWorldText()
     local db = self.db
     for _, cvar in ipairs(XP_CVARS) do
@@ -491,7 +493,7 @@ function BT:FixWorldText()
         value = ok and Str(value) or nil
         local saved = db.savedCVars and db.savedCVars[cvar]
         if db.savedCVars then db.savedCVars[cvar] = nil end
-        if value == XP_HIDDEN then
+        if saved and value == XP_HIDDEN then
             local put = saved ~= XP_HIDDEN and saved or nil
             if not put and C_CVar and C_CVar.GetCVarDefault then
                 local okDefault, default = pcall(C_CVar.GetCVarDefault, cvar)
