@@ -148,6 +148,7 @@ local DEFAULTS = {
     outTicks = true,          -- the ticks of your DoTs and lingering area spells (Consecration, Blizzard...)
     shieldAmounts = {},       -- learned: what each damage shield of yours hits for (by its name)
     inDamage = true, inHeals = true, inMisses = true, inPower = false, inPowerAll = false,
+    nativePaladinPower = false, -- optional exclusive Combat Log feed for native power gain sentences
     inOtherHeals = true,      -- heals on you the game doesn't name (other players', food, passives)
     inBlocked = true,         -- "(blocked)" after a hit on you that you partly blocked
     inSchools = true,         -- a magic hit on you in its school's color, with the school's name ("-120 Shadow")

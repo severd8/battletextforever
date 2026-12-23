@@ -216,6 +216,7 @@ function BT:NoteLogIncoming(what)
 end
 
 function BT:LogCovers(what)
+    if what == "power" and self:NativePowerActive() then return true end
     local n = self.fromLog and self.fromLog[what]
     if not n then return false end
     local at = self.fromLogAt and self.fromLogAt[what]
@@ -1493,6 +1494,7 @@ function BT:OnUnitCombat(unit, action, flag, amount, school)
         power = power and (" " .. power) or ""
         local at = GetTime()
         local function show()
+            if self:NativePowerActive() then return end
             local after = power
             if self:ShieldSpecFor(at) then
                 local spec = self:ShieldSpecAfter()

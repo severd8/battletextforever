@@ -65,6 +65,8 @@ The options have the same look as TauntMaster Forever, ToppedOff Forever and Out
 | **Spells** | Type a spell's name to put it on your list, then hide it or give it its own color or icon (click its icon to pick another from a grid) |
 | **Colors** | The color of your hits, spells, misses, damage you take, avoids, power gains, heals, notifications, combat and killing blows, experience, loot, seals, buffs, ability alerts, combo points, dispels, low health and low mana; reset colors (the crit colors too); Your pet: show pet name, pet in its own color |
 
+**Paladin native power gains (Incoming).** Enable Native power gain lines for the game's whole power gain sentences, including Seal of Wisdom, Judgement of Wisdom and other direct or periodic power you receive. They use your existing Power gains area and color. BattleText uses a dedicated Combat Log filter hidden from the quick bar, so it has fewer of the game's attack lines for naming your hits. The checkbox takes effect at your next login, or you can type `/reload` to apply it now. Turning it off stops the native lines immediately and restores your previous filter at the next login or `/reload`. Your regular Power gains setting is kept. You can stay on General throughout. If you are upgrading from the earlier version with a visible Power gains quick tab, reload once to load the update, then reload again or log out and back in to finish removing the old tab.
+
 ### Keybindings
 
 Go to **Options → Keybindings → BattleText Forever**:

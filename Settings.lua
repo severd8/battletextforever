@@ -38,6 +38,7 @@ function BT:ApplySettings()
     self:ApplyBlizzardText()
     self:ApplyFriendPlates()
     if self.db.enabled then self:KeepLogFlowing() else self:StopLogFlowing() end
+    self:CheckNativePower()
 end
 
 -- Settings for this character only, or the ones every character shares. Turning
@@ -76,6 +77,7 @@ function BT:SetOwnSettings(on)
         else
             mine = Copy(BattleTextForeverDB)
             mine.savedCVars = nil
+            mine.nativePowerPrevious = nil -- account-wide Combat Log selection, not a profile setting
         end
         char.settings, char.own = mine, true
         self.db = mine
@@ -135,7 +137,7 @@ end
 ---------------------------------------------------------------------------
 local SHARE_PREFIX = "BTF1:"
 local NOT_SHARED = { enabled = true, locked = true, debug = true, minimap = true, minimapAngle = true, edgeAlign = true,
-    startReminder = true, loginMessage = true, shieldAmounts = true, shareReminder = true }
+    startReminder = true, loginMessage = true, shieldAmounts = true, shareReminder = true, nativePaladinPower = true }
 
 local function Serialize(v)
     local t = type(v)
@@ -913,6 +915,7 @@ events:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
         BT:HookCombatLog()
         BT:HookLowHealth()
         BT.built = true
+        BT:BeginNativePowerSession()
         BT:ApplySettings()
         BT:CheckLogFilter()
         BT:OnXP()
@@ -1028,6 +1031,7 @@ events:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
     elseif event == "PLAYER_LOGOUT" then
         BT:SaveDebugLog()
         BT:ColourLinesByKind()   -- (the game saves its filters after this, and loads them next time)
+        BT:SaveNativePowerFilter()
     elseif event == "PLAYER_ENTERING_WORLD" then
         BT:ScanShield()
         BT:ScanItemShields()
@@ -1035,6 +1039,7 @@ events:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
         -- Start the lines: the game's Combat Log has loaded its filter by now, and
         -- turned the lines off because its window is hidden
         BT:KeepLogFlowing()
+        BT:ConfirmNativePowerLogin(true)
         BT:SetStartMacro()
         BT:UpdateStartButton()
         BT:CheckLogFilter()

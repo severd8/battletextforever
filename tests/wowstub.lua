@@ -187,6 +187,7 @@ function Methods:GetWidth() return self.__size and self.__size[1] or 140 end
 function Methods:GetCenter() return 0, 0 end
 function Methods:GetEffectiveScale() return 1 end
 function Methods:GetName() return self.__name end
+function Methods:GetID() return self.__id end
 function Methods:GetFrameLevel() return 1 end
 function Methods:SetFrameLevel(l) self.__frameLevel = l end
 function Methods:SetSize(w, h) protectedCheck(self, "SetSize") self.__size = { w, h } end
@@ -196,6 +197,8 @@ function Methods:SetValue(v) self.__value = v if self.__scripts.OnValueChanged t
 function Methods:SetMinMaxValues(a, b) self.__min, self.__max = a, b end
 function Methods:GetMinMaxValues() return self.__min, self.__max end
 function Methods:GetValue() return self.__value end
+function Methods:SetVerticalScroll(value) self.__verticalScroll = value end
+function Methods:GetVerticalScroll() return self.__verticalScroll or 0 end
 function Methods:RegisterEvent(e)
     -- WoW: Forever refuses these to addons
     if e == "COMBAT_LOG_EVENT" or e == "COMBAT_LOG_EVENT_UNFILTERED" then
@@ -384,7 +387,7 @@ function UnitIsDead(unit)
     return id ~= nil and STATE.unit[id] ~= nil and STATE.unit[id].dead == true
 end
 function UnitIsDeadOrGhost(unit) return UnitIsDead(unit) end
-function IsInRaid() return false end
+function IsInRaid() return STATE.raid == true end
 function UnitPowerType() return 1, "RAGE" end
 -- Combo points (power type 4) are STATE.combo, out of 5; STATE.comboHidden hides them
 -- Mana (power type 0) is STATE.mana out of STATE.manaMax (0: you have none); STATE.manaHidden hides it
@@ -626,7 +629,10 @@ Blizzard_CombatLog_Filters = { currentFilter = 1, filters = {
     { name = QUICKBUTTON_NAME_MY_ACTIONS, hasQuickButton = true, quickButtonDisplay = everywhere },
     { name = QUICKBUTTON_NAME_ME, hasQuickButton = true, quickButtonDisplay = everywhere },
 } }
-function ShowQuickButton(filter) return filter.hasQuickButton and filter.quickButtonDisplay.solo or false end
+function ShowQuickButton(filter)
+    local context = IsInRaid() and "raid" or IsInGroup() and "party" or "solo"
+    return filter.hasQuickButton and filter.quickButtonDisplay[context] or false
+end
 -- A quick button's click: only the game's own code may load a filter
 function Blizzard_CombatLog_QuickButton_OnClick(id)
     if not SECURE then
@@ -634,29 +640,36 @@ function Blizzard_CombatLog_QuickButton_OnClick(id)
         return
     end
     Blizzard_CombatLog_Filters.currentFilter = id
+    SetGameText("Blizzard_CombatLog_CurrentSettings", Blizzard_CombatLog_Filters.filters[id])
     ApplyFilterSettings()
 end
 -- The quick buttons are made when the Combat Log window shows (CombatLogQuickButtonFrameButton1, 2, ...)
 local function UpdateQuickButtons()
     local n = 0
     for index, filter in ipairs(Blizzard_CombatLog_Filters.filters) do
-        if ShowQuickButton(filter) then
+        filter.onQuickBar = ShowQuickButton(filter) and true or false
+        if filter.onQuickBar then
             n = n + 1
             local name = "CombatLogQuickButtonFrameButton" .. n
-            local button = rawget(_G, name) or (GAME and GAME[name])
+            local button = _G[name]
             if not button then
                 button = newObj("Button", name)
                 button.__blizzard = true
-                if GAME then GAME[name] = button else _G[name] = button end
+                SetGameText(name, button)
             end
             button.__id = index
+            button.__shown = true
             button.__scripts.OnClick = function(self) Blizzard_CombatLog_QuickButton_OnClick(self.__id) end
         end
+    end
+    while _G["CombatLogQuickButtonFrameButton" .. (n + 1)] do
+        n = n + 1
+        _G["CombatLogQuickButtonFrameButton" .. n].__shown = false
     end
 end
 ChatFrame2.__scripts.OnShow = function()
     C_CombatLog.SetFilteredEventsEnabled(true)
-    ApplyFilterSettings()
+    Blizzard_CombatLog_QuickButton_OnClick(Blizzard_CombatLog_Filters.currentFilter)
     UpdateQuickButtons()
 end
 ChatFrame2.__scripts.OnHide = function() C_CombatLog.SetFilteredEventsEnabled(false) end

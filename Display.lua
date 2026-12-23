@@ -722,6 +722,8 @@ end
 --                then alone), after the number otherwise
 --   opts.unit, opts.guid  who it landed on: with "Enemy nameplates" (areaKey "plates") it
 --                shows over that one's nameplate, or in Outgoing when it has none
+--   opts.nativeLine  an entire native combat log message (may be protected); pass it directly
+--                to the font string without interpreting the text or changing its links
 function BT:Emit(areaKey, text, color, opts)
     if not (self.db.enabled or self.testing) then return end
     opts = opts or {}
@@ -789,7 +791,10 @@ function BT:Emit(areaKey, text, color, opts)
     else
         o.text:SetShadowOffset(0, 0)
     end
-    if hidden then   -- (never compare a secret, even with nil: that throws)
+    if opts.nativeLine then
+        self:SkinIcons(o, "") -- clear icons left on the recycled line
+        o.text:SetText(text)
+    elseif hidden then   -- (never compare a secret, even with nil: that throws)
         HiddenLine(o.text, self:SkinIcons(o, text), opts.secret, opts.after or "", opts.tail)
     else
         o.text:SetText(self:SkinIcons(o, text))

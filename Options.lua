@@ -186,8 +186,8 @@ end
 
 -- Each area's own text size, opacity and movement. curved: the side areas, whose
 -- lines can bow outward. enabledIf/offNote: when the area isn't in use, and why.
-local function AreaLook(p, y, prefix, curved, enabledIf, offNote)
-    local card = Card(p, L["Appearance"], 0, y, PAGE_W, curved and 142 or 116)
+local function AreaLook(p, y, prefix, curved, enabledIf, offNote, width)
+    local card = Card(p, L["Appearance"], 0, y, width or PAGE_W, curved and 142 or 116)
     Slider(card, L["Size"], 12, -30, prefix .. "Size", { suffix = "%", step = 5, enabledIf = enabledIf,
         tip = L["This area's text, as a percent of the text size on the Text tab."] })
     Slider(card, L["Opacity"], COL2, -30, prefix .. "Alpha", { suffix = "%", step = 5, enabledIf = enabledIf,
@@ -585,7 +585,13 @@ local LOW_MANA_TIP = L["\"Low mana!\" and a sound when your mana drops to the li
     .. "BattleText can't tell when it drops, so instead a steady \"Low mana\" shows above the notifications while "
     .. "you're under the line, with no sound."]
 local function BuildIncoming(p, refs)
-    local card = Card(p, L["What happens to you"], 0, 0, PAGE_W, 142)
+    local width, scroll = PAGE_W, nil
+    if BT:IsPaladin() then
+        scroll = T.ScrollArea(p, T.WINDOW.BODY_H)
+        p, width = scroll.child, PAGE_W - 12
+        refs.nativePowerScroll = scroll
+    end
+    local card = Card(p, L["What happens to you"], 0, 0, width, 142)
     Setting(card, L["Damage"], 12, -30, "inDamage", L["The damage you take."])
     Setting(card, L["Avoids"], COL2, -30, "inMisses", L["Attacks you dodge, parry, block or resist, and ones that miss you."])
     Setting(card, L["Power gains"], 12, -56, "inPower", L["Mana, rage and energy you gain."])
@@ -603,14 +609,26 @@ local function BuildIncoming(p, refs)
         L["Every rise of your rage and energy, also from hits and energy ticking back. Without this, only the rage "
         .. "or energy a spell gives you shows, with its name (\"+10 Rage Bloodrage\")."],
         function() return BT.db.inPower end)
-    local warn = Card(p, L["Warnings"], 0, -152, PAGE_W, 106)
+    local offset = 0
+    if scroll then
+        local native = Card(p, L["Native power gains (Paladin)"], 0, -152, width, 116)
+        Setting(native, L["Native power gain lines"], 12, -30, "nativePaladinPower",
+            L["Show the game's whole sentences for power you receive, including Seal and Judgement of Wisdom. This uses a hidden Combat Log preset, so attack and spell naming can be less accurate while active. Enabling or restoring the previous filter needs /reload or your next login. Your usual Power gains preference is kept."])
+        T.Note(native, L["Uses the Power gains area. The dedicated filter gives BattleText fewer attack lines for naming your hits."], 12, -55, width - 24)
+        local status = T.Note(native, BT:NativePowerStatus(), 12, -81, width - 24)
+        refs.nativePowerStatus = status
+        AddRefresher(function() status:SetText(BT:NativePowerStatus()) end)
+        offset = 126
+    end
+    local warn = Card(p, L["Warnings"], 0, -152 - offset, width, 106)
     Setting(warn, L["Low health"], 12, -32, "warnHealth", LOW_HEALTH_TIP .. " " .. L["Pick its sound on the Sounds tab."])
     Setting(warn, L["Low mana"], COL2, -32, "warnMana", LOW_MANA_TIP .. " " .. L["Pick its sound on the Sounds tab."])
     T.Note(warn, L["Low health goes by the game's red screen edges, at 35% health."], 12, -62, COL2 - 36)
     Slider(warn, L["Low mana at"], COL2, -66, "lowManaAt", { suffix = "%", step = 5,
         enabledIf = function() return BT.db.warnMana end,
         tip = L["How low your mana goes before \"Low mana!\"."] })
-    AreaLook(p, -268, "in", true, function() return BT:AreaUsed("incoming") end, L["Nothing shows here (Layout tab)"])
+    AreaLook(p, -268 - offset, "in", true, function() return BT:AreaUsed("incoming") end, L["Nothing shows here (Layout tab)"], width)
+    if scroll then scroll:SetContent(width, T.WINDOW.BODY_H + offset) end
 end
 
 local function BuildHealing(p)

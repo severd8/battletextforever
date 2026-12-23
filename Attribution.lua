@@ -1375,7 +1375,7 @@ function BT:ShowLifeTap(tap, gain, full, how)
         self:Emit(self:Area("InDamage"), "-" .. Commas(hurt) .. after, (rule and rule.color) or C.inDamage,
             { amount = hurt })
     end
-    if gain and gain > 0 and db.inPower and not tap.logged then
+    if gain and gain > 0 and db.inPower and not tap.logged and not self:NativePowerActive() then
         local mana = Str(_G.MANA) or "Mana"
         self:Emit(self:Area("InPower"), "+" .. Commas(gain) .. " " .. mana .. after, C.power)
     end
@@ -4176,6 +4176,16 @@ BT.KindFits = KindFits
 
 -- A finished combat log line from the game
 function BT:OnCombatLogMessage(message, r, g, b, order)
+    -- Our dedicated native filter contains only power gained by this player. Its lines
+    -- must never vouch for an attack, even if the option has just been switched off.
+    if self:NativePowerOwnsFeed() then
+        local newest = Enum and Enum.CombatLogMessageOrder and Enum.CombatLogMessageOrder.Newest
+        if self:NativePowerActive() and newest ~= nil and Num(order) == newest
+                and (IsSecret(message) or type(message) == "string") then
+            self:Emit(self:Area("InPower"), message, self.TEXT_COLORS.power, { nativeLine = true })
+        end
+        return
+    end
     -- Old lines replayed when the Combat Log window refills aren't news
     local oldest = Enum and Enum.CombatLogMessageOrder and Enum.CombatLogMessageOrder.Oldest
     if oldest ~= nil and not IsSecret(order) and order == oldest then return end
