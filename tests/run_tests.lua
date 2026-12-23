@@ -14113,9 +14113,29 @@ step("other players' white hits don't take your lines when you aren't swinging; 
     -- in German: the game's name for the listed spell counts too
     STATE.locale, STATE.spellNames[770] = "deDE", "Feenfeuer"
     BT.castCanDo = nil
-    assertEq(BT:CastCanDo("Feenfeuer"), "none", "Faerie Fire by its German name")
+    assertEq(BT:CastCanDo("Feenfeuer"), "miss", "Faerie Fire by its German name")
     STATE.locale, STATE.spellNames[770] = "enUS", "Faerie Fire"
     BT.castCanDo = nil
+    -- #178 (druid): Faerie Fire's own Immune and Miss, right after its cast, were dropped in a group
+    local function after(id, ...)
+        clear()
+        BT.recorded = {}
+        Advance(3)
+        fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-178", id)
+        for _, action in ipairs({ ... }) do fire("UNIT_COMBAT", "target", action, "", action == "WOUND" and 31 or 0, 1) end
+        BT:FlushHits(true)
+        local _, n = table.concat(BT.recorded, " / "):gsub("cast of Faerie Fire", "")
+        return n
+    end
+    for _, action in ipairs({ "MISS", "IMMUNE", "RESIST", "REFLECT" }) do
+        assertEq(after(770, action), 1, "Faerie Fire's own " .. action)
+    end
+    after(770, "IMMUNE")
+    assert((last("outgoing") or ""):find("Immune", 1, true), "and it shows: " .. tostring(last("outgoing")))
+    assertEq(after(770, "MISS", "MISS"), 1, "only one miss is its")
+    assertEq(after(770, "DODGE"), 0, "a spell isn't dodged")
+    assertEq(after(770, "WOUND", "MISS"), 0, "a hit landed in between: the miss is something else's")
+    assertEq(after(414924, "MISS"), 0, "a cast that can't miss names none")
     BT.db.debug, BT.recorded = false, nil
     STATE.class, STATE.group = nil, false
     STATE.who = {}

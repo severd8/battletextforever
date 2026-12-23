@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.68.5
+
+- **Fixed: Faerie Fire tells you when it fails again.** Since 1.66.5, BattleText often hid Faerie Fire's own "Immune", "Miss" and "Resist". They show again, and Faerie Fire still never takes the name of someone else's hit. (GitHub #178)
+
 ## 1.68.4
 
 - **New: bandages and Cannibalize are named.** Healing from a bandage now shows as "First Aid" and healing from Cannibalize shows as "Cannibalize". Before, those heals had no name, and when they lined up with Thrill of Adventure they were called "Thrill of Adventure" instead, while the real Thrill of Adventure heals lost their name. (GitHub #175)

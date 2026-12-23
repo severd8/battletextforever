@@ -146,7 +146,8 @@ local SELF_BUFFS = {
 -- Casts that never hurt or heal anyone: a hit in their frame is something else's. Shared data
 -- (GitHub #95, #98, #100) had the frame's one cast name any hit with it: a killing swing's late
 -- hit named Prowl, Thorns named Demoralizing Roar, a party heal named Dire Bear Form.
--- { first rank's ID, English name }
+-- { first rank's ID, English name }. `misses`: a spell on an enemy whose own Miss, Immune, Resist or
+-- Reflect still shows (CastCanDo "miss")
 local NO_HIT_SPELLS = {
     { 5215, "Prowl" }, { 1784, "Stealth" }, { 768, "Cat Form" }, { 5487, "Bear Form" },
     { 9634, "Dire Bear Form" }, { 1066, "Aquatic Form" }, { 783, "Travel Form" }, { 99, "Demoralizing Roar" },
@@ -173,7 +174,8 @@ local NO_HIT_SPELLS = {
     -- a Shadow hit on a mob not fighting you Stun (a weapon's stun); #151/#150: Rend ticks, with their
     -- tick lines, named Reckless Swings. Across all shares 75 of 83 Faerie Fire casts, 18 of 19 Feral
     -- Charges and 43 of 45 Reckless Swings had no hit at all in their frame: they hurt nothing)
-    { 770, "Faerie Fire" }, { 414924, "Feral Charge (Cat)" }, { 23454, "Stun" }, { 1329555, "Reckless Swings" },
+    -- (its own miss comes right after its cast, in its frame: 20 of 20 in the shares, #178 among them)
+    { 770, "Faerie Fire", misses = true }, { 414924, "Feral Charge (Cat)" }, { 23454, "Stun" }, { 1329555, "Reckless Swings" },
     -- (#160: Forever's Head Scratcher area, a hidden dummy aura (Wowhead Forever 1253106) cast every 3s,
     -- took Arcane Blast's and Arcane Missiles' hits in its frame or left them unnamed; #166: two Shadow
     -- hits named Opening - No Text (opening a chest); #164: a white hit named Silence; #169: Holy hits
@@ -846,7 +848,7 @@ function BT:ChannelHealFor(at, school)
 end
 
 -- What a cast can do to anyone, by its name (English, and the game's language): "none" for
--- the casts above that never hurt or heal, "heal" for those that only heal, "harm" for those
+-- the casts above that never hurt or heal ("miss" when their own miss still shows), "heal" for those that only heal, "harm" for those
 -- that never heal, nil otherwise
 function BT:CastCanDo(name)
     if not name then return nil end
@@ -855,9 +857,10 @@ function BT:CastCanDo(name)
         self.castCanDo = {}
         for _, set in ipairs({ { NO_HIT_SPELLS, "none" }, { HEAL_ONLY_SPELLS, "heal" }, { HARM_ONLY_SPELLS, "harm" } }) do
             for _, e in ipairs(set[1]) do
-                if e[2] then self.castCanDo[e[2]] = set[2] end
+                local can = e.misses and "miss" or set[2]
+                if e[2] then self.castCanDo[e[2]] = can end
                 local own = SpellName(e[1])
-                if own and (not english or not e[2]) then self.castCanDo[own] = set[2] end
+                if own and (not english or not e[2]) then self.castCanDo[own] = can end
             end
         end
     end

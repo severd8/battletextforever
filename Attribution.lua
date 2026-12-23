@@ -3100,6 +3100,7 @@ end
 function BT:ResolveFrame(seq, first, last)
     local periodic = self:SpellLists()
     local cast, castAt, casts = nil, nil, 0
+    local missCast, missAt   -- Faerie Fire: hurts nothing, but can miss
     local procs = {}
     for i = first, last do
         local c = seq[i]
@@ -3110,8 +3111,13 @@ function BT:ResolveFrame(seq, first, last)
             procs[#procs + 1] = { cast = c, at = i, school = self:ProcSpell(c.name).school }
         -- (nor a cast that hurts and heals nothing (NO_HIT_SPELLS): it doesn't make the frame's real
         -- cast one of two. GitHub #160: Head Scratcher area, cast every 3s, left Arcane Blast's hits unnamed)
-        elseif c.cast and not (cast and c.name and cast.name == c.name) and self:CastCanDo(c.name) ~= "none" then
-            cast, castAt, casts = c, i, casts + 1
+        elseif c.cast and not (cast and c.name and cast.name == c.name) then
+            local can = self:CastCanDo(c.name)
+            if can == "miss" then
+                missCast, missAt = c, i
+            elseif can ~= "none" then
+                cast, castAt, casts = c, i, casts + 1
+            end
         end
     end
     -- Each proc's hit: the first hit of its school in the frame (after it, else before it), one each
@@ -3132,6 +3138,17 @@ function BT:ResolveFrame(seq, first, last)
             if found then break end
         end
         if found then procHit[found] = p.cast end
+    end
+    -- Faerie Fire's own Miss, Immune, Resist or Reflect: the first hit after its cast, or none (a hit
+    -- that lands there is something else's, and so is what comes after it)
+    if missCast and casts == 0 then
+        for i = missAt + 1, last do
+            local h = seq[i]
+            if h.hit and not h.splash and not procHit[i] then
+                if h.kind == "miss" and (h.action == "MISS" or SPELL_MISSES[h.action or ""]) then procHit[i] = missCast end
+                break
+            end
+        end
     end
     if casts ~= 1 or not cast.id then cast = nil end   -- two casts in a frame: no telling which did what
     -- A cast that never hurts or heals anyone (Prowl, a form, Demoralizing Roar) names nothing
