@@ -28,6 +28,8 @@ jobs:
         with:
           script: |
             const { sync } = require('./.github/scripts/board-labels.js');
-            const board = getOctokit(process.env.PROJECTS_TOKEN);
-            await sync({ readBoard: board.graphql, github, owner: context.repo.owner,
+            // the board needs the PROJECTS_TOKEN; everything else uses the workflow's token
+            const auth = { authorization: `token ${process.env.PROJECTS_TOKEN}` };
+            const readBoard = (query, vars) => github.graphql(query, { ...vars, headers: auth });
+            await sync({ readBoard, github, owner: context.repo.owner,
               repo: context.repo.repo, log: core.info });
