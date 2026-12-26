@@ -1407,6 +1407,7 @@ function BT:OnSpellcast(spellId)
     self:NoteFrenzied(id, name)
     self:NoteChannelHeal(id, name)
     self:NoteEmbrace(id, name)
+    self:NoteSiphon(id, name)
     self:NoteImbue(name)
     local periodic, shields = self:SpellLists()
     -- A spell that flies is on its way to your target: its hit comes later (FlightFor)
@@ -3642,6 +3643,7 @@ function BT:ResolveFrame(seq, first, last)
                     h.mine = { what = what, spell = spell }
                     if not spell then self:NoteUnnamed(h) end
                     self:NoteFought(h.key, h.time)
+                    if Num(h.school) == 32 then self:NoteShadowHit(h.time) end   -- (Siphon Life heals you in its frame)
                 end
                 -- A weapon blow of yours: its "Chance on hit" may follow (ProcFor), and your
                 -- seal's hit may be waiting for it (WaitForSwing)

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.70.1
+
+- **Fixed: Siphon Life's heals on you now show its name.** Each Siphon Life tick also heals you, but those heals showed as a plain green number with no name. Now they show as Siphon Life, like your other heals. (GitHub #190)
+
+Thanks to everyone who shared their data!
+
 ## 1.70.0
 
 - **New: quest objectives in your notifications.** Turn on "Quest objectives" (Notifications tab, off by default) and BattleText shows a line as an objective moves on, like "Boar slain: 3/8". The game's own yellow text at the top of the screen stays as it is. (GitHub #135)

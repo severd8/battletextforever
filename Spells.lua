@@ -655,6 +655,35 @@ function BT:EmbraceFor(h)
     return { id = EMBRACE[1], name = SpellName(EMBRACE[1]) or EMBRACE[2] }
 end
 
+-- Siphon Life (warlock, 18265; every rank shares the name): each tick on the mob heals you too.
+-- GitHub #190 (a warlock's share, "My actions" coloured by kind): 232 heals on him showed with no
+-- name. Each came in the frame of a Shadow hit of his (a dot's tick) with a heal line of his, while
+-- his Siphon Life could still be on. Named so: SIPHON_LASTS after the last cast (its 30 sec), a heal
+-- line of yours in the frame (a healer's heal on you has none) and a Shadow hit of yours in it.
+local SIPHON = { 18265, "Siphon Life" }
+local SIPHON_LASTS = 31
+function BT:NoteSiphon(id, name)
+    if name and (name == SIPHON[2] or name == SpellName(SIPHON[1])) then
+        self.siphonAt = GetTime()
+    end
+end
+-- (the frames of your last Shadow hits: another tick can land before the heal is looked at)
+function BT:NoteShadowHit(at)
+    local frames = self.shadowHits or {}
+    self.shadowHits = frames
+    for t in pairs(frames) do
+        if at - t > 2 then frames[t] = nil end
+    end
+    frames[at] = true
+end
+function BT:SiphonFor(at)
+    if not (at and self.siphonAt and at >= self.siphonAt and at - self.siphonAt <= SIPHON_LASTS) then return nil end
+    if not (self.shadowHits and self.shadowHits[at]) then return nil end
+    local f = self.healKinds and self.healKinds[at]
+    if not (f and f.heal > 0) then return nil end
+    return { id = SIPHON[1], name = SpellName(SIPHON[1]) or SIPHON[2] }
+end
+
 -- Frenzied Regeneration (druid, bear form, 22842; every rank shares the name): it turns rage into
 -- health for 10 sec. The author's bear, 2026-12-12, with the game's combat log file: cast at 0, then
 -- a heal on him (SPELL_HEAL 22845) every second, nine in all, at most 0.09s off the beat, each with a

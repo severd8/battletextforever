@@ -13648,6 +13648,105 @@ step("Vampiric Embrace's heals on the party and on you are named (GitHub #129: s
     clear()
 end)()
 
+step("Siphon Life's heal on you is named (GitHub #190: a warlock's share)")
+-- GitHub #190 (a warlock in a group, "My actions" coloured by kind): each Siphon Life tick on the mob
+-- heals him too, in the same frame, with a heal line of his. 232 of those heals showed with no name.
+;(function()
+    freshFight()
+    STATE.class = "WARLOCK"
+    STATE.group = true
+    STATE.who.target, STATE.who.nameplate1 = "mobA", "mobA"
+    STATE.unit.mobA = { enemy = true, guid = "Creature-0-1-2-3-100-00000A", target = "me" }
+    STATE.spellNames[18265] = "Siphon Life"
+    BT:RemakeSpellLists()
+    BT.siphonAt, BT.shadowHits = nil, nil
+    local mine = Blizzard_CombatLog_Filters.filters[1]
+    local settingsWas, colorsWas = mine.settings, mine.colors
+    local coloring = {}
+    for event, kind in pairs(BT.LINE_KIND_EVENTS) do
+        local c = BT.LINE_KIND_COLORS[kind]
+        coloring[event] = { r = c[1], g = c[2], b = c[3] }
+    end
+    mine.settings = { lineColoring = true, lineColorPriority = 3 }
+    mine.colors = { eventColoring = coloring, highlightedEvents = {} }
+    BT:ReadKindPalette()
+    local n = 600
+    local function line(kind)
+        local c = BT.LINE_KIND_COLORS[kind]
+        n = n + 1
+        return log("|Ky" .. n .. "|k", nil, c[1], c[2], c[3])
+    end
+    BT.db.debug = true
+    local function said(from)
+        local t = {}
+        for i = from + 1, #BT.recorded do t[#t + 1] = BT.recorded[i] end
+        return table.concat(t, " / ")
+    end
+    BT.recorded = {}
+    -- before any Siphon Life: a heal on you with a heal line beside your Shadow hit isn't named so
+    Advance(3)
+    fire("UNIT_COMBAT", "target", "WOUND", "", Secret(40), 32)
+    line("tick")
+    fire("UNIT_COMBAT", "player", "HEAL", "", Secret(20), 1)
+    line("heal")
+    Advance(0.5)
+    assert(not said(0):find("player heal: named Siphon Life", 1, true), "no Siphon Life yet: " .. said(0))
+    fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-sl", 18265)
+    -- its tick, with the heal on you in the same frame
+    Advance(3)
+    local from = #BT.recorded
+    fire("UNIT_COMBAT", "target", "WOUND", "", Secret(40), 32)
+    line("tick")
+    fire("UNIT_COMBAT", "player", "HEAL", "", Secret(20), 1)
+    line("heal")
+    Advance(0.5)
+    local got = said(from)
+    assert(got:find("player heal: named Siphon Life", 1, true), "the heal on you named: " .. got)
+    -- another Shadow tick 0.1s after it, before the heal is looked at: still named
+    Advance(3)
+    from = #BT.recorded
+    fire("UNIT_COMBAT", "target", "WOUND", "", Secret(40), 32)
+    line("tick")
+    fire("UNIT_COMBAT", "player", "HEAL", "", Secret(20), 1)
+    line("heal")
+    Advance(0.1)
+    fire("UNIT_COMBAT", "target", "WOUND", "", Secret(40), 32)
+    line("tick")
+    Advance(0.5)
+    got = said(from)
+    assert(got:find("player heal: named Siphon Life", 1, true), "a tick right after: still named: " .. got)
+    -- a heal on you with no Shadow hit of yours in its frame isn't its
+    Advance(1)
+    from = #BT.recorded
+    fire("UNIT_COMBAT", "player", "HEAL", "", Secret(20), 1)
+    line("heal")
+    Advance(0.5)
+    assert(not said(from):find("named Siphon Life", 1, true), "no Shadow hit: not its: " .. said(from))
+    -- nor one with no heal line of yours (a healer's)
+    Advance(1)
+    from = #BT.recorded
+    fire("UNIT_COMBAT", "target", "WOUND", "", Secret(40), 32)
+    line("tick")
+    fire("UNIT_COMBAT", "player", "HEAL", "", Secret(20), 1)
+    Advance(0.5)
+    assert(not said(from):find("named Siphon Life", 1, true), "no heal line: not its: " .. said(from))
+    -- and once it can be over, it names nothing
+    Advance(35)
+    from = #BT.recorded
+    fire("UNIT_COMBAT", "target", "WOUND", "", Secret(40), 32)
+    line("tick")
+    fire("UNIT_COMBAT", "player", "HEAL", "", Secret(20), 1)
+    line("heal")
+    Advance(0.5)
+    assert(not said(from):find("named Siphon Life", 1, true), "over: " .. said(from))
+    BT.db.debug, BT.recorded = false, nil
+    mine.settings, mine.colors = settingsWas, colorsWas
+    BT:ReadKindPalette()
+    STATE.group, BT.siphonAt, BT.shadowHits = false, nil, nil
+    STATE.who = {}
+    clear()
+end)()
+
 step("Frenzied Regeneration's heals on you (the author's bear, a real fight)")
 -- tests/real_fight27.txt (1.65.3, the author's bear alone, /btf debug, "My actions" coloured by kind).
 -- The game's own combat log file of that fight: Frenzied Regeneration cast at 745.992, then nine heals
