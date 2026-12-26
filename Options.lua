@@ -590,7 +590,7 @@ local LOW_MANA_TIP = L["\"Low mana!\" and a sound when your mana drops to the li
     .. "BattleText can't tell when it drops, so instead a steady \"Low mana\" shows above the notifications while "
     .. "you're under the line, with no sound."]
 local function BuildIncoming(p, refs)
-    local card = Card(p, L["What happens to you"], 0, 0, PAGE_W, 142)
+    local card = Card(p, L["What happens to you"], 0, 0, PAGE_W, 168)
     Setting(card, L["Damage"], 12, -30, "inDamage", L["The damage you take."])
     Setting(card, L["Avoids"], COL2, -30, "inMisses", L["Attacks you dodge, parry, block or resist, and ones that miss you."])
     Setting(card, L["Power gains"], 12, -56, "inPower", L["Mana, rage and energy you gain."])
@@ -608,11 +608,15 @@ local function BuildIncoming(p, refs)
         L["Every rise of your rage and energy, also from hits and energy ticking back. Without this, only the rage "
         .. "or energy a spell gives you shows, with its name (\"+10 Rage Bloodrage\")."],
         function() return BT.db.inPower end)
-    local warn = Card(p, L["Warnings"], 0, -152, PAGE_W, 106)
+    Setting(card, L["Mana and rage from spells"], 12, -134, "inPowerSpells",
+        L["Mana and rage a spell gives you, with the spell you cast just then, and the energy from Shifting Power and "
+        .. "Thistle Tea. BattleText gets it from the game's own "
+        .. "floating combat text, so that is turned on in the background; if you had it off, it stays out of sight. "
+        .. "Combo points aren't shown here."], function() return BT.db.inPower end)
+    local warn = Card(p, L["Warnings"], 0, -178, PAGE_W, 80)
     Setting(warn, L["Low health"], 12, -32, "warnHealth", LOW_HEALTH_TIP .. " " .. L["Pick its sound on the Sounds tab."])
-    Setting(warn, L["Low mana"], COL2, -32, "warnMana", LOW_MANA_TIP .. " " .. L["Pick its sound on the Sounds tab."])
-    T.Note(warn, L["Low health goes by the game's red screen edges, at 35% health."], 12, -62, COL2 - 36)
-    Slider(warn, L["Low mana at"], COL2, -66, "lowManaAt", { suffix = "%", step = 5,
+    Setting(warn, L["Low mana"], 12, -56, "warnMana", LOW_MANA_TIP .. " " .. L["Pick its sound on the Sounds tab."])
+    Slider(warn, L["Low mana at"], COL2, -32, "lowManaAt", { suffix = "%", step = 5,
         enabledIf = function() return BT.db.warnMana end,
         tip = L["How low your mana goes before \"Low mana!\"."] })
     AreaLook(p, -268, "in", true, function() return BT:AreaUsed("incoming") end, L["Nothing shows here (Layout tab)"])
@@ -728,6 +732,10 @@ local function BuildNotifications(p, refs)
     Setting(extras, L["Icons"], 12, -264, "nIcons",
         L["Shows the icon beside loot, skill ups, seals, buffs, ability alerts, cooldowns, interrupts and dispels."],
         Either("nLoot", "nSkill", "nSeals", "nBuffs", "nAlerts", "nDispels", "nCooldowns", "nInterrupts"))
+    Setting(extras, L["Buffs during fights"], COL2, -264, "nBuffsFight",
+        L["A line when any buff or debuff goes on you or comes off during a fight (debuffs in red). The game doesn't let "
+        .. "BattleText read which ones they are, so single ones can't be left out. It comes from the game's own "
+        .. "floating combat text, so that is turned on in the background; if you had it off, it stays out of sight."])
     AreaLook(p, -294, "n", false, function() return BT:AreaUsed("notify") end, L["Nothing shows here (Layout tab)"])
 end
 

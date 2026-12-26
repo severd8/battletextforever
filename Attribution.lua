@@ -1395,6 +1395,7 @@ function BT:OnSpellcast(spellId)
     local id = Num(spellId)
     local name = id and SpellName(id) or nil
     if self.db.debug then self:Record("CAST " .. tostring(id) .. " " .. tostring(Str(name))) end
+    self.lastSpellcast = { at = GetTime(), id = id, name = name }   -- (GameTextGain)
     self:CastTo(id, name)
     self:NoteHelpfulCast(id, name)
     self:NoteStrangerHeal(id, name)
@@ -1470,7 +1471,8 @@ function BT:OnSpellcast(spellId)
     if not seals[name] and InCombatLockdown() and self:IsSelfBuffCast(id, name) then
         self.fightBuffs = self.fightBuffs or {}
         self.fightBuffs[name] = { name = name, id = id }
-        if self.db.nBuffs then
+        -- (with "Buffs during fights" the game's own text says it)
+        if self.db.nBuffs and not (self.db.nBuffsFight and self.fightAuras) then
             local icon = self.db.nIcons and self:IconText(id) or ""
             self:Notify(icon .. "+" .. name, self.TEXT_COLORS.buff)
         end

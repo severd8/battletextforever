@@ -103,6 +103,7 @@ load_file("Spells.lua")
 load_file("Alerts.lua")
 load_file("Attribution.lua")
 load_file("Notices.lua")
+load_file("GameText.lua")
 load_file("Settings.lua")
 load_file("Options.lua")
 local BT = ns.BT

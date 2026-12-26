@@ -720,6 +720,7 @@ end
 --                hit and how many there were.
 --   opts.tail    with opts.secret: text that shows even when the hidden amount is 0 (and
 --                then alone), after the number otherwise
+--   opts.words   with it, opts.secret is hidden words (a buff's name), not a number
 --   opts.unit, opts.guid  who it landed on: with "Enemy nameplates" (areaKey "plates") it
 --                shows over that one's nameplate, or in Outgoing when it has none
 function BT:Emit(areaKey, text, color, opts)
@@ -790,7 +791,12 @@ function BT:Emit(areaKey, text, color, opts)
         o.text:SetShadowOffset(0, 0)
     end
     if hidden then   -- (never compare a secret, even with nil: that throws)
-        HiddenLine(o.text, self:SkinIcons(o, text), opts.secret, opts.after or "", opts.tail)
+        local start = self:SkinIcons(o, text)
+        if opts.words then
+            o.text:SetFormattedText("%s%s%s", start, opts.secret, opts.after or "")
+        else
+            HiddenLine(o.text, start, opts.secret, opts.after or "", opts.tail)
+        end
     else
         o.text:SetText(self:SkinIcons(o, text))
     end

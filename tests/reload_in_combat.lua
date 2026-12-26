@@ -6,7 +6,7 @@ local ns = {}
 -- "Hide the game's XP text" is on in the saved settings, which are there before the files load
 -- (LoadSavedVariablesFirst): the empty font is set right then, in time for the game to take it
 BattleTextForeverDB = { hideXP = true }
-for _, file in ipairs({ "Theme.lua", "Locales/Locales.lua", "Locales/koKR.lua", "Parse.lua", "Core.lua", "Display.lua", "Incoming.lua", "Spells.lua", "Alerts.lua", "Attribution.lua", "Notices.lua", "Settings.lua", "Options.lua" }) do
+for _, file in ipairs({ "Theme.lua", "Locales/Locales.lua", "Locales/koKR.lua", "Parse.lua", "Core.lua", "Display.lua", "Incoming.lua", "Spells.lua", "Alerts.lua", "Attribution.lua", "Notices.lua", "GameText.lua", "Settings.lua", "Options.lua" }) do
     local f = assert(io.open(ADDON_DIR .. "/" .. file)) local src = f:read("*a") f:close()
     assert(loadstring(src, "@" .. file))(ADDON, ns)
 end

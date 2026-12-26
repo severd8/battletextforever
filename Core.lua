@@ -148,6 +148,7 @@ local DEFAULTS = {
     outTicks = true,          -- the ticks of your DoTs and lingering area spells (Consecration, Blizzard...)
     shieldAmounts = {},       -- learned: what each damage shield of yours hits for (by its name)
     inDamage = true, inHeals = true, inMisses = true, inPower = false, inPowerAll = false,
+    inPowerSpells = false,    -- mana and rage a spell gives you, from the game's own text (GameText.lua)
     inOtherHeals = true,      -- heals on you the game doesn't name (other players', food, passives)
     inBlocked = true,         -- "(blocked)" after a hit on you that you partly blocked
     inSchools = true,         -- a magic hit on you in its school's color, with the school's name ("-120 Shadow")
@@ -156,6 +157,7 @@ local DEFAULTS = {
     nQuests = false,          -- "Boar slain: 3/8" as a quest objective moves on (the game's own yellow text stays)
     lootQuality = 0,          -- loot shown from this item quality up (0 Poor: all of it); quest items always
     nBuffs = false,           -- a line when a buff goes on or comes off (out of a fight only)
+    nBuffsFight = false,      -- buffs and debuffs going on and off during a fight (GameText.lua)
     nSummary = true,          -- at the end of a fight: your damage, DPS and healing
     nAlerts = true,           -- "Overpower!" when an ability you can use only just then opens up
     nCombo = true,            -- "3 CP", and "5 CP: Finish it!" (rogues and cat druids)

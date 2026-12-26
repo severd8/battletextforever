@@ -32,5 +32,6 @@ Spells.lua
 Alerts.lua
 Attribution.lua
 Notices.lua
+GameText.lua
 Settings.lua
 Options.lua

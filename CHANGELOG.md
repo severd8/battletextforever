@@ -1,7 +1,10 @@
 # Changelog
 
-## 1.70.1
+## 1.71.0
 
+- **New: buffs and debuffs during fights.** The game hides your buffs from addons in a fight, so BattleText could only show the ones you cast yourself. Turn on "Buffs during fights" (Notifications tab, off by default) and every buff or debuff shows as it goes on you or comes off, like "+Barkskin", "-Rejuvenation" and "+Rend" (debuffs in red). The game gives BattleText the names to show but not to read, so these lines have no icon and single ones can't be left out.
+- **New: mana and rage from spells.** Turn on "Mana and rage from spells" (Incoming tab, off by default, needs Power gains) to see what a spell gives you, like "+29 Mana Thrill of Adventure". It also shows Shifting Power's energy ("+40 Energy Shifting Power") when the game hides your energy bar from addons, which kept that line away before. Combo points aren't shown there, and neither is a gain BattleText can't be sure about.
+- Both come from the game's own floating combat text, so BattleText turns that on in the background. If you had it off, or you hide the game's own numbers, it stays out of sight, and it goes back to how it was when you turn both off.
 - **Fixed: Siphon Life's heals on you now show its name.** Each Siphon Life tick also heals you, but those heals showed as a plain green number with no name. Now they show as Siphon Life, like your other heals. (GitHub #190)
 
 Thanks to everyone who shared their data!

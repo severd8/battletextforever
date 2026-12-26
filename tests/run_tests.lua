@@ -33,7 +33,7 @@ for line in toc:gmatch("[^\r\n]+") do
 end
 assertEq(table.concat(tocFiles, " "), "Theme.lua Locales/Locales.lua Locales/deDE.lua Locales/esES.lua Locales/esMX.lua Locales/frFR.lua "
     .. "Locales/itIT.lua Locales/koKR.lua Locales/ptBR.lua Locales/ruRU.lua Locales/zhCN.lua Locales/zhTW.lua Parse.lua "
-    .. "Core.lua Display.lua Incoming.lua Spells.lua Alerts.lua Attribution.lua Notices.lua Settings.lua Options.lua",
+    .. "Core.lua Display.lua Incoming.lua Spells.lua Alerts.lua Attribution.lua Notices.lua GameText.lua Settings.lua Options.lua",
     "the files the game loads, in order")
 for _, file in ipairs(tocFiles) do assert(io.open(ADDON_DIR .. "/" .. file), "listed file is missing: " .. file) end
 assertEq(toc:match("## Interface: (%d+)"), "16001", "made for WoW: Forever")
@@ -59,7 +59,7 @@ do
     local pkgmeta = read_file(ADDON_DIR .. "/.pkgmeta")
     local ignored = {}
     for name in pkgmeta:match("ignore:(.*)$"):gmatch("%-%s*(%S+)") do ignored[name] = true end
-    local SHIPPED = { ["BattleTextForever.toc"] = true, ["Theme.lua"] = true, ["Parse.lua"] = true, ["Core.lua"] = true, ["Display.lua"] = true, ["Incoming.lua"] = true, ["Spells.lua"] = true, ["Alerts.lua"] = true, ["Attribution.lua"] = true, ["Notices.lua"] = true, ["Settings.lua"] = true,
+    local SHIPPED = { ["BattleTextForever.toc"] = true, ["Theme.lua"] = true, ["Parse.lua"] = true, ["Core.lua"] = true, ["Display.lua"] = true, ["Incoming.lua"] = true, ["Spells.lua"] = true, ["Alerts.lua"] = true, ["Attribution.lua"] = true, ["Notices.lua"] = true, ["GameText.lua"] = true, ["Settings.lua"] = true,
         ["Options.lua"] = true, ["Bindings.xml"] = true, ["CHANGELOG.md"] = true, ["README.md"] = true, ["LICENSE"] = true,
         Fonts = true, Media = true, Locales = true }
     local listing = io.popen('ls -A "' .. ADDON_DIR .. '"')
@@ -6591,7 +6591,7 @@ for _, f in ipairs(ALL_FRAMES) do
         end
     end
 end
-assertEq(switches, 79, "the switches are there (Quest objectives, GitHub #135; Hide the game's XP text, GitHub #135; All rage and energy gains, GitHub #156; Ask me to share data, 1.65.0; Show Windfury hits separately, GitHub #89; Low health and Low mana on both Incoming and Sounds, 1.58.0; Show pet name and Pet in its own color, 1.59.0; Show hit notes, GitHub #82)")
+assertEq(switches, 81, "the switches are there (Mana and rage from spells, Buffs during fights, 1.71.0; Quest objectives, GitHub #135; Hide the game's XP text, GitHub #135; All rage and energy gains, GitHub #156; Ask me to share data, 1.65.0; Show Windfury hits separately, GitHub #89; Low health and Low mana on both Incoming and Sounds, 1.58.0; Show pet name and Pet in its own color, 1.59.0; Show hit notes, GitHub #82)")
 do   -- The two copies of a switch show the same setting
     local copies = {}
     for _, f in ipairs(ALL_FRAMES) do
@@ -14494,6 +14494,230 @@ step("Rage and energy from your bar: Bloodrage named, other gains only with All 
     BT.powerSpells = nil
     BT.db.inPower, BT.db.inPowerAll = powerWas, allWas
     STATE.rage, STATE.energy = nil, nil
+    clear()
+end)()
+
+step("the game's own text: mana, and buffs in fights (COMBAT_TEXT_UPDATE)")
+;(function()
+    local GAME = getmetatable(_G).__index
+    local info = {}
+    local frame = CreateFrame("Frame")
+    local unit
+    CombatText = frame
+    C_CombatText = {
+        GetCurrentEventInfo = function() return info[1], info[2], info[3] end,
+        GetActiveUnit = function() return unit end,
+        SetActiveUnit = function(u) unit = u end,
+    }
+    local function text(kind, ...) info = { ... } fire("COMBAT_TEXT_UPDATE", kind) info = {} end
+    local function cast(id) fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-gt-" .. id, id) end
+    local function shown(area)
+        local out = {}
+        for _, l in ipairs(BT.areas[area].active or {}) do out[#out + 1] = l.text.__shown end
+        table.sort(out)
+        return table.concat(out, " / ")
+    end
+    local keep = {}
+    for _, k in ipairs({ "inPower", "inPowerAll", "inPowerSpells", "nBuffs", "nBuffsFight", "inHeals",
+        "inOtherHeals", "hideBlizzard", "nCombat", "nSummary" }) do keep[k] = BT.db[k] end
+    local classWas, typeWas, manaRiseWas = UnitClass, UnitPowerType, BT.manaRise
+    local class, power = "DRUID", "ENERGY"
+    GAME.UnitClass = function() return class, class end
+    GAME.UnitPowerType = function() return 0, power end
+    local manaWord = MANA
+    GAME.MANA = manaWord or "Mana"
+    BT.db.nCombat, BT.db.nSummary, BT.db.hideBlizzard = false, false, false
+    BT.db.inPower, BT.db.inPowerAll, BT.db.inHeals, BT.db.inOtherHeals = true, false, true, true
+    for _, k in ipairs({ "inPowerSpells", "nBuffsFight" }) do
+        assertEq(BT.DEFAULTS[k], false, k .. " starts off")
+        BT.db[k] = false
+    end
+    STATE.cvars.enableFloatingCombatText = "0"
+    BT:ApplySettings()
+    clear()
+
+    -- The setting and the game's frame
+    assertEq(STATE.cvars.enableFloatingCombatText, "0", "nothing on: the game's setting is left alone")
+    assertEq(BT.gameTextOn, nil, "and nothing is listened to")
+    BT.db.nBuffsFight = true
+    BT:ApplySettings()
+    assertEq(STATE.cvars.enableFloatingCombatText, "1", "on: the game must send it")
+    assertEq(frame:IsShown(), false, "but its text, which you had off, stays out of sight")
+    assertEq(unit, "player", "about you")
+    frame:Show()
+    fire("ADDON_LOADED", "Blizzard_CombatText")
+    assertEq(frame:IsShown(), false, "also when the game loads it later")
+    BT.db.nBuffsFight = false
+    BT:ApplySettings()
+    assertEq(STATE.cvars.enableFloatingCombatText, "0", "off: put back")
+    assertEq(frame:IsShown(), true, "its frame too")
+    STATE.cvars.enableFloatingCombatText = "1"
+    BT.db.nBuffsFight = true
+    BT:ApplySettings()
+    assertEq(frame:IsShown(), true, "a player who has the game's text on keeps it")
+    STATE.cvars.enableFloatingCombatText = "0"
+    fire("CVAR_UPDATE", "enableFloatingCombatText", "0")
+    assertEq(STATE.cvars.enableFloatingCombatText, "1", "turned off by hand: the event stays on")
+    assertEq(frame:IsShown(), false, "and the game's text goes")
+    BT.db.savedCVars.enableFloatingCombatText = "1"
+    BT.db.hideBlizzard = true
+    BT:ApplySettings()
+    assertEq(STATE.cvars.enableFloatingCombatText, "1", "with Hide the game's own numbers too")
+    assertEq(STATE.cvars.floatingCombatTextCombatDamage_v2, "0", "(the rest are off)")
+    assertEq(frame:IsShown(), false, "hidden by its frame")
+    -- a /reload in a fight: the frame is back, the settings can't be touched yet
+    COMBAT = true
+    frame:Show()
+    BT:ApplyBlizzardText()
+    assertEq(frame:IsShown(), false, "hidden at once after a /reload in a fight")
+    BT.db.nBuffsFight = false
+    BT:ApplyBlizzardText()
+    assertEq(frame:IsShown(), false, "switched off in a fight: hidden until it ends")
+    COMBAT = false
+    fire("PLAYER_REGEN_ENABLED")
+    assertEq(STATE.cvars.enableFloatingCombatText, "0", "then the setting goes off")
+    assertEq(frame:IsShown(), true, "and the frame is the game's again")
+    BT.db.hideBlizzard = false
+    BT.db.nBuffsFight, BT.db.inPowerSpells = true, true
+    BT:ApplySettings()
+    clear()
+
+    -- The author's druid, one fight in cat form (2026-12-26), every value hidden
+    local name, cp = Secret("Mark"), Secret("COMBO_POINTS")
+    STATE.spellNames[9866], STATE.spellNames[9849], STATE.spellNames[9904] = "Ravage", "Claw", "Rake"
+    BT.fightAuras = nil
+    text("SPELL_AURA_START", name)
+    assertEq(shown("notify"), "", "out of a fight Buffs shows them, not this")
+    COMBAT = true
+    text("SPELL_AURA_END", name)
+    text("ENERGIZE", Secret(1), cp)
+    text("SPELL_AURA_START_HARMFUL", Secret("Rend"))
+    cast(9866)
+    text("ENERGIZE", Secret(1), cp)
+    assertEq(shown("notify"), "+Rend / -Mark", "buffs and debuffs as they go on and off")
+    Advance(0.5)
+    text("ENERGIZE", Secret(1), cp)
+    cast(9849)
+    STATE.energy = 60
+    fire("UNIT_POWER_UPDATE", "player", "ENERGY")
+    BT.manaRise = { at = GetTime(), amount = 9 }   -- (mana ticking back at the same moment)
+    Advance(0.5)
+    assertEq(shown("incoming"), "", "combo points are no power gain")
+    COMBAT = false
+    -- (what changed in the fight has been shown: not again as it ends)
+    BT.db.nBuffs = true
+    BT.buffsSeen = {}
+    clear()
+    BT:SeenBuffs({ Mark = { name = "Mark", duration = 60 } })
+    assertEq(shown("notify"), "", "the fight's buffs aren't shown twice")
+    BT:SeenBuffs({ Mark = { name = "Mark", duration = 60 }, Thorns = { name = "Thorns", duration = 60 } })
+    assertEq(shown("notify"), "+Thorns", "after it they show as before")
+    clear()
+    -- mana over time, with a heal: 29 mana and 37 health from the same thing
+    Advance(3)
+    fire("UNIT_COMBAT", "player", "HEAL", "", Secret(37), 1)
+    text("PERIODIC_HEAL", Secret("Healer"), Secret(37))
+    text("PERIODIC_ENERGIZE", Secret(29), Secret("MANA"))
+    BT.manaRise = { at = GetTime(), amount = 29 }
+    Advance(0.5)
+    assertEq(shown("incoming"), "+<secret> / +<secret> " .. MANA,
+        "mana over time, in cat form, and the heal")
+    clear()
+
+    -- Thrill of Adventure's mana, in cat form with the mana bar hidden (the author's second fight:
+    -- two of them 2.07s apart, each with its heal; both were left out)
+    local thrillWas = BT.ThrillFor
+    BT.ThrillFor = function() return { id = "Thrill of Adventure", name = "Thrill of Adventure" } end
+    BT.manaRise = nil
+    Advance(3)
+    fire("UNIT_COMBAT", "player", "HEAL", "", Secret(37), 1)
+    text("PERIODIC_HEAL", Secret("Me"), Secret(37))
+    text("PERIODIC_ENERGIZE", Secret(29), Secret("MANA"))
+    Advance(0.5)
+    local both = shown("incoming")
+    assert(both:find("%+<secret> " .. MANA .. ".-Thrill of Adventure"),
+        "its mana, named: " .. both)
+    assertEq(#BT.areas.incoming.active, 2, "the heal and the mana")
+    assertEq(select(2, both:gsub("Thrill of Adventure", "")), 2, "both named: " .. both)
+    BT.ThrillFor = thrillWas
+    clear()
+    -- the same gain with no such heal: not known, not shown
+    text("PERIODIC_ENERGIZE", Secret(29), Secret("MANA"))
+    Advance(0.5)
+    assertEq(shown("incoming"), "", "no guess without it")
+
+    -- Shifting Power's energy with the bar hidden (the author's third fight: the bar gave nothing,
+    -- the game's own text did); read, the bar shows it and this must not
+    STATE.spellNames[1322605] = "Shifting Power"
+    BT.powerSpells = nil
+    STATE.energy, STATE.powerHidden = 40, true
+    Advance(3)
+    text("ENERGIZE", Secret(20), Secret("ENERGY"))
+    cast(1322605)
+    Advance(0.5)
+    assert(shown("incoming"):find("^%+<secret> Energy.*Shifting Power$"), "its energy: " .. shown("incoming"))
+    clear()
+    STATE.powerHidden = nil
+    fire("UNIT_POWER_UPDATE", "player", "ENERGY")
+    text("ENERGIZE", Secret(20), Secret("ENERGY"))
+    cast(1322605)
+    STATE.energy = 60
+    fire("UNIT_POWER_UPDATE", "player", "ENERGY")
+    Advance(0.5)
+    assertEq(#BT.areas.incoming.active, 1, "from the bar alone: " .. shown("incoming"))
+    clear()
+
+    -- A class with mana: named after the cast in its frame; Life Tap and Bloodrage have their own line
+    class, power = "MAGE", "MANA"
+    STATE.spellNames[12051] = "Evocation"
+    Advance(3)
+    text("ENERGIZE", Secret(100), Secret("MANA"))
+    cast(12051)
+    Advance(0.5)
+    assert(shown("incoming"):find("^%+<secret> " .. MANA .. ".*Evocation"), "named: " .. shown("incoming"))
+    clear()
+    Advance(3)
+    text("ENERGIZE", Secret(0), Secret("MANA"))
+    Advance(0.5)
+    assertEq(shown("incoming"), "", "a gain of nothing is blank")
+    clear()
+    -- A warrior: a combo point with a white hit's rage is no rage gain; a cast's rage is
+    class, power = "WARRIOR", "RAGE"
+    STATE.rage = 10
+    fire("UNIT_POWER_UPDATE", "player", "RAGE")
+    Advance(3)
+    text("ENERGIZE", Secret(1), cp)
+    STATE.rage = 15
+    fire("UNIT_POWER_UPDATE", "player", "RAGE")
+    Advance(0.5)
+    assertEq(shown("incoming"), "", "a warrior's combo point")
+    Advance(3)
+    BT.db.inPowerAll = true
+    STATE.spellNames[23922] = "Shield Slam"
+    text("ENERGIZE", Secret(5), Secret("RAGE"))
+    cast(23922)
+    STATE.rage = 20
+    fire("UNIT_POWER_UPDATE", "player", "RAGE")
+    Advance(0.5)
+    assert(shown("incoming"):find("^%+<secret> Rage.*Shield Slam$"), "once, named: " .. shown("incoming"))
+    clear()
+
+    -- All of it off again
+    BT.db.inPowerSpells, BT.db.nBuffsFight = false, false
+    BT:ApplySettings()
+    COMBAT = true
+    text("SPELL_AURA_START", name)
+    COMBAT = false
+    assertEq(shown("notify"), "", "switched off: nothing")
+    assertEq(BT.gameTextOn, nil, "not listening")
+    for k, v in pairs(keep) do BT.db[k] = v end
+    GAME.UnitClass, GAME.UnitPowerType, GAME.MANA = classWas, typeWas, manaWord
+    BT.manaRise, BT.fightAuras = manaRiseWas, nil
+    STATE.rage, STATE.energy = nil, nil
+    STATE.cvars.enableFloatingCombatText = "1"
+    BT.db.savedCVars = nil
+    BT:ApplySettings()
+    CombatText, C_CombatText = nil, nil
     clear()
 end)()
 

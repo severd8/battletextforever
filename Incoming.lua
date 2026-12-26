@@ -1302,6 +1302,8 @@ local function BarNow(kind)
     return ok and Num(n) or nil
 end
 
+function BT:BarRead(kind) return BarNow(kind) ~= nil end
+
 function BT:ShowPowerGain(gain, kind, cast)
     if not self.db.inPower or self:LogCovers("power") then return end
     local after = ""
@@ -1464,6 +1466,8 @@ function BT:OnUnitCombat(unit, action, flag, amount, school)
                 end
             end
             if not cast then BT:NoteUnnamedHeal(at, Num(school)) end
+            -- (its mana comes in the same frame: GameTextGain)
+            if cast and cast.id == "Thrill of Adventure" then BT.thrillHeal = { at = at, id = cast.id, name = cast.name } end
             if BT.db.debug then BT:Record("  player heal: " .. (cast and ("named " .. tostring(cast.name)) or "no cast of yours with it"), at) end
             local after, color = "", C.heal
             if cast then
@@ -1488,6 +1492,7 @@ function BT:OnUnitCombat(unit, action, flag, amount, school)
         if C_Timer and C_Timer.After then C_Timer.After(0.25, show) else show() end
     elseif action == "ENERGIZE" then
         self:LifeTapLogged()
+        self.combatEnergizeAt = GetTime()   -- (GameTextGain: shown here)
         self.energizeAt = GetTime()   -- (a block's Shield Specialization mana is this, then)
         if self:LogCovers("power") or not db.inPower then return end
         local power = PowerName()

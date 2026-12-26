@@ -223,9 +223,10 @@ local HEAL_ONLY_SPELLS = {
 -- Casts that give you rage or energy at once (GitHub #156: "no Rage gain shown for Bloodrage"). The game
 -- sends no power event for them (no UNIT_COMBAT ENERGIZE in any share, 7 Bloodrage casts among them), so
 -- the rise of your bar just after the cast is theirs (PowerSpellCast, OnPowerBar). Shifting Power's
--- energy is in the author's combat log file (SPELL_ENERGIZE). { first rank's ID, English name }
+-- energy is in the author's combat log file (SPELL_ENERGIZE). { first rank's ID, English name, which }
 local POWER_SPELLS = {
-    { 2687, "Bloodrage" }, { 100, "Charge" }, { 7676, "Thistle Tea" }, { 1322605, "Shifting Power" },
+    { 2687, "Bloodrage", "RAGE" }, { 100, "Charge", "RAGE" }, { 7676, "Thistle Tea", "ENERGY" },
+    { 1322605, "Shifting Power", "ENERGY" },
 }
 -- Casts that never heal: a heal in their frame is someone else's (#104: a party member's group
 -- heal on three of the party named Sunder Armor)
@@ -828,7 +829,7 @@ function BT:HealsYouToo(name)
     return self.healsYouToo[name] == true
 end
 
--- Whether a cast gives you rage or energy at once (POWER_SPELLS), by its name (English, and the game's
+-- Which of rage and energy a cast gives you at once (POWER_SPELLS), or false, by its name (English, and the game's
 -- language)
 function BT:PowerSpell(name)
     if not name then return false end
@@ -836,12 +837,12 @@ function BT:PowerSpell(name)
         local english = IsEnglish()
         self.powerSpells = {}
         for _, e in ipairs(POWER_SPELLS) do
-            self.powerSpells[e[2]] = true
+            self.powerSpells[e[2]] = e[3]
             local own = SpellName(e[1])
-            if own and not english then self.powerSpells[own] = true end
+            if own and not english then self.powerSpells[own] = e[3] end
         end
     end
-    return self.powerSpells[name] == true
+    return self.powerSpells[name] or false
 end
 
 -- A cast the game made for you as a hit of yours landed (PROC_SPELLS), by its name (English, and the
@@ -1009,6 +1010,9 @@ function BT:SeenBuffs(now)
     -- were already shown as they went on, and those that ran out go now
     local fight = self.fightBuffs
     self.fightBuffs = nil
+    -- "Buffs during fights" showed what changed in it as it did
+    local told = self.fightAuras
+    self.fightAuras = nil
     -- A buff that turns up as you cast a spell of its name is one you put on yourself
     local cast = self.lastCast
     -- (not when a friend was targeted: then it may be a buff for others that you also have)
@@ -1016,7 +1020,7 @@ function BT:SeenBuffs(now)
         self.db.learnedBuffs = self.db.learnedBuffs or {}
         self.db.learnedBuffs[cast.name] = true
     end
-    if not before or not self.db.nBuffs then return end
+    if not before or not self.db.nBuffs or told then return end
     if Flag(UnitIsDeadOrGhost, "player") then return end
     local function worth(b) return not QUIET_BUFFS[b.name] and b.duration ~= nil and b.duration > 0 end
     local function line(b, on)

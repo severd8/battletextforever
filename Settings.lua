@@ -475,11 +475,16 @@ local XP_CVARS, XP_HIDDEN = { "WorldTextScale_v2", "WorldTextScale" }, "1000"
 function BT:BlizzardHides()
     local db = self.db
     local hide = {}
-    if not (db.enabled and db.hideBlizzard) then return hide end
-    for _, cvar in ipairs(BLIZZARD_CVARS) do hide[cvar] = "0" end
-    if not db.inPower then
-        for _, cvar in ipairs(POWER_CVARS) do hide[cvar] = "0" end
+    if not db.enabled then return hide end
+    if db.hideBlizzard then
+        for _, cvar in ipairs(BLIZZARD_CVARS) do hide[cvar] = "0" end
+        if not db.inPower then
+            for _, cvar in ipairs(POWER_CVARS) do hide[cvar] = "0" end
+        end
     end
+    -- (what the game tells its own text is only sent with this on: then the text's frame is
+    -- hidden instead, HideGameText)
+    if self:WantsGameText() then hide.enableFloatingCombatText = "1" end
     return hide
 end
 
@@ -524,8 +529,12 @@ function BT:BlankGameFont()
 end
 BT:BlankGameFont()
 
+local events = CreateFrame("Frame")   -- (its events: below)
 function BT:ApplyBlizzardText(restore)
     if not (GetCVar and SetCVar) then return end
+    self:ListenGameText(events, not restore and self:WantsGameText())
+    local unwanted = not restore and self:GameTextUnwanted()
+    if unwanted then self:HideGameText(true) end
     if InCombatLockdown() and not restore then return end
     local db = self.db
     self:FixWorldText()
@@ -559,6 +568,7 @@ function BT:ApplyBlizzardText(restore)
             end
         end
     end
+    if not unwanted then self:HideGameText(false) end   -- (last: its setting is back by now)
 end
 
 -- One of the hidden settings changed by something else (the player in the game's options or
@@ -578,6 +588,7 @@ function BT:OnCVarChanged(cvar, value)
         pcall(SetCVar, cvar, hidden)
         self.settingCVar = nil
     end
+    if self:GameTextUnwanted() then self:HideGameText(true) end   -- (you turned the game's own text off)
 end
 
 -- Heals on players outside your group (GitHub #29). The game tells addons about a heal only on a
@@ -853,7 +864,6 @@ end
 ---------------------------------------------------------------------------
 -- Events
 ---------------------------------------------------------------------------
-local events = CreateFrame("Frame")
 events:RegisterEvent("ADDON_LOADED")
 events:RegisterEvent("PLAYER_LOGIN")
 -- Registered one by one, in case this client doesn't have one of them
@@ -888,7 +898,7 @@ pcall(events.RegisterEvent, events, "NAME_PLATE_UNIT_REMOVED")      -- (lines ov
 pcall(events.RegisterEvent, events, "UPDATE_STEALTH")               -- (the "Stealthed" sign)
 
 -- Events only worth handling while BattleText is turned on
-local WHILE_ON = { UNIT_COMBAT = true, UNIT_SPELLCAST_SENT = true, UNIT_SPELLCAST_SUCCEEDED = true, UNIT_SPELLCAST_CHANNEL_START = true,
+local WHILE_ON = { UNIT_COMBAT = true, COMBAT_TEXT_UPDATE = true, UNIT_SPELLCAST_SENT = true, UNIT_SPELLCAST_SUCCEEDED = true, UNIT_SPELLCAST_CHANNEL_START = true,
     UNIT_SPELLCAST_CHANNEL_STOP = true, PLAYER_SWING = true, SPELL_UPDATE_USABLE = true, UNIT_HEALTH = true,
     SPELL_ACTIVATION_OVERLAY_SHOW = true, SPELL_ACTIVATION_OVERLAY_GLOW_SHOW = true, CHAT_MSG_LOOT = true,
     CHAT_MSG_MONEY = true, CHAT_MSG_SKILL = true, CHAT_MSG_COMBAT_FACTION_CHANGE = true, CHAT_MSG_COMBAT_HONOR_GAIN = true,
@@ -896,6 +906,8 @@ local WHILE_ON = { UNIT_COMBAT = true, UNIT_SPELLCAST_SENT = true, UNIT_SPELLCAS
 
 events:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
     if event == "ADDON_LOADED" then
+        -- (the game loads its floating text when it's first needed: hidden again if it must be)
+        if a1 == "Blizzard_CombatText" and BT.built then BT:ApplyBlizzardText() end
         if a1 ~= ADDON then return end
         BattleTextForeverDB = BattleTextForeverDB or {}
         BT:MoveOldSettings(BattleTextForeverDB)
@@ -955,6 +967,8 @@ events:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
         BT:OnCombatLogMessage(a1, a2, a3, a4, a5)
     elseif event == "UNIT_COMBAT" then
         BT:OnUnitCombat(a1, a2, a3, a4, a5)
+    elseif event == "COMBAT_TEXT_UPDATE" then
+        BT:OnGameText(a1)
     elseif event == "UNIT_SPELLCAST_SENT" then
         BT:OnSpellSent(a2, a4)
     elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
