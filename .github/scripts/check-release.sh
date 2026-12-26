@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checks a release asked for with the Release button, before anything is tagged or uploaded.
 # Usage: check-release.sh <version> <commit> [main-commit]   (run from the repository, with all tags fetched)
-# main-commit: the newest commit on main when the button was pressed (default: origin/main).
+# main-commit: main when the button was pressed (default: origin/main).
 # Prints the full commit hash to release on success; prints why and exits 1 otherwise.
 set -euo pipefail
 
@@ -18,11 +18,13 @@ if git rev-parse -q --verify "refs/tags/$version" >/dev/null; then
   fail "$version is already released. Nothing was uploaded. Use the next version number."
 fi
 
-# The commit typed must be the newest commit on main, so exactly what was tested gets released.
+# The commit typed must be on main (the newest one, or one before it).
 [[ $commit =~ ^[0-9a-fA-F]{7,40}$ ]] || fail "\"$commit\" isn't a commit. Paste the short code you were given, like 86605e4."
-head="$(git rev-parse "${3:-origin/main}")"
-[[ ${head,,} == ${commit,,}* ]] \
-  || fail "$commit isn't the newest commit on main (that is ${head:0:7}). Nothing was released. Ask which commit to release."
+main="$(git rev-parse "${3:-origin/main}")"
+head="$(git rev-parse -q --verify "$commit^{commit}" 2>/dev/null)" \
+  || fail "There's no commit $commit. Check the code you pasted."
+git merge-base --is-ancestor "$head" "$main" \
+  || fail "$commit isn't on main. Nothing was released. Ask which commit to release."
 
 # The version must be at least the newest released one (catches typos like v1.7.0 for v1.70.0).
 newest="$(git tag -l 'v*' | sed -n 's/^v\([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p' | sort -V | tail -n 1)"

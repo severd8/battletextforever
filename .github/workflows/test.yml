@@ -7,12 +7,20 @@ on:
     branches: ["**"]
   pull_request:
   workflow_call:   # also run by the release workflow before packaging
+    inputs:
+      ref:
+        description: "Commit to test (the release button's commit); empty: the one that started the run"
+        required: false
+        type: string
+        default: ""
 
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Install Lua 5.1 (the version WoW uses)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lua5.1 liblua5.1-0-dev

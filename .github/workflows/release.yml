@@ -23,7 +23,7 @@ on:
         required: true
         type: string
       commit:
-        description: "Commit to release (the short code, e.g. 86605e4). Must be the newest commit on main."
+        description: "Commit to release (the short code, e.g. 86605e4). Must be on main."
         required: true
         type: string
 
@@ -66,6 +66,8 @@ jobs:
     needs: check
     if: ${{ !cancelled() && (needs.check.result == 'success' || needs.check.result == 'skipped') }}
     uses: ./.github/workflows/test.yml
+    with:
+      ref: ${{ needs.check.outputs.sha }}
 
   release:
     needs: [check, test]
