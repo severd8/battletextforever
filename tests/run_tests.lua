@@ -14041,6 +14041,29 @@ BT.thrill, BT.fought, BT.healCasts = nil, vrFought, nil
 clear()
 end)()
 
+step("Another player's heal just before Victory Rush keeps no name (GitHub #191: shared data)")
+-- GitHub #191 (a warrior healed by a resto druid in a dungeon): a druid's heal on him 0.23s before
+-- Victory Rush took its name (each heal waits 0.25s for a cast, and the cast was the closest within
+-- 0.3s), so Victory Rush's own heal, in the cast's frame, had none
+;(function()
+local vrFought = BT.fought
+BT.thrill, BT.fought, BT.healCasts = nil, nil, nil
+STATE.spellNames[402927] = "Victory Rush"
+Advance(1.5)
+fire("UNIT_COMBAT", "player", "HEAL", "", 41, 1)
+Advance(0.133)
+fire("UNIT_COMBAT", "player", "HEAL", "", 42, 1)
+Advance(0.092)
+fire("UNIT_COMBAT", "player", "HEAL", "", 300, 1)
+fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-vr191", 402927)
+Advance(0.3)
+local shown = table.concat(lines("incoming"), " / ")
+assert(shown:find("+300 ", 1, true) and shown:find("Victory Rush", 1, true), "Victory Rush names its own heal: " .. shown)
+assert(not shown:find("+41 [^/]*Victory", 1) and not shown:find("+42 [^/]*Victory", 1), "the druid's heals before it keep no name: " .. shown)
+BT.thrill, BT.fought, BT.healCasts = nil, vrFought, nil
+clear()
+end)()
+
 
 step("Corpse Eater names its own Shadow hit and heal, and leaves Revenge its name (GitHub #124: shared data)")
 -- GitHub #124 (a Human warrior's share): Corpse Eater is cast for you as a hit of yours lands: a Shadow

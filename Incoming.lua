@@ -755,9 +755,12 @@ function BT:NoteHealCast(id, name)
     -- (an attack that heals you too, Victory Rush: its heal is on you whatever you target)
     -- (a proc, Corpse Eater: its heal comes after its cast, never before; a heal already in on you is
     -- something else's, GitHub #124: a Thrill of Adventure heal just ahead of it took its name)
+    -- Its heal is in the cast's very frame (all 120 Victory Rush casts in the players' shares): a heal on
+    -- you a moment before it is someone else's (GitHub #191, a warrior healed by a druid in a dungeon:
+    -- a druid's heal 0.23s before the cast took Victory Rush's name, and Victory Rush's own heal had none)
     if name and self:HealsYouToo(name) then
         local after = self:ProcSpell(name) and (self.healsOnYou or 0) or nil
-        list[#list + 1] = { id = id, name = name, at = now, after = after }
+        list[#list + 1] = { id = id, name = name, at = now, after = after, frame = true }
         return
     end
     if not (id and name and C_Spell and C_Spell.IsSpellHelpful) then return end
@@ -1146,7 +1149,8 @@ function BT:TakeHealCast(at, heal)
     for i, c in ipairs(list) do
         local off = math.abs(c.at - at)
         if off <= HEAL_CAST_TIME and (not best or off < math.abs(best.at - at))
-            and not (c.after and (off > 0.01 or (heal and heal <= c.after)))
+            and not (c.frame and off > 0.01)
+            and not (c.after and heal and heal <= c.after)
             and (not c.guess or self:GuessFits(c, at)) then best, bestI = c, i end
     end
     if bestI then table.remove(list, bestI) end

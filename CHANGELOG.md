@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.71.1
+
+- **Fixed: Victory Rush's heal now gets its name, not a healer's.** When someone else healed you a moment before your Victory Rush (a druid's heal over time in a dungeon), their heal showed as "Victory Rush" and your Victory Rush heal showed with no name. Now only the heal that lands with Victory Rush gets its name. (GitHub #191)
+
+Thanks to everyone who shared their data!
+
 ## 1.71.0
 
 - **New: buffs and debuffs during fights.** The game hides your buffs from addons in a fight, so BattleText could only show the ones you cast yourself. Turn on "Buffs during fights" (Notifications tab, off by default) and every buff or debuff shows as it goes on you or comes off, like "+Barkskin", "-Rejuvenation" and "+Rend" (debuffs in red). The game gives BattleText the names to show but not to read, so these lines have no icon and single ones can't be left out.
