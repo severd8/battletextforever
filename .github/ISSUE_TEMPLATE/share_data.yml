@@ -9,13 +9,31 @@ body:
       value: |
         Thanks for helping! Your lines show exactly what the game sends while you play, so spells get named right for classes the author doesn't play.
 
+        **Before you play**
         1. Set your Combat Log tab to **My actions** (the buttons at the top of the Combat Log tab).
-        2. Play as usual: questing, a dungeon, anything with fights. BattleText records your combat lines by itself.
-        3. Type `/btf share`. Click **OK** in the window that opens, press Ctrl+C to copy your data and paste it below.
+        2. Type `/combatlog`. The game starts writing its own combat log file. **This file matters most:** it has the game's real name for every hit, so it shows exactly what BattleText got wrong. Without it, most problems can't be found.
+
+        **Play**
+        3. Play as usual: questing, a dungeon, anything with fights. BattleText records your combat lines by itself. When something looks wrong, type `/btf mark` and a few words (for example `/btf mark Rake had no name`) right away. It marks the exact spot.
+
+        **After you play**
+        4. Type `/combatlog` again (the game only finishes the file then).
+        5. Type `/btf share`. Click **OK** in the window that opens, press Ctrl+C to copy your data and paste it below.
 
         If `/btf share` says recording is off, type `/btf debug` to turn it back on, then play a while.
 
-        The lines hold the names of the mobs and players around you, nothing else about your account.
+        The lines and the file hold the names of the mobs and players around you, nothing else about your account.
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What looked wrong?
+      description: |
+        Which spell, what you saw, and what you expected. For example: "Rake ticks showed as plain white numbers, no name" or "a party member's heal showed as mine". Roughly when, or the `/btf mark` you used, helps a lot.
+
+        If nothing looked wrong and you're only sharing, write "Nothing, just sharing".
+      placeholder: "Shred crits showed as Auto Attack, a few times in Wailing Caverns (/btf mark shred)"
+    validations:
+      required: true
   - type: textarea
     id: data
     attributes:
@@ -40,16 +58,22 @@ body:
   - type: textarea
     id: combatlog
     attributes:
-      label: The game's combat log file (optional, very helpful)
+      label: The game's combat log file
       description: |
-        It holds the game's own name for every hit, so it shows exactly what BattleText got right or wrong.
+        Please attach it: it's the best way to get your problem fixed.
 
-        1. Type `/combatlog` before you play.
-        2. Type `/combatlog` again when you're done (the game only finishes the file then).
-        3. In your World of Warcraft folder open `_forever_\Logs`, right-click the newest `WoWCombatLog` file, Send to, Compressed (zipped) folder.
-        4. Drag the zip file into this box (up to 25 MB). It holds the names of the characters near you.
-  - type: textarea
-    id: wrong
+        1. In your World of Warcraft folder open `_forever_\Logs`.
+        2. Right-click the newest `WoWCombatLog` file, Send to, Compressed (zipped) folder.
+        3. Drag the zip file into this box (up to 25 MB).
+
+        Didn't type `/combatlog` before playing? Then there's no file for this session. Say so here, and next time start it before you play.
+      placeholder: Drag the zip file here
+  - type: dropdown
+    id: combatlog_attached
     attributes:
-      label: Anything that looked wrong?
-      description: Optional. A spell shown with the wrong name, or not shown at all. `/btf mark` while playing puts a note in the lines right where it happened.
+      label: Did you attach the combat log file?
+      options:
+        - "Yes, the zip is attached above"
+        - "No, I didn't have one this time"
+    validations:
+      required: true
