@@ -3,6 +3,9 @@
 ## 1.70.0
 
 - **New: quest objectives in your notifications.** Turn on "Quest objectives" (Notifications tab, off by default) and BattleText shows a line as an objective moves on, like "Boar slain: 3/8". The game's own yellow text at the top of the screen stays as it is. (GitHub #135)
+- **Fixed: more casts taking the names of other hits.** Find Minerals, Power Word: Shield, Life Tap, Shadow Ward, Strength of Earth Totem, Battle Stance, Slice and Dice, Vanish and Veteran Adventurer's Loyal Companion hurt nobody, but a hit or heal landing at the same moment showed with their name. Kidney Shot and Charge did the same (an Instant Poison hit showed as "Kidney Shot"); they now only name their own Dodge, Parry, Miss or Immune. Auto Shot no longer names a heal on your pet. Where another spell was cast at the same moment (Smite beside Power Word: Shield), the hit now gets that spell's name. (GitHub #180-#189)
+
+Thanks to everyone who shared their data!
 
 ## 1.69.0
 

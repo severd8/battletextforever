@@ -14229,6 +14229,56 @@ step("other players' white hits don't take your lines when you aren't swinging; 
     assertEq(after(770, "DODGE"), 0, "a spell isn't dodged")
     assertEq(after(770, "WOUND", "MISS"), 0, "a hit landed in between: the miss is something else's")
     assertEq(after(414924, "MISS"), 0, "a cast that can't miss names none")
+    -- #180-#189 (1.69.0 shares): hits and heals in the frames of casts that hurt and heal nobody took
+    -- their names (Find Minerals, Power Word: Shield, Life Tap, Shadow Ward, Strength of Earth Totem,
+    -- Battle Stance, Slice and Dice, Vanish, Veteran Adventurer's Loyal Companion; Kidney Shot and Charge,
+    -- whose own misses still show)
+    local none = { [2580] = "Find Minerals", [17] = "Power Word: Shield", [1454] = "Life Tap",
+        [6229] = "Shadow Ward", [8075] = "Strength of Earth Totem", [2457] = "Battle Stance",
+        [5171] = "Slice and Dice", [1856] = "Vanish", [1309405] = "Veteran Adventurer's Loyal Companion",
+        [408] = "Kidney Shot", [100] = "Charge" }
+    for id, name in pairs(none) do STATE.spellNames[id] = name end
+    BT.castCanDo = nil
+    for id, name in pairs(none) do
+        for _, hit in ipairs({ { "target", "WOUND", 31, 8 }, { "target", "WOUND", 31, 1 }, { "party1", "HEAL", 40, 1 } }) do
+            clear()
+            BT.recorded = {}
+            Advance(3)
+            fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-180-" .. id, id)
+            fire("UNIT_COMBAT", hit[1], hit[2], "", hit[3], hit[4])
+            BT:FlushHits(true)
+            said = table.concat(BT.recorded, " / ")
+            assert(said:find("UNIT_COMBAT " .. hit[1] .. " " .. hit[2], 1, true), "(the hit came: " .. said .. ")")
+            assert(not said:find("cast of " .. name, 1, true), name .. " names no " .. hit[2] .. ": " .. said)
+        end
+    end
+    -- #188 (hunter): a heal on the pet in Auto Shot's frame was named Auto Shot
+    STATE.spellNames[75] = "Auto Shot"
+    assertEq(BT:CastCanDo("Auto Shot"), "harm", "Auto Shot never heals")
+    -- Kidney Shot's and Charge's own Dodge, Parry, Miss, Evade or Immune: after the cast, or (Charge in
+    -- #151 and #168) just before it in the frame
+    for _, id in ipairs({ 408, 100 }) do
+        for _, action in ipairs({ "DODGE", "PARRY", "MISS", "EVADE", "IMMUNE" }) do
+            local _, n = 0, 0
+            clear()
+            BT.recorded = {}
+            Advance(3)
+            fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-ks-" .. id .. action, id)
+            fire("UNIT_COMBAT", "target", action, "", 0, 1)
+            BT:FlushHits(true)
+            _, n = table.concat(BT.recorded, " / "):gsub("cast of " .. none[id], "")
+            assertEq(n, 1, none[id] .. "'s own " .. action)
+            clear()
+            BT.recorded = {}
+            Advance(3)
+            fire("UNIT_COMBAT", "target", action, "", 0, 1)
+            fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-ks2-" .. id .. action, id)
+            BT:FlushHits(true)
+            _, n = table.concat(BT.recorded, " / "):gsub("cast of " .. none[id], "")
+            assertEq(n, 1, none[id] .. "'s own " .. action .. ", just before its cast")
+        end
+    end
+    assertEq(after(408, "WOUND", "DODGE"), 0, "a hit landed in between: the dodge is something else's")
     BT.db.debug, BT.recorded = false, nil
     STATE.class, STATE.group = nil, false
     STATE.who = {}

@@ -147,7 +147,8 @@ local SELF_BUFFS = {
 -- (GitHub #95, #98, #100) had the frame's one cast name any hit with it: a killing swing's late
 -- hit named Prowl, Thorns named Demoralizing Roar, a party heal named Dire Bear Form.
 -- { first rank's ID, English name }. `misses`: a spell on an enemy whose own Miss, Immune, Resist or
--- Reflect still shows (CastCanDo "miss")
+-- Reflect still shows (CastCanDo "miss"); `misses = "melee"`: an attack whose Dodge, Parry, Miss or
+-- Evade still shows too (CastCanDo "melee miss")
 local NO_HIT_SPELLS = {
     { 5215, "Prowl" }, { 1784, "Stealth" }, { 768, "Cat Form" }, { 5487, "Bear Form" },
     { 9634, "Dire Bear Form" }, { 1066, "Aquatic Form" }, { 783, "Travel Form" }, { 99, "Demoralizing Roar" },
@@ -194,6 +195,22 @@ local NO_HIT_SPELLS = {
     -- Bloodthirst, Execute, Overpower and Victory Rush lost their names. Its English name isn't known
     -- here: the game's own name for the ID is what counts, in English too)
     { 1309967 },
+    -- (#180-#189, shares of 1.69.0: another hit in the frame took the name of a cast that hurts and
+    -- heals nobody. #185, a druid: a Holy and a Nature hit named Find Minerals (110 casts in all the
+    -- shares, these 2 the only ones with a hit) and a party heal Power Word: Shield (an absorb: 91
+    -- casts, 5 with a hit, all Holy hits or heals); #186: physical, Nature and Fire hits named Life
+    -- Tap (it costs you health and gives you mana: 8 of 37 casts had a hit, of every school) and a
+    -- Fire hit Shadow Ward; #180: a white hit Strength of Earth Totem; #182: a white hit Battle
+    -- Stance; #189: a Nature hit Slice and Dice, a white crit Vanish; #183: a white hit Veteran
+    -- Adventurer's Loyal Companion, 1309405 (72 casts, that one hit))
+    { 2580, "Find Minerals" }, { 17, "Power Word: Shield" }, { 1454, "Life Tap" }, { 6229, "Shadow Ward" },
+    { 8075, "Strength of Earth Totem" }, { 2457, "Battle Stance" }, { 5171, "Slice and Dice" },
+    { 1856, "Vanish" }, { 1309405, "Veteran Adventurer's Loyal Companion" },
+    -- (`misses = "melee"`: its own Dodge, Parry, Miss or Evade still shows. #189: Nature hits (the
+    -- rogue's Instant Poison, with its own line) named Kidney Shot, which stuns and hurts nothing;
+    -- #182: a Holy and a Shadow hit named Charge. In all the shares Charge's frame held no other hit
+    -- of its own: of 340 casts, 2 Misses, an Evade and an Immune, and a Fire hit)
+    { 408, "Kidney Shot", misses = "melee" }, { 100, "Charge", misses = "melee" },
 }
 -- Casts that only heal: never a hit on anyone (#95: someone's Fire hit named Healing Potion;
 -- #105: a Shadow Word: Pain tick named Greater Heal)
@@ -223,6 +240,8 @@ local HARM_ONLY_SPELLS = {
     -- (#173, a warrior's share: heals on the party in the frames of Heroic Strike and Whirlwind;
     -- #178: a heal on a mob in Entangling Roots' frame)
     { 78, "Heroic Strike" }, { 1680, "Whirlwind" }, { 339, "Entangling Roots" },
+    -- (#188, a hunter's share: a heal on the pet in Auto Shot's frame named Auto Shot)
+    { 75, "Auto Shot" },
 }
 -- Channels that heal you on a steady beat, with no name on the heals: { spell ID, English name, seconds
 -- between heals, most heals }. (GitHub #175, an Undead warrior: "the heal is labeled Thrill of Adventure
@@ -857,7 +876,7 @@ function BT:CastCanDo(name)
         self.castCanDo = {}
         for _, set in ipairs({ { NO_HIT_SPELLS, "none" }, { HEAL_ONLY_SPELLS, "heal" }, { HARM_ONLY_SPELLS, "harm" } }) do
             for _, e in ipairs(set[1]) do
-                local can = e.misses and "miss" or set[2]
+                local can = (e.misses == "melee" and "melee miss") or (e.misses and "miss") or set[2]
                 if e[2] then self.castCanDo[e[2]] = can end
                 local own = SpellName(e[1])
                 if own and (not english or not e[2]) then self.castCanDo[own] = can end

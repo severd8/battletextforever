@@ -764,6 +764,13 @@ end
 
 -- Ways a spell can fail to hurt that a swing can't (so a miss of that kind is a spell's)
 local SPELL_MISSES = { RESIST = true, IMMUNE = true, REFLECT = true }
+-- and an attack's (Kidney Shot, Charge: CastCanDo "melee miss")
+local MELEE_MISSES = { DODGE = true, PARRY = true, EVADE = true, BLOCK = true }
+-- Whether this hit is such a cast's own miss
+local function OwnMiss(h, melee)
+    return h.kind == "miss" and (h.action == "MISS" or SPELL_MISSES[h.action or ""]
+        or (melee and MELEE_MISSES[h.action or ""])) or false
+end
 
 -- A spell's miss (Immune, Resist, Reflect) on a mob with a spell of yours on its way to it
 -- (ResolveFrame: alone only). "My actions" sends no line for a miss, and the miss of a spell that
@@ -3100,7 +3107,7 @@ end
 function BT:ResolveFrame(seq, first, last)
     local periodic = self:SpellLists()
     local cast, castAt, casts = nil, nil, 0
-    local missCast, missAt   -- Faerie Fire: hurts nothing, but can miss
+    local missCast, missAt, missMelee   -- Faerie Fire: hurts nothing, but can miss (Kidney Shot: a dodge too)
     local procs = {}
     for i = first, last do
         local c = seq[i]
@@ -3113,8 +3120,8 @@ function BT:ResolveFrame(seq, first, last)
         -- cast one of two. GitHub #160: Head Scratcher area, cast every 3s, left Arcane Blast's hits unnamed)
         elseif c.cast and not (cast and c.name and cast.name == c.name) then
             local can = self:CastCanDo(c.name)
-            if can == "miss" then
-                missCast, missAt = c, i
+            if can == "miss" or can == "melee miss" then
+                missCast, missAt, missMelee = c, i, can == "melee miss"
             elseif can ~= "none" then
                 cast, castAt, casts = c, i, casts + 1
             end
@@ -3141,12 +3148,24 @@ function BT:ResolveFrame(seq, first, last)
     end
     -- Faerie Fire's own Miss, Immune, Resist or Reflect: the first hit after its cast, or none (a hit
     -- that lands there is something else's, and so is what comes after it)
+    -- An attack's (Charge, Kidney Shot) can come just before its cast in the frame instead: shares
+    -- #151 and #168 had Charge's Immune and Miss there, with nothing after the cast
     if missCast and casts == 0 then
+        local taken = false
         for i = missAt + 1, last do
             local h = seq[i]
             if h.hit and not h.splash and not procHit[i] then
-                if h.kind == "miss" and (h.action == "MISS" or SPELL_MISSES[h.action or ""]) then procHit[i] = missCast end
+                if OwnMiss(h, missMelee) then procHit[i], taken = missCast, true end
                 break
+            end
+        end
+        if not taken and missMelee then
+            for i = missAt - 1, first, -1 do
+                local h = seq[i]
+                if h.hit and not h.splash and not procHit[i] then
+                    if OwnMiss(h, missMelee) then procHit[i] = missCast end
+                    break
+                end
             end
         end
     end
