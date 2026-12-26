@@ -5904,6 +5904,40 @@ STATE.spellIcons["First Aid"], STATE.spellIcons[2366], BT.iconCache = nil, nil, 
 clear()
 fire("CHAT_MSG_COMBAT_FACTION_CHANGE", "Your reputation with Stormwind has increased by 25.")
 assertEq(last("notify"), "Your reputation with Stormwind has increased by 25", "hidden chat lines are skipped")
+-- Quest objectives (GitHub #135): the game's yellow text, by its type's name; off by default
+do
+    local names = { [291] = "ERR_QUEST_OBJECTIVE_COMPLETE_S", [292] = "ERR_QUEST_UNKNOWN_COMPLETE", [293] = "ERR_QUEST_ADD_KILL_SII",
+        [294] = "ERR_QUEST_ADD_FOUND_SII", [295] = "ERR_QUEST_ADD_ITEM_SII", [296] = "ERR_QUEST_ADD_PLAYER_KILL_SII",
+        [169] = "ERR_QUEST_COMPLETE_S", [50] = "ERR_ZONE_EXPLORED" }
+    local GAME = getmetatable(_G).__index
+    GAME.GetGameMessageInfo = function(kind) return names[kind] end
+    local before = last("notify")
+    assertEq(BT.DEFAULTS.nQuests, false, "quest objectives are off to start with")
+    fire("UI_INFO_MESSAGE", 293, "Boar slain: 3/8")
+    assertEq(last("notify"), before, "off: nothing")
+    BT.db.nQuests = true
+    for kind, text in pairs({ [291] = "Find the camp (Complete)", [292] = "Objective Complete", [293] = "Boar slain: 3/8",
+            [294] = "Camp found: 1/1", [295] = "Fractured Elemental Shard: 3/10", [296] = "Players slain: 1/5" }) do
+        clear()
+        fire("UI_INFO_MESSAGE", kind, text)
+        assertEq(last("notify"), text, names[kind])
+    end
+    clear()
+    fire("UI_INFO_MESSAGE", 50, "Discovered: Ruins of Thaurissan")
+    fire("UI_INFO_MESSAGE", 169, "The Rise of the Machines completed.")
+    fire("UI_INFO_MESSAGE", 7, "a type with no name")
+    fire("UI_INFO_MESSAGE", 293, Secret("Boar slain: 4/8"))
+    fire("UI_INFO_MESSAGE", Secret(293), "Boar slain: 4/8")
+    BT.db.enabled = false
+    fire("UI_INFO_MESSAGE", 293, "Boar slain: 5/8")
+    BT.db.enabled = true
+    assertEq(#lines("notify"), 0, "other messages, hidden ones and BattleText off: nothing")
+    GAME.GetGameMessageInfo = nil
+    fire("UI_INFO_MESSAGE", 293, "Boar slain: 6/8")
+    assertEq(#lines("notify"), 0, "a game that can't name the type: nothing")
+    BT.db.nQuests = false
+    fire("CHAT_MSG_COMBAT_FACTION_CHANGE", "Your reputation with Stormwind has increased by 25.")
+end
 BT.db.nCombat = false
 fire("PLAYER_REGEN_DISABLED")
 assertEq(last("notify"), "Your reputation with Stormwind has increased by 25", "combat notifications turned off")
@@ -6557,7 +6591,7 @@ for _, f in ipairs(ALL_FRAMES) do
         end
     end
 end
-assertEq(switches, 78, "the switches are there (Hide the game's XP text, GitHub #135; All rage and energy gains, GitHub #156; Ask me to share data, 1.65.0; Show Windfury hits separately, GitHub #89; Low health and Low mana on both Incoming and Sounds, 1.58.0; Show pet name and Pet in its own color, 1.59.0; Show hit notes, GitHub #82)")
+assertEq(switches, 79, "the switches are there (Quest objectives, GitHub #135; Hide the game's XP text, GitHub #135; All rage and energy gains, GitHub #156; Ask me to share data, 1.65.0; Show Windfury hits separately, GitHub #89; Low health and Low mana on both Incoming and Sounds, 1.58.0; Show pet name and Pet in its own color, 1.59.0; Show hit notes, GitHub #82)")
 do   -- The two copies of a switch show the same setting
     local copies = {}
     for _, f in ipairs(ALL_FRAMES) do

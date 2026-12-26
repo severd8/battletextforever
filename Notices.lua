@@ -410,6 +410,22 @@ function BT:OnChatNotice(setting, message, color)
     self:Notify(icon .. (message:gsub("%.%s*$", "")), color)
 end
 
+-- Quest objectives moving on (GitHub #135): the yellow text the game shows at the top of the screen
+-- ("Boar slain: 3/8"), in its own words and language. It comes with UI_INFO_MESSAGE, as do many other
+-- messages; the type's number changes between game versions, so its name is asked for.
+local QUEST_PROGRESS = {
+    ERR_QUEST_ADD_KILL_SII = true, ERR_QUEST_ADD_FOUND_SII = true, ERR_QUEST_ADD_ITEM_SII = true,
+    ERR_QUEST_ADD_PLAYER_KILL_SII = true, ERR_QUEST_OBJECTIVE_COMPLETE_S = true, ERR_QUEST_UNKNOWN_COMPLETE = true,
+}
+function BT:OnInfoMessage(kind, message)
+    if not self.db.nQuests or not GetGameMessageInfo then return end
+    kind = Num(kind)
+    if not kind then return end
+    local ok, name = pcall(GetGameMessageInfo, kind)
+    name = ok and Str(name) or nil
+    if name and QUEST_PROGRESS[name] then self:OnChatNotice("nQuests", message, self.TEXT_COLORS.notify) end
+end
+
 ---------------------------------------------------------------------------
 -- Getting the combat log lines flowing
 --

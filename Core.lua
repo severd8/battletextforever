@@ -153,6 +153,7 @@ local DEFAULTS = {
     inSchools = true,         -- a magic hit on you in its school's color, with the school's name ("-120 Shadow")
     nCombat = true, nKill = true, nXP = false, nRep = true, nHonor = true,
     nLoot = true, nMoney = false, nSkill = true, nSeals = true,
+    nQuests = false,          -- "Boar slain: 3/8" as a quest objective moves on (the game's own yellow text stays)
     lootQuality = 0,          -- loot shown from this item quality up (0 Poor: all of it); quest items always
     nBuffs = false,           -- a line when a buff goes on or comes off (out of a fight only)
     nSummary = true,          -- at the end of a fight: your damage, DPS and healing

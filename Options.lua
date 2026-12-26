@@ -664,7 +664,7 @@ local STEALTH_TIP = L["A steady \"Stealthed\" while you're in stealth or prowlin
     .. "anywhere, turn on \"Move the text areas\" (General) and drag its box."]
 
 local function BuildNotifications(p, refs)
-    local card = Card(p, L["Show"], 0, 0, PAGE_W, 258)
+    local card = Card(p, L["Show"], 0, 0, PAGE_W, 284)
     Setting(card, L["Combat"], 12, -30, "nCombat", L["+Combat and -Combat as you enter and leave a fight."])
     Setting(card, L["Killing blows"], COL2, -30, "nKill",
         L["\"Killing blow!\" when your hit kills. Alone: a mob you've been hitting that dies right after a hit "
@@ -722,10 +722,13 @@ local function BuildNotifications(p, refs)
     style:SetScript("OnClick", function() BT:OpenStealthStyle() end)
     T.Tooltip(style, L["Stealthed"], L["The sign's font, size and color, and how to put it anywhere."])
     refs.stealthStyleButton = style
-    Setting(extras, L["Icons"], 12, -238, "nIcons",
+    Setting(extras, L["Quest objectives"], 12, -238, "nQuests",
+        L["A line as a quest objective moves on, like \"Boar slain: 3/8\". The game's own yellow text at the top of "
+        .. "the screen stays as it is."])
+    Setting(extras, L["Icons"], 12, -264, "nIcons",
         L["Shows the icon beside loot, skill ups, seals, buffs, ability alerts, cooldowns, interrupts and dispels."],
         Either("nLoot", "nSkill", "nSeals", "nBuffs", "nAlerts", "nDispels", "nCooldowns", "nInterrupts"))
-    AreaLook(p, -268, "n", false, function() return BT:AreaUsed("notify") end, L["Nothing shows here (Layout tab)"])
+    AreaLook(p, -294, "n", false, function() return BT:AreaUsed("notify") end, L["Nothing shows here (Layout tab)"])
 end
 
 local function BuildSounds(p, refs)

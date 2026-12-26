@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.70.0
+
+- **New: quest objectives in your notifications.** Turn on "Quest objectives" (Notifications tab, off by default) and BattleText shows a line as an objective moves on, like "Boar slain: 3/8". The game's own yellow text at the top of the screen stays as it is. (GitHub #135)
+
 ## 1.69.0
 
 - **New: hide the game's purple XP text.** Turn on "Hide the game's XP text" (General tab, off by default), then close the game and start it again. A /reload isn't enough, and the same goes for turning it off. The game can't hide its XP alone, so all of its own pop-up numbers in the world go with it; BattleText's text stays. This is a new way of doing it: the XP is drawn with an empty font, at its normal size, so it no longer needs the huge text size that crashed the Hardcore PTR. If you set WorldTextScale_v2 to 1000 yourself, put it back to 1. (GitHub #135, #172)

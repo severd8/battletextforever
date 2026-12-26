@@ -860,7 +860,7 @@ events:RegisterEvent("PLAYER_LOGIN")
 for _, e in ipairs({ "COMBAT_LOG_MESSAGE", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED",
     "CVAR_UPDATE", "PLAYER_LOGOUT",
     "PLAYER_XP_UPDATE", "CHAT_MSG_LOOT", "CHAT_MSG_MONEY", "CHAT_MSG_SKILL", "CHAT_MSG_COMBAT_FACTION_CHANGE",
-    "CHAT_MSG_COMBAT_HONOR_GAIN" }) do
+    "CHAT_MSG_COMBAT_HONOR_GAIN", "UI_INFO_MESSAGE" }) do
     pcall(events.RegisterEvent, events, e)
 end
 pcall(events.RegisterEvent, events, "UNIT_COMBAT")   -- every unit: you, your target, the mobs around you
@@ -892,7 +892,7 @@ local WHILE_ON = { UNIT_COMBAT = true, UNIT_SPELLCAST_SENT = true, UNIT_SPELLCAS
     UNIT_SPELLCAST_CHANNEL_STOP = true, PLAYER_SWING = true, SPELL_UPDATE_USABLE = true, UNIT_HEALTH = true,
     SPELL_ACTIVATION_OVERLAY_SHOW = true, SPELL_ACTIVATION_OVERLAY_GLOW_SHOW = true, CHAT_MSG_LOOT = true,
     CHAT_MSG_MONEY = true, CHAT_MSG_SKILL = true, CHAT_MSG_COMBAT_FACTION_CHANGE = true, CHAT_MSG_COMBAT_HONOR_GAIN = true,
-    SPELL_UPDATE_COOLDOWN = true, UNIT_SPELLCAST_INTERRUPTED = true }
+    SPELL_UPDATE_COOLDOWN = true, UNIT_SPELLCAST_INTERRUPTED = true, UI_INFO_MESSAGE = true }
 
 events:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
     if event == "ADDON_LOADED" then
@@ -1076,5 +1076,7 @@ events:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
         BT:OnChatNotice("nRep", a1, BT.TEXT_COLORS.power)
     elseif event == "CHAT_MSG_COMBAT_HONOR_GAIN" then
         BT:OnChatNotice("nHonor", a1, BT.TEXT_COLORS.notify)
+    elseif event == "UI_INFO_MESSAGE" then
+        BT:OnInfoMessage(a1, a2)
     end
 end)
