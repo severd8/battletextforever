@@ -1,8 +1,8 @@
 // Keeps one "board: <column>" label on each BattleText Forever issue, matching its Status
 // column on the project board (https://github.com/users/severd8/projects/1). The board also
 // holds issues from other repos; those are left alone.
-// readBoard: a graphql function with a token that can read the board.
-// github: the issues client (the workflow's own token, so label changes show as github-actions).
+// readItems(graphql) reads the board (a token that can see it); sync(...) sets the labels from
+// what it read, with the workflow's own token, so label changes show as github-actions.
 
 const PROJECT_ID = 'PVT_kwHOAqZIP84BlPI4';
 const PREFIX = 'board: ';
@@ -35,8 +35,8 @@ async function readItems(readBoard) {
   return { options, items };
 }
 
-async function sync({ readBoard, github, owner, repo, log = () => {} }) {
-  const { options, items } = await readItems(readBoard);
+async function sync({ board, github, owner, repo, log = () => {} }) {
+  const { options, items } = board;
 
   // One label per column, made the first time it's needed
   const existing = new Set();
@@ -80,4 +80,4 @@ async function sync({ readBoard, github, owner, repo, log = () => {} }) {
   return changed;
 }
 
-module.exports = { sync, labelFor, PREFIX };
+module.exports = { readItems, sync, labelFor, PREFIX };
