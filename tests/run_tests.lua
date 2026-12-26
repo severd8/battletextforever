@@ -13267,6 +13267,10 @@ step("/btf share: the recorded lines packed into one string for a Share data iss
     local form = read_file(ADDON_DIR .. "/.github/ISSUE_TEMPLATE/share_data.yml")
     assert(BT.SHARE_URL:find("template=share_data.yml$"), "the link names the form")
     assert(form:find("name: Share data", 1, true) and form:find("render: text", 1, true), "the form has a box for the data")
+    local wrongBox = form:match("id: wrong\n(.-)\n  %- type:")
+    assert(wrongBox and wrongBox:find("required: true", 1, true), "the form asks what looked wrong, and it must be filled in")
+    assert(form:find("id: combatlog_attached", 1, true) and form:find("`/combatlog`", 1, true),
+        "the form asks for the game's combat log file and says how to start it")
 
     -- Asked for, after a fight: once a week at most, only with enough lines, and the switch turns it off
     local lines = {}

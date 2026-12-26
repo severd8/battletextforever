@@ -1,23 +1,75 @@
-# Builds the addon and uploads it to CurseForge whenever a version tag (like v1.0.1) is pushed.
+# Builds the addon and uploads it to CurseForge.
+# Two ways to start it:
+#   1. The Release button: Actions tab -> "Package and release" -> Run workflow, type the version
+#      (e.g. v1.70.0) and the commit to release. It checks them, runs the tests, makes the tag
+#      itself and uploads. If anything is wrong, nothing is tagged or uploaded.
+#   2. Pushing a v* tag by hand (e.g. from GitHub Desktop), as before.
+# A tag made by the button does not start this workflow a second time (GitHub never starts a
+# workflow from a push made with the run's own GITHUB_TOKEN), so each version uploads once.
 # The tests run first; if they fail, nothing is uploaded.
 # Needs one repository secret: CF_API_KEY (your CurseForge API token).
-# Tags containing "beta" or "alpha" (e.g. v1.1.0-beta1) upload as Beta/Alpha files.
+# Versions containing "beta" or "alpha" (e.g. v1.1.0-beta1) upload as Beta/Alpha files.
 name: Package and release
+run-name: Release ${{ inputs.version || github.ref_name }}
 
 on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version, e.g. v1.70.0 (or v1.70.0-beta1 for a beta)"
+        required: true
+        type: string
+      commit:
+        description: "Commit to release (the short code, e.g. 86605e4). Must be the newest commit on main."
+        required: true
+        type: string
 
 permissions:
-  contents: write   # lets the packager also create a GitHub release
+  contents: write   # lets the run push its tag and create a GitHub release
+
+concurrency:
+  group: release    # never two releases at once
+  cancel-in-progress: false
 
 jobs:
+  check:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.check.outputs.sha }}
+    steps:
+      - name: Only from main, only by the owner
+        if: github.ref != 'refs/heads/main' || github.actor != github.repository_owner
+        run: |
+          echo "::error::Run this from the main branch (Use workflow from: main), as ${{ github.repository_owner }}."
+          exit 1
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check the version, commit and changelog
+        id: check
+        env:
+          VERSION: ${{ inputs.version }}
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          git fetch --quiet --tags --force origin
+          sha=$(.github/scripts/check-release.sh "$VERSION" "$COMMIT" "$GITHUB_SHA")
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Releasing $VERSION from ${sha:0:7}" >> "$GITHUB_STEP_SUMMARY"
+
   test:
+    needs: check
+    if: ${{ !cancelled() && (needs.check.result == 'success' || needs.check.result == 'skipped') }}
     uses: ./.github/workflows/test.yml
 
   release:
-    needs: test
+    needs: [check, test]
+    if: ${{ !cancelled() && needs.test.result == 'success' && (needs.check.result == 'success' || needs.check.result == 'skipped') }}
     runs-on: ubuntu-latest
     env:
       CF_API_KEY: ${{ secrets.CF_API_KEY }}
@@ -25,7 +77,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ needs.check.outputs.sha || github.ref }}
           fetch-depth: 0   # full history, so the packager can find tags and build a changelog
+
+      - name: Make the tag (Release button only)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          VERSION: ${{ inputs.version }}
+          SHA: ${{ needs.check.outputs.sha }}
+        run: |
+          VERSION=$(echo "$VERSION" | tr -d '[:space:]')
+          git fetch --quiet --tags --force origin
+          if existing=$(git rev-parse -q --verify "refs/tags/$VERSION^{commit}"); then
+            # Only when this job is re-run after a failed upload: the tag is already there.
+            [ "$existing" = "$SHA" ] || { echo "::error::$VERSION already points at another commit."; exit 1; }
+          else
+            git tag "$VERSION" "$SHA"
+            git push origin "refs/tags/$VERSION"
+          fi
 
       - uses: BigWigsMods/packager@v2
         with:
