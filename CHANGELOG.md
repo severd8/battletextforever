@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.71.2
+
+- **Fixed: a Troll priest's Shadowguard now shows its name.** When someone hit you, Shadowguard's Shadow damage on them showed as a plain number with no name, or was called a Mind Flay tick while you channeled Mind Flay. Now it shows as "Shadowguard". (GitHub #194)
+- **Fixed: Hex of Weakness and Shadowguard no longer steal your damage over time names.** A Shadow Word: Pain or Devouring Plague tick that landed just as you cast one of them was named after that spell, even though neither does damage. The tick keeps its own name now, and a resisted Hex of Weakness still shows.
+
+Thanks to everyone who shared their data!
+
 ## 1.71.1
 
 - **Fixed: Victory Rush's heal now gets its name, not a healer's.** When someone else healed you a moment before your Victory Rush (a druid's heal over time in a dungeon), their heal showed as "Victory Rush" and your Victory Rush heal showed with no name. Now only the heal that lands with Victory Rush gets its name. (GitHub #191)

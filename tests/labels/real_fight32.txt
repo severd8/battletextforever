@@ -1,0 +1,383 @@
+0.147 nameplate3 (hidden amount): shown
+0.147 player heal: no cast of yours with it
+0.513 nameplate3 (hidden amount): shown
+0.613 nameplate3 (hidden amount): cast of Mind Flay
+0.613 player heal: no cast of yours with it
+1.613 nameplate3 (hidden amount): tick of Mind Flay
+1.613 player heal: no cast of yours with it
+1.613 player heal: no cast of yours with it
+2.163 nameplate3 (hidden amount): cast of Shadow Word: Death
+3.146 nameplate3 (hidden amount): tick of Mind Flay
+3.146 player heal: no cast of yours with it
+4.713 nameplate3 (hidden amount): shown
+4.713 player heal: no cast of yours with it
+6.146 nameplate3 (hidden amount): shown
+67.093 nameplate2 (hidden amount): shown
+70.123 nameplate2 (hidden amount): tick of Devouring Plague
+70.123 player heal: no cast of yours with it
+71.189 nameplate2 (hidden amount): waiting: your seal's, your shield's or your gear's?
+71.189 nameplate2 (hidden amount): shield of Shadowguard
+71.589 nameplate2 (hidden amount): tick of Shadow Word: Pain
+72.756 nameplate2 (hidden amount): tick of Mind Flay
+73.123 nameplate2 (hidden amount): tick of Devouring Plague
+73.123 player heal: no cast of yours with it
+73.756 nameplate2 (hidden amount): tick of Mind Flay
+74.606 nameplate2 (hidden amount): tick of Shadow Word: Pain
+74.773 nameplate2 (hidden amount): tick of Mind Flay
+75.123 nameplate2 (hidden amount): waiting: your seal's, your shield's or your gear's?
+75.123 nameplate2 (hidden amount): shield of Shadowguard
+76.040 nameplate2 (hidden amount): tick of Devouring Plague
+76.040 player heal: no cast of yours with it
+76.823 nameplate2 (hidden amount): cast of Mind Blast
+76.823 softenemy (hidden amount): cast of Mind Blast
+83.566 nameplate1 (hidden amount): tick of Shadow Word: Pain
+84.985 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+84.985 nameplate1 (hidden amount): shield of Shadowguard
+85.685 nameplate1 (hidden amount): cast of Mind Blast
+86.668 nameplate1 (hidden amount): tick of Shadow Word: Pain
+86.668 nameplate1 (hidden amount): tick of Mind Flay
+87.751 nameplate1 (hidden amount): tick of Mind Flay
+88.951 nameplate1 (hidden amount): tick of Mind Flay
+89.535 nameplate1 (hidden amount): shown
+89.885 nameplate1 (hidden amount): tick of Shadow Word: Pain
+89.885 nameplate1 (hidden amount): shown
+90.435 nameplate1 (hidden amount): tick of Mind Flay
+91.202 nameplate1 (hidden amount): no line of yours with it
+91.385 nameplate1 (hidden amount): tick of Mind Flay
+92.402 nameplate1 (hidden amount): tick of Mind Flay
+114.878 nameplate1 (hidden amount): cast of Mind Blast
+115.631 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+115.631 nameplate1 (hidden amount): shield of Shadowguard
+119.450 nameplate1 (hidden amount): cast of Mind Flay
+119.450 player heal: no cast of yours with it
+120.418 nameplate1 (hidden amount): tick of Shadow Word: Pain
+120.451 nameplate1 (hidden amount): tick of Mind Flay
+120.768 nameplate1 (hidden amount): shield of Shadowguard
+120.768 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+120.901 nameplate1 (hidden amount): tick of Mind Flay
+121.869 nameplate1 (hidden amount): tick of Mind Flay
+121.869 nameplate1 (hidden amount): tick of Mind Flay
+121.869 player heal: no cast of yours with it
+123.131 nameplate1 (hidden amount): cast of Shadow Word: Death
+138.408 nameplate1 (hidden amount): shown
+141.395 nameplate1 (hidden amount): tick of Shadow Word: Pain
+144.664 nameplate1 (hidden amount): tick of Mind Flay
+144.664 nameplate1 (hidden amount): tick of Mind Flay
+145.530 nameplate1 (hidden amount): tick of Devouring Plague
+146.780 nameplate1 (hidden amount): tick of Mind Flay
+146.780 nameplate1 (hidden amount): tick of Mind Flay
+146.780 player heal: no cast of yours with it
+147.163 nameplate1 (hidden amount): tick of Shadow Word: Pain
+147.480 nameplate1 (hidden amount): tick of Mind Flay
+148.364 nameplate1 (hidden amount): shield of Shadowguard
+148.364 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+148.481 nameplate1 (hidden amount): tick of Devouring Plague
+148.481 player heal: no cast of yours with it
+149.098 nameplate1 (hidden amount): cast of Mind Blast
+157.530 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+157.530 nameplate1 (hidden amount): shield of Shadowguard
+159.913 nameplate1 (hidden amount): tick of Shadow Word: Pain
+161.397 nameplate1 (hidden amount): tick of Mind Flay
+162.400 nameplate1 (hidden amount): tick of Mind Flay
+162.833 nameplate1 (hidden amount): tick of Shadow Word: Pain
+163.383 nameplate1 (hidden amount): tick of Mind Flay
+164.317 nameplate1 (hidden amount): tick of Mind Flay
+165.217 nameplate1 (hidden amount): cast of Shadow Word: Death
+165.898 nameplate1 (hidden amount): tick of Shadow Word: Pain
+166.948 nameplate1 (hidden amount): no line of yours with it
+168.814 nameplate1 (hidden amount): tick of Shadow Word: Pain
+169.548 nameplate1 (hidden amount): shown
+171.833 nameplate1 (hidden amount): tick of Shadow Word: Pain
+178.186 nameplate2 (hidden amount): waiting: your seal's, your shield's or your gear's?
+178.186 nameplate2 (hidden amount): shield of Shadowguard
+179.069 nameplate2 (hidden amount): shown
+182.073 nameplate2 (hidden amount): tick of Devouring Plague
+182.239 nameplate2 (hidden amount): waiting: your seal's, your shield's or your gear's?
+182.073 player heal: no cast of yours with it
+182.239 nameplate2 (hidden amount): shield of Shadowguard
+184.539 nameplate2 (hidden amount): tick of Mind Flay
+185.089 nameplate2 (hidden amount): tick of Shadow Word: Pain
+185.089 nameplate2 (hidden amount): tick of Devouring Plague
+185.089 player heal: no cast of yours with it
+185.622 nameplate2 (hidden amount): tick of Mind Flay
+185.873 nameplate1 (hidden amount): no line of yours with it
+186.239 nameplate2 (hidden amount): waiting: your seal's, your shield's or your gear's?
+186.239 nameplate2 (hidden amount): shield of Shadowguard
+186.556 nameplate2 (hidden amount): tick of Mind Flay
+188.039 nameplate2 (hidden amount): tick of Shadow Word: Pain
+188.039 nameplate2 (hidden amount): tick of Devouring Plague
+188.039 player heal: no cast of yours with it
+188.706 nameplate2 (hidden amount): cast of Mind Blast
+191.735 nameplate3 (hidden amount): no line of yours with it
+191.985 nameplate2 (hidden amount): no line of yours with it
+192.704 nameplate3 (hidden amount): no line of yours with it
+193.204 nameplate3 (hidden amount): no line of yours with it
+193.737 nameplate3 (hidden amount): no line of yours with it
+193.987 nameplate2 (hidden amount): no line of yours with it
+194.170 nameplate3 (hidden amount): no line of yours with it
+194.912 nameplate3 (hidden amount): no line of yours with it
+195.812 nameplate2 (hidden amount): no line of yours with it
+195.929 nameplate3 (hidden amount): no line of yours with it
+195.929 nameplate3 (hidden amount): no line of yours with it
+197.212 nameplate3 (hidden amount): no line of yours with it
+197.412 nameplate4 (hidden amount): tick of Shadow Word: Pain
+197.579 nameplate2 (hidden amount): no line of yours with it
+197.579 nameplate2 (hidden amount): no line of yours with it
+197.579 nameplate3 (hidden amount): no line of yours with it
+197.579 nameplate3 (hidden amount): no line of yours with it
+198.962 nameplate4 (hidden amount): tick of Mind Flay
+199.198 nameplate3 (hidden amount): no line of yours with it
+199.915 nameplate4 (hidden amount): tick of Mind Flay
+199.948 nameplate2 (hidden amount): no line of yours with it
+200.132 nameplate3 (hidden amount): no line of yours with it
+200.198 nameplate3 (hidden amount): no line of yours with it
+200.482 nameplate4 (hidden amount): tick of Shadow Word: Pain
+200.698 nameplate3 (hidden amount): no line of yours with it
+200.698 nameplate3 (hidden amount): no line of yours with it
+200.948 nameplate4 (hidden amount): tick of Mind Flay
+201.132 nameplate2 (hidden amount): no line of yours with it
+201.348 nameplate3 (hidden amount): no line of yours with it
+201.915 nameplate4 (hidden amount): tick of Mind Flay
+202.782 nameplate3 (hidden amount): no line of yours with it
+202.782 nameplate3 (hidden amount): no line of yours with it
+203.215 nameplate3 (hidden amount): no line of yours with it
+203.215 nameplate2 (hidden amount): no line of yours with it
+203.465 nameplate4 (hidden amount): tick of Shadow Word: Pain
+205.165 nameplate2 (hidden amount): no line of yours with it
+205.598 nameplate3 (hidden amount): no line of yours with it
+206.581 nameplate3 (hidden amount): no line of yours with it
+207.232 nameplate4 (hidden amount): tick of Mind Flay
+207.232 nameplate3 (hidden amount): shown
+207.232 nameplate4 (hidden amount): waiting: its line may come late
+207.281 nameplate4 (hidden amount): tick of Mind Flay
+207.232 nameplate4 (hidden amount): no line of yours with it
+207.931 nameplate4 (hidden amount): tick of Mind Flay
+207.931 nameplate3 (hidden amount): shown
+207.931 player heal: no cast of yours with it
+208.365 nameplate2 (hidden amount): no line of yours with it
+208.915 nameplate3 (hidden amount): shown
+209.898 nameplate1 (hidden amount): no line of yours with it
+210.048 nameplate1 (hidden amount): shown
+210.048 nameplate4 (hidden amount): waiting: its line may come late
+210.165 nameplate4 (hidden amount): tick of Mind Flay
+210.165 nameplate1 (hidden amount): shown
+210.165 nameplate1 (hidden amount): no line of yours with it
+210.165 player heal: no cast of yours with it
+210.048 nameplate4 (hidden amount): no line of yours with it
+210.931 nameplate4 (hidden amount): cast of Mind Blast
+210.931 softenemy (hidden amount): cast of Mind Blast
+230.773 nameplate1 (hidden amount): shown
+232.056 nameplate1 (hidden amount): tick of Shadow Word: Pain
+232.439 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+232.439 nameplate1 (hidden amount): shield of Shadowguard
+233.473 nameplate1 (hidden amount): cast of Mind Blast
+233.473 nameplate1 (hidden amount): cast of Mind Blast
+233.473 player heal: no cast of yours with it
+234.856 nameplate1 (hidden amount): tick of Shadow Word: Pain
+235.073 nameplate1 (hidden amount): tick of Mind Flay
+235.923 nameplate1 (hidden amount): tick of Mind Flay
+236.427 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+236.527 nameplate1 (hidden amount): tick of Devouring Plague
+236.527 player heal: no cast of yours with it
+236.944 nameplate1 (hidden amount): tick of Mind Flay
+236.427 nameplate1 (hidden amount): shield of Shadowguard
+237.711 nameplate1 (hidden amount): cast of Shadow Word: Death
+238.061 nameplate1 (hidden amount): tick of Shadow Word: Pain
+238.061 softenemy (hidden amount): shown
+241.971 nameplate2 (hidden amount): shown
+245.898 nameplate1 (hidden amount): tick of Shadow Word: Pain
+247.514 nameplate1 (hidden amount): cast of Mind Blast
+247.650 nameplate1 (hidden amount): cast of Mind Flay
+248.637 nameplate1 (hidden amount): tick of Mind Flay
+248.887 nameplate1 (hidden amount): tick of Shadow Word: Pain
+249.604 nameplate1 (hidden amount): tick of Mind Flay
+250.687 nameplate1 (hidden amount): tick of Mind Flay
+251.887 nameplate1 (hidden amount): tick of Shadow Word: Pain
+252.104 nameplate1 (hidden amount): tick of Mind Flay
+253.104 nameplate1 (hidden amount): tick of Mind Flay
+254.054 nameplate1 (hidden amount): tick of Mind Flay
+254.887 nameplate1 (hidden amount): tick of Shadow Word: Pain
+255.487 nameplate1 (hidden amount): shown
+257.854 nameplate1 (hidden amount): tick of Shadow Word: Pain
+259.870 nameplate1 (hidden amount): shown
+260.953 nameplate1 (hidden amount): tick of Shadow Word: Pain
+273.110 nameplate4 (hidden amount): shown
+276.111 nameplate4 (hidden amount): tick of Shadow Word: Pain
+277.044 nameplate4 (hidden amount): waiting: your seal's, your shield's or your gear's?
+277.044 nameplate4 (hidden amount): shield of Shadowguard
+277.494 nameplate4 (hidden amount): tick of Mind Flay
+277.695 nameplate4 (hidden amount): tick of Devouring Plague
+277.695 player heal: no cast of yours with it
+278.528 nameplate4 (hidden amount): tick of Mind Flay
+279.179 nameplate4 (hidden amount): tick of Shadow Word: Pain
+279.478 nameplate4 (hidden amount): tick of Mind Flay
+280.478 nameplate4 (hidden amount): tick of Devouring Plague
+280.811 nameplate4 (hidden amount): tick of Mind Flay
+280.811 softenemy (hidden amount): shown
+280.811 player heal: no cast of yours with it
+286.254 nameplate3 (hidden amount): no line of yours with it
+288.171 nameplate3 (hidden amount): no line of yours with it
+288.522 nameplate1 (hidden amount): shown
+289.372 nameplate1 (hidden amount): tick of Shadow Word: Pain
+290.272 nameplate3 (hidden amount): no line of yours with it
+290.272 softenemy (hidden amount): no line of yours with it
+290.921 nameplate1 (hidden amount): waiting: your seal's, your shield's or your gear's?
+290.921 nameplate1 (hidden amount): shield of Shadowguard
+292.105 nameplate3 (hidden amount): no line of yours with it
+292.421 nameplate1 (hidden amount): tick of Shadow Word: Pain
+292.555 nameplate3 (hidden amount): tick of Shadow Word: Pain
+293.921 nameplate1 (hidden amount): cast of Mind Blast
+294.089 nameplate3 (hidden amount): no line of yours with it
+294.341 nameplate1 (hidden amount): shown
+295.074 nameplate1 (hidden amount): tick of Mind Flay
+295.374 nameplate1 (hidden amount): tick of Shadow Word: Pain
+295.591 nameplate3 (hidden amount): tick of Shadow Word: Pain
+296.074 nameplate1 (hidden amount): tick of Mind Flay
+296.258 nameplate3 (hidden amount): no line of yours with it
+296.291 nameplate1 (hidden amount): tick of Mind Flay
+298.292 nameplate3 (hidden amount): shown
+298.392 nameplate1 (hidden amount): tick of Shadow Word: Pain
+298.592 nameplate3 (hidden amount): tick of Shadow Word: Pain
+298.976 nameplate1 (hidden amount): waiting: its line may come late
+298.976 nameplate1 (hidden amount): tick of Mind Flay, its line late
+299.560 nameplate1 (hidden amount): no line of yours with it
+300.310 nameplate3 (hidden amount): no line of yours with it
+301.310 nameplate1 (hidden amount): tick of Shadow Word: Pain
+301.527 nameplate3 (hidden amount): tick of Shadow Word: Pain
+302.227 nameplate3 (hidden amount): no line of yours with it
+303.793 nameplate3 (hidden amount): tick of Devouring Plague
+303.793 player heal: no cast of yours with it
+304.227 nameplate3 (hidden amount): no line of yours with it
+304.343 nameplate1 (hidden amount): tick of Shadow Word: Pain
+304.560 nameplate3 (hidden amount): tick of Shadow Word: Pain
+305.528 nameplate3 (hidden amount): cast of Mind Blast
+306.812 nameplate3 (hidden amount): tick of Devouring Plague
+306.812 player heal: no cast of yours with it
+307.212 nameplate3 (hidden amount): cast of Shadow Word: Death
+307.312 nameplate1 (hidden amount): tick of Shadow Word: Pain
+307.595 nameplate3 (hidden amount): tick of Shadow Word: Pain
+310.407 nameplate1 (hidden amount): tick of Shadow Word: Pain
+310.541 nameplate5 (hidden amount): tick of Mind Flay
+310.541 player heal: no cast of yours with it
+311.307 nameplate5 (hidden amount): tick of Mind Flay
+311.824 nameplate5 (hidden amount): tick of Shadow Word: Pain
+312.224 nameplate5 (hidden amount): tick of Mind Flay
+313.224 nameplate5 (hidden amount): tick of Mind Flay
+313.541 nameplate5 (hidden amount): tick of Mind Flay
+313.541 player heal: no cast of yours with it
+314.790 nameplate5 (hidden amount): tick of Shadow Word: Pain
+315.024 nameplate5 (hidden amount): cast of Mind Blast
+316.541 nameplate5 (hidden amount): cast of Mind Flay
+316.541 player heal: no cast of yours with it
+317.608 nameplate5 (hidden amount): tick of Shadow Word: Pain
+317.774 nameplate5 (hidden amount): tick of Mind Flay
+318.624 nameplate5 (hidden amount): tick of Mind Flay
+319.508 nameplate5 (hidden amount): tick of Mind Flay
+319.607 nameplate5 (hidden amount): tick of Mind Flay
+319.508 player heal: no cast of yours with it
+320.757 nameplate5 (hidden amount): tick of Shadow Word: Pain
+320.891 nameplate5 (hidden amount): cast of Mind Flay
+322.557 nameplate5 (hidden amount): tick of Mind Flay
+322.557 player heal: no cast of yours with it
+323.741 nameplate5 (hidden amount): cast of Mind Flay
+324.741 nameplate5 (hidden amount): tick of Mind Flay
+324.874 nameplate1 (hidden amount): shown
+324.874 nameplate5 (hidden amount): tick of Mind Flay
+324.874 softenemy (hidden amount): shown
+324.874 player heal: no cast of yours with it
+333.692 nameplate2 (hidden amount): shown
+337.559 nameplate1 (hidden amount): shown
+339.059 nameplate2 (hidden amount): cast of Hex of Weakness
+339.059 nameplate2 (hidden amount): tick of Shadow Word: Pain
+340.593 nameplate1 (hidden amount): cast of Hex of Weakness
+340.593 nameplate1 (hidden amount): shown
+342.026 nameplate2 (hidden amount): tick of Shadow Word: Pain
+343.543 nameplate1 (hidden amount): shown
+345.059 nameplate2 (hidden amount): tick of Shadow Word: Pain
+345.059 nameplate2 (hidden amount): cast of Mind Blast
+346.514 nameplate1 (hidden amount): shown
+347.047 nameplate3 (hidden amount): cast of Shoot
+347.047 softenemy (hidden amount): shown
+348.080 nameplate2 (hidden amount): tick of Shadow Word: Pain
+349.597 nameplate1 (hidden amount): shown
+351.080 nameplate2 (hidden amount): tick of Shadow Word: Pain
+351.080 softenemy (hidden amount): no line of yours with it
+354.047 target (hidden amount): shown
+401.991 nameplate1 (hidden amount): tick of Shadow Word: Pain
+402.974 nameplate3 (hidden amount): waiting: your seal's, your shield's or your gear's?
+403.191 nameplate1 (hidden amount): tick of Mind Flay
+402.974 nameplate3 (hidden amount): shield of Shadowguard
+403.558 nameplate1 (hidden amount): tick of Devouring Plague
+403.791 nameplate1 (hidden amount): tick of Mind Flay
+403.791 softenemy (hidden amount): no line of yours with it
+403.558 player heal: no cast of yours with it
+405.074 nameplate1 (hidden amount): tick of Shadow Word: Pain
+406.577 nameplate1 (hidden amount): tick of Devouring Plague
+406.577 player heal: no cast of yours with it
+406.995 nameplate3 (hidden amount): waiting: your seal's, your shield's or your gear's?
+406.995 softenemy (hidden amount): waiting: your seal's, your shield's or your gear's?
+406.995 nameplate3 (hidden amount): shield of Shadowguard
+406.995 softenemy (hidden amount): shield of Shadowguard
+407.698 nameplate3 (hidden amount): tick of Shadow Word: Pain
+408.081 nameplate1 (hidden amount): tick of Shadow Word: Pain
+409.098 nameplate1 (hidden amount): tick of Mind Flay
+409.584 nameplate1 (hidden amount): tick of Devouring Plague
+409.584 player heal: no cast of yours with it
+410.184 nameplate1 (hidden amount): tick of Mind Flay
+410.634 nameplate3 (hidden amount): tick of Shadow Word: Pain
+411.051 nameplate3 (hidden amount): shown
+411.051 nameplate1 (hidden amount): tick of Shadow Word: Pain
+411.167 nameplate1 (hidden amount): tick of Mind Flay
+411.384 nameplate1 (hidden amount): tick of Mind Flay
+411.604 nameplate2 (hidden amount): no line of yours with it
+411.604 nameplate2 (hidden amount): no line of yours with it
+411.604 nameplate2 (hidden amount): no line of yours with it
+412.720 nameplate2 (hidden amount): no line of yours with it
+413.353 nameplate2 (hidden amount): shown
+413.353 nameplate3 (hidden amount): waiting: its line may come late
+413.687 nameplate3 (hidden amount): tick of Shadow Word: Pain
+413.703 nameplate2 (hidden amount): no line of yours with it
+413.353 nameplate3 (hidden amount): no line of yours with it
+413.903 nameplate3 (hidden amount): tick of Mind Flay
+414.423 nameplate3 (hidden amount): tick of Mind Flay
+414.423 player heal: no cast of yours with it
+414.690 nameplate3 (hidden amount): cast of Shadow Word: Death
+414.923 nameplate3 (hidden amount): shown
+415.039 nameplate2 (hidden amount): no line of yours with it
+415.389 nameplate2 (hidden amount): no line of yours with it
+416.641 nameplate3 (hidden amount): tick of Shadow Word: Pain
+416.741 nameplate2 (hidden amount): no line of yours with it
+417.108 nameplate2 (hidden amount): no line of yours with it
+417.391 nameplate3 (hidden amount): shown
+417.391 player heal: no cast of yours with it
+417.791 nameplate2 (hidden amount): no line of yours with it
+417.791 nameplate2 (hidden amount): no line of yours with it
+418.407 nameplate3 (hidden amount): cast of Mind Blast
+418.407 nameplate2 (hidden amount): no line of yours with it
+418.897 nameplate2 (hidden amount): no line of yours with it
+419.630 nameplate2 (hidden amount): shown
+419.630 nameplate3 (hidden amount): no line of yours with it
+420.113 nameplate2 (hidden amount): no line of yours with it
+420.380 nameplate3 (hidden amount): shown
+420.580 nameplate2 (hidden amount): no line of yours with it
+420.380 player heal: no cast of yours with it
+421.413 nameplate3 (hidden amount): cast of Hex of Weakness
+421.830 nameplate2 (hidden amount): no line of yours with it
+422.196 nameplate2 (hidden amount): no line of yours with it
+422.430 nameplate2 (hidden amount): no line of yours with it
+422.530 nameplate2 (hidden amount): no line of yours with it
+422.996 nameplate3 (hidden amount): tick of Shadow Word: Pain
+423.447 nameplate3 (hidden amount): shown
+423.547 nameplate2 (hidden amount): shown
+423.547 nameplate2 (hidden amount): no line of yours with it
+423.447 player heal: no cast of yours with it
+423.914 nameplate2 (hidden amount): no line of yours with it
+424.347 nameplate2 (hidden amount): no line of yours with it
+424.481 nameplate3 (hidden amount): shown
+424.481 player heal: no cast of yours with it
+424.747 nameplate2 (hidden amount): no line of yours with it
+424.847 nameplate2 (hidden amount): no line of yours with it
+425.064 nameplate3 (hidden amount): shield of Shadowguard
+425.064 nameplate3 (hidden amount): waiting: your seal's, your shield's or your gear's?
+425.231 nameplate2 (hidden amount): no line of yours with it
+425.864 nameplate2 (hidden amount): no line of yours with it

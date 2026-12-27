@@ -84,7 +84,12 @@ function BT:ShieldsOn(h)
         local shield = self.buffShields[name]
         -- (a readable amount that isn't the one it's known to hit for is something else)
         local known = self.db.shieldAmounts[name]
-        if shield.school == mask and not (h.n and known and h.n ~= known) then list[#list + 1] = shield end
+        -- (Shadowguard's answer comes with a spell's line: not a hit with none, or with a tick's line;
+        -- nor one in the frame of a cast of yours that hurts: Mind Blast's hit, cast as Mind Flay starts)
+        if shield.school == mask and not (h.n and known and h.n ~= known)
+                and not (shield.lined and (not self:DirectLineOnly(h.time) or (h.castsInFrame or 0) > 0)) then
+            list[#list + 1] = shield
+        end
     end
     for _, item in ipairs(self.itemShields or {}) do
         if item.school == mask and not (h.n and item.amount and h.n ~= item.amount) then list[#list + 1] = item end
@@ -113,6 +118,14 @@ end
 function BT:ShieldOn(h)
     local list = self:ShieldsOn(h)
     return list and list[1] or nil
+end
+-- A damage shield of yours whose answer comes with a spell's line (Shadowguard), that this hit can
+-- be: the frame's lines of yours are a spell's and no tick's (their colours, DirectLineOnly)
+function BT:LinedShieldOn(h)
+    for _, s in ipairs(self:ShieldsOn(h) or {}) do
+        if s.lined then return s end
+    end
+    return nil
 end
 -- The first of a hit's shields that this blow hasn't had an answer from yet
 local function Unanswered(shields, answered)
@@ -1457,7 +1470,7 @@ function BT:OnSpellcast(spellId)
     end
     if shields[name] and not self:ShieldNotYours(shields[name]) then
         self.buffShields = self.buffShields or {}
-        self.buffShields[name] = { name = name, id = id, school = shields[name].school }
+        self.buffShields[name] = { name = name, id = id, school = shields[name].school, lined = shields[name].lined }
     end
     self.lastCast = { name = name, at = GetTime(), onFriend = self:HealGoesToTarget() }
     self:NoteVigilCast(id, name)
@@ -1507,7 +1520,8 @@ function BT:ScanShield()
         if type(a) ~= "table" or IsSecret(a.name) then return end
         local name = Str(a.name)
         if name and shields[name] and not self:ShieldNotYours(shields[name]) then
-            found[name] = { name = name, id = Num(a.spellId) or shields[name].id, school = shields[name].school }
+            found[name] = { name = name, id = Num(a.spellId) or shields[name].id, school = shields[name].school,
+                lined = shields[name].lined }
         end
         if name and seals[name] then
             local ends, duration = Num(a.expirationTime), Num(a.duration)
@@ -2806,6 +2820,29 @@ function BT:HealKindLeft(at, kind)
     return f.left[kind] > 0
 end
 
+-- The frames with a spell's line ("direct") or a tick's line of yours, by colour, kept a few seconds
+-- (DirectLineOnly: Shadowguard's answer)
+function BT:NoteSpellLineKind(at, kind)
+    local frames = self.spellLineKinds or {}
+    self.spellLineKinds = frames
+    for t in pairs(frames) do
+        if at - t > HEAL_KINDS_KEPT then frames[t] = nil end
+    end
+    local f = frames[at] or { direct = 0, tick = 0 }
+    frames[at] = f
+    f[kind] = f[kind] + 1
+end
+-- Whether the lines of yours in this frame, by colour, are ticks' and no spell's
+function BT:TickLineOnly(at)
+    local f = self.spellLineKinds and self.spellLineKinds[at]
+    return f ~= nil and f.tick > 0 and f.direct == 0
+end
+-- Whether the lines of yours in this frame, by colour, are a spell's ("direct") and no tick's
+function BT:DirectLineOnly(at)
+    local f = self.spellLineKinds and self.spellLineKinds[at]
+    return f ~= nil and f.direct > 0 and f.tick == 0
+end
+
 function BT:UseHealKind(at, kind)
     local f = self.healKinds and self.healKinds[at]
     if f and f.left[kind] > 0 then f.left[kind] = f.left[kind] - 1 end
@@ -3364,6 +3401,7 @@ function BT:ResolveFrame(seq, first, last)
         elseif h.hit and not h.splash then
             local mask = Num(h.school)
             local what, spell = "hit", nil
+            h.castsInFrame = casts   -- (casts of yours that can hurt or heal: ShieldsOn, Shadowguard)
             -- (what its line's colour says it is, when that's known: KindHints)
             local hint = h.kindHint
             local hintSwing = hint == "swing" or hint == "swingMiss"
@@ -3439,7 +3477,12 @@ function BT:ResolveFrame(seq, first, last)
             local claimed = not h.grouped or h.lineFirst == true
             if not claimed and what == "cast" then
                 h.lineOwner = true   -- (it may take the line reserved for it)
-                self:ClaimHit(h.time, h)   -- (its line, if it has one, is used up)
+                -- (not a miss's, when the frame's lines of yours are only ticks' by colour: a miss has no
+                -- line, and that one is a tick's. GitHub #194: Hex of Weakness resisted, and Shadow Word:
+                -- Pain's tick in its frame lost its line and was dropped)
+                if not (h.kind == "miss" and self:TickLineOnly(h.time)) then
+                    self:ClaimHit(h.time, h)   -- (its line, if it has one, is used up)
+                end
                 claimed = true
             end
             -- A tick of yours the game sends no line for (Rip), right on its beat, before a swing can
@@ -3576,6 +3619,9 @@ function BT:ResolveFrame(seq, first, last)
                 local seal = self:SealFor(h, seq, first, last, i)
                 if seal then what, spell = "seal", seal end
             end
+            -- (a hit with a spell's line and no cast, while your Shadowguard is on: its answer, not the
+            -- tick of the Mind Flay you channel, which comes with a tick's line. GitHub #194)
+            if not spell and self:LinedShieldOn(h) then h.notArea = true end
             if not spell and claimed and not hintSwing and not hintShield then
                 local area = self:AreaFor(h)
                 if area then
@@ -4217,6 +4263,7 @@ function BT:OnCombatLogMessage(message, r, g, b, order)
         if kind == "shot" then self.shotLineAt = GetTime() end   -- (FlightFor: an Auto Shot's hit comes with it)
         if kind == "heal" then self.healLineAt = GetTime() end   -- (GraveHealIn: a heal on Thrill's beat that isn't)
         if kind == "heal" or kind == "hot" then self:NoteHealKind(GetTime(), kind) end
+        if kind == "direct" or kind == "tick" then self:NoteSpellLineKind(GetTime(), kind) end
         if kind == "kill" then self:NoteThrillKill(GetTime(), true) end   -- (Thrill's first heal: ThrillFor)
         if (kind == nil or kind == "hot") and not IsSecret(message) and type(message) == "string" then
             self:NoteLineToken(GetTime(), message)   -- (ThrillEcho)

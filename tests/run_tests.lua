@@ -14744,5 +14744,82 @@ step("the game's own text: mana, and buffs in fights (COMBAT_TEXT_UPDATE)")
     clear()
 end)()
 
+step("Shadowguard's answers, and casts that hurt nothing (GitHub #194)")
+-- tests/real_fight32.txt (GitHub #194, a Troll shadow priest's share, alone): Shadowguard (19312) hurts
+-- whoever hits the priest: a Shadow hit with a spell's line and no cast, just ahead of the blow on him
+-- (or just after it), at most 3 between two casts. They showed with no name, or as Mind Flay's tick while
+-- it was channeled (75.123, 120.768, 186.239). Shadow Word: Pain ticks with their tick lines were named
+-- Hex of Weakness (339.059) and Shadowguard (424.481), casts that hurt nobody.
+;(function()
+    local names, namesBefore = {}, {}
+    for line in read_file(ADDON_DIR .. "/tests/real_fight32.txt"):gmatch("[^\r\n]+") do
+        local id, name = line:match("CAST (%d+) (.+)$")
+        if id then names[tonumber(id)] = name end
+    end
+    for id, name in pairs(names) do
+        namesBefore[id] = rawget(STATE.spellNames, id) or false
+        STATE.spellNames[id] = name
+    end
+    BT.listsMissing, BT.listsRemade, BT.castCanDo = true, nil, nil
+    BT:RemakeSpellLists()
+    freshFight()
+    STATE.class, STATE.race, STATE.group = "PRIEST", "Troll", false
+    -- ("My actions" coloured by kind, as in the share)
+    local mine = Blizzard_CombatLog_Filters.filters[1]
+    local settingsWas, colorsWas = mine.settings, mine.colors
+    local coloring = {}
+    for event, kind in pairs(BT.LINE_KIND_EVENTS) do
+        local c = BT.LINE_KIND_COLORS[kind]
+        coloring[event] = { r = c[1], g = c[2], b = c[3] }
+    end
+    mine.settings = { lineColoring = true, lineColorPriority = 3 }
+    mine.colors = { eventColoring = coloring, highlightedEvents = {} }
+    BT:ReadKindPalette()
+    BT.flying, BT.swings, BT.dots, BT.areaOn, BT.buffShields = nil, nil, nil, nil, nil
+    BT.db.debug, BT.recorded, BT.hiddenSeen = true, {}, true
+    replay("real_fight32.txt")
+    local rec = BT.recorded
+    BT.db.debug, BT.recorded = false, nil
+    local at, counts, offset, wrap, last = {}, {}, nil, 0, nil
+    for _, r in ipairs(rec) do
+        local any = tonumber(r:match("^%s*([%d%.]+)%s") or "")
+        if any then   -- (debug times wrap at 1000)
+            if last and any + 500 < last then wrap = wrap + 1000 end
+            last = any
+        end
+        local c = r:match("^%s*([%d%.]+)%s+CAST 19312")
+        if c and not offset then offset = tonumber(c) + wrap - 64.059 end
+        local t, what = r:match("^%s*([%d%.]+)%s+nameplate%d+ %(hidden amount%): (.+)$")
+        if what and offset then
+            t = ("%.3f"):format(tonumber(t) + wrap - offset)
+            at[t] = at[t] or {}
+            table.insert(at[t], what)
+            counts[what] = (counts[what] or 0) + 1
+        end
+    end
+    local function said(t) return table.concat(at[t] or {}, " / ") end
+    for _, t in ipairs({ "75.123", "120.768", "186.239" }) do
+        assertEq(said(t):find("shield of Shadowguard") ~= nil, true, "Shadowguard's answer at " .. t .. ", not Mind Flay's tick: " .. said(t))
+    end
+    assertEq(said("339.059"), "cast of Hex of Weakness / tick of Shadow Word: Pain",
+        "Hex of Weakness' resist is Hex's, the tick in its frame Shadow Word: Pain's (it keeps its line)")
+    assertEq(said("424.481"):find("Shadowguard") == nil, true, "a tick in Shadowguard's cast frame isn't Shadowguard's: " .. said("424.481"))
+    assertEq(said("290.921"):find("shield of Shadowguard") ~= nil, true, "a spell-lined hit in Hex's frame, a blow on you just after: Shadowguard's: " .. said("290.921"))
+    assertEq(said("421.413"), "cast of Hex of Weakness", "Hex of Weakness' own resist still shows")
+    local answers = counts["shield of Shadowguard"] or 0
+    assertEq(answers >= 16, true, "Shadowguard named for each spell-lined Shadow hit with no cast (17 in the stretch): " .. answers)
+    STATE.race = nil
+    mine.settings, mine.colors = settingsWas, colorsWas
+    BT:ReadKindPalette()
+    BT.spellLineKinds, BT.healKinds = nil, nil
+    for id, name in pairs(namesBefore) do STATE.spellNames[id] = name or nil end
+    BT.listsMissing, BT.listsRemade, BT.castCanDo = true, nil, nil
+    BT:RemakeSpellLists()
+    BT.flying, BT.dots, BT.swings, BT.areaOn, BT.buffShields, BT.recentBlows, BT.sealWait = nil, nil, nil, nil, nil, nil, nil
+    BT.flushing = nil
+    STATE.who = {}
+    clear()
+end)()
+
 assertClean("by the end")
 print("ALL TESTS PASSED")

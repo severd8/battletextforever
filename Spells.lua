@@ -117,6 +117,13 @@ local NEXT_SWING_SPELLS = {
 local SHIELD_SPELLS = {
     { 467, "Thorns", 8 }, { 324, "Lightning Shield", 8 }, { 7294, "Retribution Aura", 2, "PALADIN" },
     { 2947, "Fire Shield", 4 },
+    -- A Troll priest's Shadowguard (Wowhead Forever 19312: when a spell, melee or ranged attack hits
+    -- you, the attacker takes Shadow damage; 3 charges, 10 min). Unlike Thorns its answer comes with
+    -- a line of yours, a spell's ("direct"), and no cast. GitHub #194, a shadow priest's share: 100
+    -- such Shadow hits, each 0-0.42s ahead of a blow on the priest (or just after it), never more than
+    -- 3 between two casts of Shadowguard; shown with no name, or named Mind Flay's tick while it was
+    -- channeled. `lined`: its answer has a spell's line (LinedShieldOn)
+    { 19312, "Shadowguard", 32, lined = true },
 }
 
 -- A paladin's seals: { first rank's ID, English name, school of the damage it adds
@@ -211,6 +218,10 @@ local NO_HIT_SPELLS = {
     -- #182: a Holy and a Shadow hit named Charge. In all the shares Charge's frame held no other hit
     -- of its own: of 340 casts, 2 Misses, an Evade and an Immune, and a Fire hit)
     { 408, "Kidney Shot", misses = "melee" }, { 100, "Charge", misses = "melee" },
+    -- (#194, a Troll shadow priest: Shadow Word: Pain and Devouring Plague ticks, with their tick
+    -- lines, named Hex of Weakness (a curse: less attack power and healing, no damage, Wowhead
+    -- Forever 19285) and Shadowguard (a buff on you: its answers come later, with a blow on you))
+    { 19285, "Hex of Weakness", misses = true }, { 19312, "Shadowguard" },
 }
 -- Casts that only heal: never a hit on anyone (#95: someone's Fire hit named Healing Potion;
 -- #105: a Shadow Word: Pain tick named Greater Heal)
@@ -439,7 +450,7 @@ function BT:SpellLists()
         end
     end
     for _, e in ipairs(SHIELD_SPELLS) do
-        for _, name in ipairs(names(e)) do self.shields[name] = { school = e[3], id = e[1], class = e[4] } end
+        for _, name in ipairs(names(e)) do self.shields[name] = { school = e[3], id = e[1], class = e[4], lined = e.lined } end
     end
     for _, e in ipairs(FLIGHT_SPELLS) do
         for _, name in ipairs(names(e)) do self.flights[name] = { school = e[3], period = e[4] } end
