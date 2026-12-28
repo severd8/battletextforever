@@ -14358,7 +14358,9 @@ step("other players' white hits don't take your lines when you aren't swinging; 
     local none = { [2580] = "Find Minerals", [17] = "Power Word: Shield", [1454] = "Life Tap",
         [6229] = "Shadow Ward", [8075] = "Strength of Earth Totem", [2457] = "Battle Stance",
         [5171] = "Slice and Dice", [1856] = "Vanish", [1309405] = "Veteran Adventurer's Loyal Companion",
-        [408] = "Kidney Shot", [100] = "Charge" }
+        [408] = "Kidney Shot", [100] = "Charge",
+        -- (#197, a shaman: a white hit named Windfury Totem, two Fire hits Earthbind Totem)
+        [8512] = "Windfury Totem", [2484] = "Earthbind Totem" }
     for id, name in pairs(none) do STATE.spellNames[id] = name end
     BT.castCanDo = nil
     for id, name in pairs(none) do
@@ -14723,6 +14725,84 @@ step("the game's own text: mana, and buffs in fights (COMBAT_TEXT_UPDATE)")
     fire("UNIT_POWER_UPDATE", "player", "RAGE")
     Advance(0.5)
     assert(shown("incoming"):find("^%+<secret> Rage.*Shield Slam$"), "once, named: " .. shown("incoming"))
+    clear()
+
+    -- Bloodrage's rage over time (GitHub #196, #156; the share's times, a fight where a block gave
+    -- something too). The type is hidden and so is his rage bar: only the cast says what they were.
+    STATE.spellNames[2687] = "Bloodrage"
+    BT.powerSpells = nil
+    STATE.powerHidden, BT.db.inPowerAll, BT.db.merge = true, false, false
+    BT.OnPowerBar(BT, "RAGE")
+    local function count(what) return select(2, shown("incoming"):gsub(what, "")) end
+    Advance(3)
+    text("PERIODIC_ENERGIZE", Secret(1), Secret("RAGE"))
+    Advance(0.5)
+    assertEq(shown("incoming"), "", "no Bloodrage lately: not known, not shown")
+    local base = GetTime()
+    text("ENERGIZE", Secret(15), Secret("RAGE"))
+    cast(2687)
+    text("ENERGIZE", Secret(1), cp)
+    Advance(0.3)
+    assertEq(count("<secret> Rage.-Bloodrage"), 1, "the cast's own gain once, not the block's: " .. shown("incoming"))
+    local gains, emitWas = {}, rawget(BT, "Emit")
+    BT.Emit = function(self, area, t, color, opts)
+        gains[#gains + 1] = (opts and opts.after or t)
+        return emitWas(self, area, t, color, opts)
+    end
+    for i, after in ipairs({ 0.918, 1.917, 3.233, 4.0, 4.95, 6.0, 7.017, 7.917, 8.95, 9.933 }) do
+        Advance(base + after - GetTime())
+        text("PERIODIC_ENERGIZE", Secret(1), Secret("RAGE"))
+        Advance(0.2)
+        assertEq(#gains, i, "tick " .. i .. " shows")
+        assert(gains[i]:find("^ Rage.*Bloodrage$"), "named: " .. gains[i])
+    end
+    Advance(0.35)
+    text("PERIODIC_ENERGIZE", Secret(1), Secret("RAGE"))
+    Advance(0.5)
+    assertEq(#gains, 10, "ten and no more")
+    BT.Emit = emitWas
+    clear()
+    -- two in one moment: only one is Bloodrage's
+    Advance(60)
+    cast(2687)
+    Advance(1)
+    text("PERIODIC_ENERGIZE", Secret(1), Secret("RAGE"))
+    text("PERIODIC_ENERGIZE", Secret(1), cp)
+    Advance(0.5)
+    assertEq(count("Bloodrage"), 1, "two at once: one is something else's")
+    clear()
+    -- long after it
+    Advance(12)
+    text("PERIODIC_ENERGIZE", Secret(1), Secret("RAGE"))
+    Advance(0.5)
+    assertEq(shown("incoming"), "", "Bloodrage over: not known")
+    -- hidden on the Spells tab: its ticks too
+    BT.db.spellRules = { { name = "Bloodrage", hide = true } }
+    BT.rulesByName = nil
+    BT:ApplySettings()
+    cast(2687)
+    Advance(1)
+    text("PERIODIC_ENERGIZE", Secret(1), Secret("RAGE"))
+    Advance(0.5)
+    assertEq(shown("incoming"), "", "hidden by its Spells tab rule")
+    BT.db.spellRules = {}
+    BT:ApplySettings()
+    -- the bar readable, with every gain on: one line, named
+    STATE.powerHidden, BT.db.inPowerAll = nil, true
+    STATE.rage = 20
+    fire("UNIT_POWER_UPDATE", "player", "RAGE")
+    Advance(20)
+    cast(2687)
+    STATE.rage = 35
+    fire("UNIT_POWER_UPDATE", "player", "RAGE")
+    Advance(1)
+    text("PERIODIC_ENERGIZE", Secret(1), Secret("RAGE"))
+    STATE.rage = 36
+    fire("UNIT_POWER_UPDATE", "player", "RAGE")
+    Advance(0.6)
+    assertEq(#BT.areas.incoming.active, 2, "the cast's 15 and one tick: " .. shown("incoming"))
+    assertEq(count("Bloodrage"), 2, "both named: " .. shown("incoming"))
+    BT.db.inPowerAll, BT.db.merge = false, true
     clear()
 
     -- All of it off again

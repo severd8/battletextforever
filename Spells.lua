@@ -222,6 +222,9 @@ local NO_HIT_SPELLS = {
     -- lines, named Hex of Weakness (a curse: less attack power and healing, no damage, Wowhead
     -- Forever 19285) and Shadowguard (a buff on you: its answers come later, with a blow on you))
     { 19285, "Hex of Weakness", misses = true }, { 19312, "Shadowguard" },
+    -- (#197, a shaman's share: two Fire hits named Earthbind Totem and a white hit Windfury Totem. The
+    -- cast only sets the totem down)
+    { 2484, "Earthbind Totem" }, { 8512, "Windfury Totem" },
 }
 -- Casts that only heal: never a hit on anyone (#95: someone's Fire hit named Healing Potion;
 -- #105: a Shadow Word: Pain tick named Greater Heal)
@@ -234,9 +237,10 @@ local HEAL_ONLY_SPELLS = {
 -- Casts that give you rage or energy at once (GitHub #156: "no Rage gain shown for Bloodrage"). The game
 -- sends no power event for them (no UNIT_COMBAT ENERGIZE in any share, 7 Bloodrage casts among them), so
 -- the rise of your bar just after the cast is theirs (PowerSpellCast, OnPowerBar). Shifting Power's
--- energy is in the author's combat log file (SPELL_ENERGIZE). { first rank's ID, English name, which }
+-- energy is in the author's combat log file (SPELL_ENERGIZE). { first rank's ID, English name, which,
+-- ticks = how many more it gives, one a second (GameText.lua, PowerTickFor) }
 local POWER_SPELLS = {
-    { 2687, "Bloodrage", "RAGE" }, { 100, "Charge", "RAGE" }, { 7676, "Thistle Tea", "ENERGY" },
+    { 2687, "Bloodrage", "RAGE", ticks = 10 }, { 100, "Charge", "RAGE" }, { 7676, "Thistle Tea", "ENERGY" },
     { 1322605, "Shifting Power", "ENERGY" },
 }
 -- Casts that never heal: a heal in their frame is someone else's (#104: a party member's group
@@ -846,14 +850,19 @@ function BT:PowerSpell(name)
     if not name then return false end
     if not self.powerSpells then
         local english = IsEnglish()
-        self.powerSpells = {}
+        self.powerSpells, self.powerTicksOf = {}, {}
         for _, e in ipairs(POWER_SPELLS) do
-            self.powerSpells[e[2]] = e[3]
+            self.powerSpells[e[2]], self.powerTicksOf[e[2]] = e[3], e.ticks
             local own = SpellName(e[1])
-            if own and not english then self.powerSpells[own] = e[3] end
+            if own and not english then self.powerSpells[own], self.powerTicksOf[own] = e[3], e.ticks end
         end
     end
     return self.powerSpells[name] or false
+end
+
+-- How many more times a cast gives it, one a second after it (Bloodrage), or nil
+function BT:PowerTicks(name)
+    return self:PowerSpell(name) and self.powerTicksOf[name] or nil
 end
 
 -- A cast the game made for you as a hit of yours landed (PROC_SPELLS), by its name (English, and the

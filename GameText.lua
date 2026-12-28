@@ -117,12 +117,32 @@ function BT:GainType(kind, at, cast)
     return nil
 end
 
+-- Rage a spell keeps giving after its cast (POWER_SPELLS with `ticks`: Bloodrage, 1 a second for 10s).
+-- A gain over time that is one of them: within its time, no more than it gives, and not two at once. The
+-- game hides the type and, for some players, the rage bar too, so nothing else can say what it was
+-- (GitHub #196, a warrior's share: 5 casts, 10 gains over time after each, 0.78 to 1.32s apart, none
+-- at any other time; all 50 were "type unknown, not shown").
+local TICK_LATE, TICK_APART = 0.6, 0.5
+function BT:NotePowerTicks(id, name)
+    local ticks = self:PowerTicks(name)
+    if ticks then self.powerTicks = { id = id, name = name, at = GetTime(), left = ticks, most = ticks } end
+end
+
+function BT:PowerTickFor(at)
+    local from = self.powerTicks
+    if not from or from.left <= 0 or at - (from.last or from.at) < TICK_APART
+            or at - from.at > from.most + TICK_LATE then return nil end
+    from.left, from.last = from.left - 1, at
+    return from
+end
+
 function BT:ThrillGain(at) return self.thrillHeal ~= nil and self.thrillHeal.at == at end
 
 function BT:GameTextGain(kind, amount)
     local at = GetTime()
     if self:LogCovers("power") then return end
     if self:HasShieldSpec() then self.energizeAt = at end   -- (its block then leaves the line to this one)
+    local tickOf = kind == "PERIODIC_ENERGIZE" and self:PowerTickFor(at) or nil
     -- (the cast's own event comes just after the gain's, in the same frame)
     local function show(last)
         if self.combatEnergizeAt == at or not self:WantsMana() then return end   -- (UNIT_COMBAT showed it)
@@ -132,15 +152,20 @@ function BT:GameTextGain(kind, amount)
         -- (Bloodrage and the like: from the bar when it can be read. The game hides it for some
         -- players, the author's druid's Shifting Power: then this is all there is)
         local own = cast and self:PowerSpell(cast.name)
+        -- (one gain a cast: a second in its frame is something else's. GitHub #196: a block's, with
+        -- Bloodrage, showed as Bloodrage again)
+        if own and cast.gained then cast, own = nil, nil end
+        if own then cast.gained = true end
         if own and self:BarRead(own) then return end
         local power, rise
         if own then power = own else power, rise = self:GainType(kind, at, cast) end
+        if tickOf then power, cast = self:PowerSpell(tickOf.name), tickOf end
         -- (over time: a heal with it may still get its name)
-        if kind == "PERIODIC_ENERGIZE" and not rise and not last then
+        if kind == "PERIODIC_ENERGIZE" and not tickOf and not rise and not last then
             C_Timer.After(HEAL_NAMED - GAIN_WAIT, function() show(true) end)
             return
         end
-        if kind == "PERIODIC_ENERGIZE" and self:ThrillGain(at) then cast = self.thrillHeal end
+        if kind == "PERIODIC_ENERGIZE" and not tickOf and self:ThrillGain(at) then cast = self.thrillHeal end
         if self.db.debug then self:Record("  gain: " .. (power or "type unknown, not shown") .. " " .. tostring(cast and cast.name), at) end
         if not power then return end
         if rise then

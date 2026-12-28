@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.71.3
+
+- **Fixed: Bloodrage now shows all of its rage.** You saw the rage it gives at once, but not the rage it keeps giving over the next 10 seconds. Now each of those shows too, as "+1 Rage Bloodrage". You need "Power gains" and "Mana and rage from spells" on (Incoming tab). (GitHub #156, #196)
+- **Fixed: another gain no longer shows as a second Bloodrage.** If something else gave you a point at the very moment you used Bloodrage (a block, for example), it showed as Bloodrage too.
+- **Fixed: Windfury Totem and Earthbind Totem no longer name a hit.** A hit that landed just as a shaman dropped one of them was named after the totem, which does no damage. (GitHub #197)
+
+Thanks to everyone who shared their data!
+
 ## 1.71.2
 
 - **Fixed: a Troll priest's Shadowguard now shows its name.** When someone hit you, Shadowguard's Shadow damage on them showed as a plain number with no name, or was called a Mind Flay tick while you channeled Mind Flay. Now it shows as "Shadowguard". (GitHub #194)

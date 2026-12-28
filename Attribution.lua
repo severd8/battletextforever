@@ -1417,6 +1417,7 @@ function BT:OnSpellcast(spellId)
     self:NoteAction(GetTime())
     if self:IsLifeTap(id, name) then self:LifeTapCast(id, name) end
     if self:PowerSpell(name) then self:PowerSpellCast(id, name) end
+    self:NotePowerTicks(id, name)
     if not name then return end
     self:NoteFrenzied(id, name)
     self:NoteChannelHeal(id, name)
