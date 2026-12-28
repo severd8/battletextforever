@@ -13992,6 +13992,102 @@ step("Siphon Life's heal on you is named (GitHub #190: a warlock's share)")
     clear()
 end)()
 
+step("Dots on a mob with no GUID keep their names after you switch target (GitHub #190)")
+-- GitHub #190 (a warlock in Zul'Farrak with the game's combat log file): the game hid every mob's GUID,
+-- so a mob was known only as "target". Once he switched target, every tick of his on the old mob (118
+-- of them) showed with no name; the file said each was his Bane of Agony, Corruption or Siphon Life.
+-- Also there: a Siphon Life heal whose frame had only the tick's line (no hit for the mob), and Death
+-- Coil (its hit named a Wrack tick, its heal Siphon Life).
+;(function()
+    freshFight()
+    STATE.class = "WARLOCK"
+    STATE.group = true
+    STATE.who.target, STATE.who.nameplate1 = "mobA", "mobA"
+    STATE.unit.mobA = { enemy = true, target = "me" }
+    STATE.unit.mobB = { enemy = true, target = "me" }
+    STATE.spellNames[172], STATE.spellNames[18265], STATE.spellNames[6789] = "Corruption", "Siphon Life", "Death Coil"
+    BT:RemakeSpellLists()
+    BT.siphonAt, BT.shadowHits, BT.coilHitAt, BT.dots = nil, nil, nil, nil
+    local mine = Blizzard_CombatLog_Filters.filters[1]
+    local settingsWas, colorsWas = mine.settings, mine.colors
+    local coloring = {}
+    for event, kind in pairs(BT.LINE_KIND_EVENTS) do
+        local c = BT.LINE_KIND_COLORS[kind]
+        coloring[event] = { r = c[1], g = c[2], b = c[3] }
+    end
+    mine.settings = { lineColoring = true, lineColorPriority = 3 }
+    mine.colors = { eventColoring = coloring, highlightedEvents = {} }
+    BT:ReadKindPalette()
+    local n = 700
+    local function line(kind)
+        local c = BT.LINE_KIND_COLORS[kind]
+        n = n + 1
+        return log("|Ky" .. n .. "|k", nil, c[1], c[2], c[3])
+    end
+    BT.db.debug = true
+    local function said(from)
+        local t = {}
+        for i = from + 1, #BT.recorded do t[#t + 1] = BT.recorded[i] end
+        return table.concat(t, " / ")
+    end
+    BT.recorded = {}
+    Advance(1)
+    fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-co", 172)
+    Advance(0.5)
+    -- you switch to another mob; the first one is now only nameplate1
+    STATE.who.target = "mobB"
+    fire("PLAYER_TARGET_CHANGED")
+    Advance(2.5)
+    local from = #BT.recorded
+    fire("UNIT_COMBAT", "nameplate1", "WOUND", "", Secret(40), 32)
+    line("tick")
+    Advance(0.5)
+    local got = said(from)
+    assert(got:find("nameplate1 (hidden amount): tick of Corruption", 1, true), "its tick is named: " .. got)
+    -- nor one 0.12s off its beat (another mob's Shadow hit: a tick keeps to its beat closely)
+    Advance(2.62)
+    from = #BT.recorded
+    fire("UNIT_COMBAT", "nameplate1", "WOUND", "", Secret(40), 32)
+    line("tick")
+    Advance(0.5)
+    assert(not said(from):find("tick of Corruption", 1, true), "0.12s off: not its tick: " .. said(from))
+    -- a Shadow hit there off its beat isn't its tick
+    Advance(0.8)
+    from = #BT.recorded
+    fire("UNIT_COMBAT", "nameplate1", "WOUND", "", Secret(40), 32)
+    line("tick")
+    Advance(0.5)
+    assert(not said(from):find("tick of Corruption", 1, true), "off its beat: not its tick: " .. said(from))
+    -- Siphon Life's heal with only its tick's line in the frame (no hit for the mob came)
+    fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-sl", 18265)
+    Advance(3)
+    from = #BT.recorded
+    line("tick")
+    fire("UNIT_COMBAT", "player", "HEAL", "", Secret(20), 1)
+    line("heal")
+    Advance(0.5)
+    assert(said(from):find("player heal: named Siphon Life", 1, true), "a tick line only: Siphon Life's heal: " .. said(from))
+    -- Death Coil: its hit lands a moment after the cast, and its heal on you with it
+    Advance(1)
+    from = #BT.recorded
+    fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-dc", 6789)
+    Advance(0.16)
+    line("direct")
+    fire("UNIT_COMBAT", "target", "WOUND", "", Secret(300), 32)
+    fire("UNIT_COMBAT", "player", "HEAL", "", Secret(300), 1)
+    line("heal")
+    Advance(0.5)
+    got = said(from)
+    assert(got:find("target (hidden amount): cast of Death Coil", 1, true), "Death Coil's hit named: " .. got)
+    assert(got:find("player heal: named Death Coil", 1, true), "and its heal: " .. got)
+    BT.db.debug, BT.recorded = false, nil
+    mine.settings, mine.colors = settingsWas, colorsWas
+    BT:ReadKindPalette()
+    STATE.group, BT.siphonAt, BT.shadowHits, BT.coilHitAt, BT.dots = false, nil, nil, nil, nil
+    STATE.who = {}
+    clear()
+end)()
+
 step("Frenzied Regeneration's heals on you (the author's bear, a real fight)")
 -- tests/real_fight27.txt (1.65.3, the author's bear alone, /btf debug, "My actions" coloured by kind).
 -- The game's own combat log file of that fight: Frenzied Regeneration cast at 745.992, then nine heals

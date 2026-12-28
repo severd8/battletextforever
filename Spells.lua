@@ -294,6 +294,10 @@ local SEAL_TIME = 30   -- how long a seal lasts, in seconds, until a reading of 
 local FLIGHT_SPELLS = {
     { 133, "Fireball", 4, 2 }, { 11366, "Pyroblast", 4, 3 }, { 116, "Frostbolt", 16 },
     { 686, "Shadow Bolt", 32 }, { 6353, "Soul Fire", 4 },
+    -- Death Coil (warlock, 6789; every rank shares the name): a Shadow bolt that also heals you as it lands
+    -- (GitHub #190: cast, then its hit 0.16s later with a direct line, named a Wrack tick, and its heal
+    -- on you named Siphon Life; the game's combat log file: SPELL_DAMAGE and SPELL_HEAL Death Coil)
+    { 6789, "Death Coil", 32 },
     { 5176, "Wrath", 8 }, { 2912, "Starfire", 64 },
     { 403, "Lightning Bolt", 8 }, { 421, "Chain Lightning", 8 },
     { 24275, "Hammer of Wrath", 2 }, { 3044, "Arcane Shot", 64 },
@@ -692,9 +696,23 @@ function BT:NoteShadowHit(at)
     end
     frames[at] = true
 end
+-- Death Coil's heal on you: in the frame its hit was named (FLIGHT_SPELLS), with a heal line of yours
+local COIL = { 6789, "Death Coil" }
+function BT:NoteCoilHit(spell, at)
+    if spell and (spell.name == COIL[2] or spell.name == SpellName(COIL[1])) then self.coilHitAt = at end
+end
+function BT:CoilFor(at)
+    if not at or self.coilHitAt ~= at then return nil end
+    local f = self.healKinds and self.healKinds[at]
+    if not (f and f.heal > 0) then return nil end
+    self.coilHitAt = nil
+    return { id = COIL[1], name = SpellName(COIL[1]) or COIL[2] }
+end
 function BT:SiphonFor(at)
     if not (at and self.siphonAt and at >= self.siphonAt and at - self.siphonAt <= SIPHON_LASTS) then return nil end
-    if not (self.shadowHits and self.shadowHits[at]) then return nil end
+    -- (or a tick's line in it, when the game sent no hit for the mob: no unit for it, #190's file had 19)
+    local lines = self.spellLineKinds and self.spellLineKinds[at]
+    if not (self.shadowHits and self.shadowHits[at]) and not (lines and lines.tick > 0) then return nil end
     local f = self.healKinds and self.healKinds[at]
     if not (f and f.heal > 0) then return nil end
     return { id = SIPHON[1], name = SpellName(SIPHON[1]) or SIPHON[2] }

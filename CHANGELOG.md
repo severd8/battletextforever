@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.73.2
+
+- **Fixed: your DoT ticks keep their names after you switch target.** In some dungeons the game hides which mob is which. There, once you moved to a new target, every tick of your Corruption, Bane of Agony or Siphon Life on the mob you'd left showed with no name. They're named again. (GitHub #190)
+- **Fixed: more Siphon Life heals named.** A Siphon Life heal on you still had no name when the game sent its tick without the hit on the mob. (GitHub #190)
+- **Fixed: Death Coil is named.** Its hit showed as a Wrack tick and its heal on you as Siphon Life. (GitHub #190)
+
+Thanks to everyone who shared their data, and for the combat log!
+
 ## 1.73.1
 
 - **Fixed: long labels in other languages no longer run into each other.** In the options window, a label too long for its place (a switch's name, a slider's name, or the name before a list) now wraps onto a second line, and everything under it moves down to make room. If a page then needs more space, the window gets a little taller. In English nothing changes. (GitHub #203)

@@ -2043,6 +2043,9 @@ function BT:ForgetOldDots()
     self:ForgetOldThrows()
 end
 
+-- (a tick on a mob that may be any of those keeps to its beat closely: in the #190 file, 95% of the
+-- ticks came within 0.015s of their beat; looser, another mob's dot took the tick)
+local LOST_SLACK = 0.08
 -- The damage-over-time spell of yours whose tick this hit is: one you cast on
 -- that unit, on its beat now (so many periods after the cast, or after its last tick), of
 -- the hit's school. It ticks once a beat: a hit just after its tick isn't another one
@@ -2050,10 +2053,42 @@ end
 -- spell of yours landing, a dot that has ticked must be closer to its beat (TICK_CLOSE).
 function BT:TickFor(h, close, noLineOnly)
     local dots = h.key and self.dots and self.dots[h.key]
-    if not dots or (h.kind ~= "damage" and h.kind ~= "heal") then return nil end
+    -- (a mob with no GUID that isn't your target: your dots on the mobs you've switched away from)
+    local found = dots and (h.kind == "damage" or h.kind == "heal")
+        and self:TickIn(dots, h, close, noLineOnly, self:Wracking(h.key, h.time))
+    if found then return found end
+    -- (and your target with no GUID: maybe one you'd switched away from and back to)
+    if (not h.key or h.key == "target") and self.dots and (h.kind == "damage" or h.kind == "heal") then
+        local best, bestOff
+        for key, list in pairs(self.dots) do
+            if type(key) == "string" and key:find("^lost:") then
+                local dot, off = self:TickIn(list, h, close, noLineOnly, false, LOST_SLACK)
+                if dot and (not best or off < bestOff) then best, bestOff = dot, off end
+            end
+        end
+        return best
+    end
+    return nil
+end
+
+-- Mobs with no GUID (the game hides them on restricted maps, GitHub #190: Zul'Farrak) are known only
+-- as "target". When you switch target, your dots on the old one are kept under a key of their own
+-- ("lost:<n>"), and a hit on a mob with no GUID that isn't your target can be their tick (TickFor),
+-- by the beat. Before, every tick on a dotted mob you'd switched away from showed with no name: in
+-- the #190 share 118 of 118, and the game's combat log file said each one was your Bane of Agony,
+-- Corruption or Siphon Life.
+function BT:TargetDotsLost()
+    local list = self.dots and self.dots.target
+    if not list then return end
+    self.lostDots = (self.lostDots or 0) + 1
+    self.dots["lost:" .. self.lostDots] = list
+    self.dots.target = nil
+end
+
+-- The dot in this list whose tick the hit is, and how far off its beat (TickFor)
+function BT:TickIn(dots, h, close, noLineOnly, wracking, most)
     local mask = Num(h.school)
     local best, bestOff
-    local wracking = self:Wracking(h.key, h.time)
     for name, dot in pairs(dots) do
         if h.time - dot.at > DOT_TIME then
             dots[name] = nil
@@ -2068,6 +2103,7 @@ function BT:TickFor(h, close, noLineOnly)
             local beats = math.floor(since / period + 0.5)
             local off = math.abs(since - beats * period)
             local slack = (close and dot.last) and TICK_CLOSE or TICK_SLACK
+            if most and slack > most then slack = most end
             -- (before its first tick, one that flies ticks late by however long it took to land)
             if dot.flies and not dot.last and since >= period then
                 local late = since - math.floor(since / period) * period
@@ -2080,7 +2116,7 @@ function BT:TickFor(h, close, noLineOnly)
             end
         end
     end
-    return best
+    return best, bestOff
 end
 
 -- A heal on the beat of your heal over time there and of your heal on the whole group (Wild Growth)
@@ -3739,6 +3775,7 @@ function BT:ResolveFrame(seq, first, last)
                     if not spell then self:NoteUnnamed(h) end
                     self:NoteFought(h.key, h.time)
                     if Num(h.school) == 32 then self:NoteShadowHit(h.time) end   -- (Siphon Life heals you in its frame)
+                    self:NoteCoilHit(spell, h.time)   -- (Death Coil heals you as it lands)
                 end
                 -- A weapon blow of yours: its "Chance on hit" may follow (ProcFor), and your
                 -- seal's hit may be waiting for it (WaitForSwing)
