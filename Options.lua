@@ -350,6 +350,9 @@ local function BuildGeneral(p, refs)
         L["If BattleText couldn't start by itself, a line in chat after your first fight says to click Start BattleText."])
     Setting(card, L["Login message"], 12, -134, "loginMessage",
         L["\"BattleText Forever loaded. Type /btf for options.\" in chat when you log in or /reload."])
+    Setting(card, L["Grid while moving"], COL2, -134, "layoutGrid",
+        L["While the text areas are unlocked, a faint grid covers the screen to line the boxes up, with the screen's "
+        .. "middle in gold. A picked box also shows its X and Y under it: type a number and press Enter."])
     Setting(card, L["Ask me to share data"], COL2, -108, "shareReminder",
         L["At most once a week, after a fight, a line in chat asks you to send your recorded combat lines "
         .. "with /btf share. They help name spells right for your class."])
@@ -556,6 +559,10 @@ local function BuildOutgoing(p)
     Setting(card, L["Show hit notes"], 12, -134, "outNotes",
         L["A grey note after your hits that glanced or were partly blocked, absorbed or resisted (\"(glancing)\", "
         .. "\"(blocked)\"). Off: just the number. Hits on you keep theirs (Incoming tab)."], damage)
+    Setting(card, L["Auto attack icons"], COL2, -134, "outSwingIcons",
+        L["Your weapon's icon beside your white swings and their misses. Off: they show with no icon, and your "
+        .. "spells and abilities keep theirs."], function() return BT.db.outIcons and BT.db.outSwings
+            and (BT.db.outDamage or BT.db.outMisses) end)
     Slider(card, L["Hide hits below"], 12, -168, "minDamage", { step = 5, zero = L["Off"], enabledIf = damage,
         tip = L["Your hits (and your pet's) for less than this aren't shown. A hit whose number the game hides "
             .. "always shows, unless it's gear that always does the same (Cursed Murloc Eye's 2 Shadow)."] })

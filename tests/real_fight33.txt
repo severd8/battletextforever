@@ -1,0 +1,195 @@
+   0.100  NOTE a Gnome rogue's share (GitHub #200, 1.71.3, alone): Blade Flurry's blows on a second mob
+   0.100  NOTE swings recorded
+   1.000  CAST 63644 Activate Secondary Spec
+   3.419  SWING 1
+   3.419  hidden  |Ky1206|k color 0.851 0.851 0.851 (swing)
+   3.530  SWING 0
+   3.530  hidden  |Ky1207|k color 0.851 0.851 0.851 (swing)
+   3.786  UNIT_COMBAT player PARRY  (hidden amount) school 1
+   3.786  UNIT_COMBAT targettarget PARRY  (hidden amount) school 1: not an enemy
+   4.286  UNIT_COMBAT nameplate4 WOUND  (hidden amount) school 1: same hit, under another name
+   4.286  UNIT_COMBAT target WOUND  (hidden amount) school 1
+   4.286    target (hidden amount): auto attacks are turned off
+   4.691  UNIT_COMBAT nameplate4 WOUND CRITICAL (hidden amount) school 1: same hit, under another name
+   4.691  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1
+   4.691    target (hidden amount): auto attacks are turned off
+   4.852  SENT 13877 to ? (no name match, mouse not on a friend, target not a friend)
+   4.852  CAST 13877 Blade Flurry
+   4.977  SWING 1
+   4.977  hidden  |Ky1208|k color 0.851 0.851 0.851 (swing)
+   5.007  hidden  |Ky1209|k color 1.000 0.851 0.251 (direct)
+   5.007  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+   5.007    nameplate3 (hidden amount): auto attacks are turned off
+   5.247  UNIT_COMBAT player MISS  (hidden amount) school 1
+   5.247  UNIT_COMBAT targettarget MISS  (hidden amount) school 1: not an enemy
+   5.262  UNIT_COMBAT nameplate4 WOUND  (hidden amount) school 1: same hit, under another name
+   5.262  UNIT_COMBAT target WOUND  (hidden amount) school 1
+   5.262    target (hidden amount): auto attacks are turned off
+   5.797  UNIT_COMBAT player WOUND  (hidden amount) school 1
+   5.797  UNIT_COMBAT targettarget WOUND  (hidden amount) school 1: not an enemy
+   5.857  SWING 0
+   5.857  hidden  |Ky1210|k color 0.851 0.851 0.851 (swing)
+   5.857  CAST 1305398 Shadow Bolt
+   5.857  SWING 0
+   5.857  hidden  |Ky1211|k color 0.851 0.851 0.851 (swing)
+   5.885  hidden  |Ky1212|k color 1.000 0.851 0.251 (direct)
+   5.885  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+   5.885    nameplate3 (hidden amount): auto attacks are turned off
+   5.896  hidden  |Ky1213|k color 1.000 0.851 0.251 (direct)
+   5.896  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+   5.896    nameplate3 (hidden amount): auto attacks are turned off
+   5.991  hidden  |Ky1214|k color 1.000 0.851 0.251 (direct)
+   5.991  UNIT_COMBAT nameplate4 WOUND CRITICAL (hidden amount) school 32: same hit, under another name
+   5.991  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 32
+   5.991    target (hidden amount): hidden on the Spells tab (Shadow Bolt)
+   6.270  SWING 1
+   6.270  hidden  |Ky1215|k color 0.851 0.851 0.851 (swing)
+   6.305  hidden  |Ky1216|k color 1.000 0.851 0.251 (direct)
+   6.305  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+   6.305    nameplate3 (hidden amount): auto attacks are turned off
+   6.560  UNIT_COMBAT nameplate4 WOUND  (hidden amount) school 8: same hit, under another name
+   6.560  UNIT_COMBAT target WOUND  (hidden amount) school 8
+   6.560  hidden  |Ky1217|k color 0.749 0.549 1.000 (tick)
+   6.560    target (hidden amount): hidden on the Spells tab (Deadly Poison)
+   6.577  UNIT_COMBAT nameplate4 WOUND  (hidden amount) school 1: same hit, under another name
+   6.577  UNIT_COMBAT target WOUND  (hidden amount) school 1
+   6.577    target (hidden amount): auto attacks are turned off
+   6.592  SENT 11294 to ? (names hidden, mouse not on a friend, target not a friend) [sent hidden]
+   6.592  CAST 11294 Sinister Strike
+   6.592  hidden  |Ky1218|k color 1.000 0.851 0.251 (direct)
+   6.592  UNIT_COMBAT nameplate4 WOUND  (hidden amount) school 1: same hit, under another name
+   6.592  UNIT_COMBAT target WOUND  (hidden amount) school 1
+   6.592    target (hidden amount): cast of Sinister Strike
+   6.621  hidden  |Ky1219|k color 1.000 0.851 0.251 (direct)
+   6.621  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+   6.621    nameplate3 (hidden amount): auto attacks are turned off
+   7.252  UNIT_COMBAT player DODGE  (hidden amount) school 1
+   7.297  UNIT_COMBAT nameplate4 WOUND  (hidden amount) school 1: same hit, under another name
+   7.297  UNIT_COMBAT target WOUND  (hidden amount) school 1
+   7.297    target (hidden amount): auto attacks are turned off
+   7.577  SWING 1
+   7.577  hidden  |Ky1220|k color 0.851 0.851 0.851 (swing)
+   7.577  hidden  |Ky1221|k color 1.000 1.000 1.000 (kill)
+   7.582  UNIT_COMBAT nameplate4 WOUND  (hidden amount) school 1: same hit, under another name
+   7.582  UNIT_COMBAT target WOUND  (hidden amount) school 1
+   7.582    target (hidden amount): auto attacks are turned off
+   7.611  UNIT_COMBAT nameplate4 WOUND  (hidden amount) school 1: not your fight, unless a hit of yours lands with it
+   7.611    DEATH nameplate4 [dead yes, hit by you never]
+   7.611  hidden  |Ky1222|k color 1.000 0.851 0.251 (direct)
+   7.611  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+   7.611    nameplate3 (hidden amount): auto attacks are turned off
+   7.611    nameplate4 (hidden amount): not your fight
+   8.840  SENT 11294 to ? (names hidden, mouse not on a friend, target not a friend) [sent hidden]
+   9.025  SENT 11294 to ? (names hidden, mouse not on a friend, target not a friend) [sent hidden]
+   9.212  SENT 11294 to ? (names hidden, mouse not on a friend, target not a friend) [sent hidden]
+   9.243  UNIT_COMBAT player MISS  (hidden amount) school 1
+   9.243  UNIT_COMBAT targettarget MISS  (hidden amount) school 1: not an enemy
+   9.378  SENT 11294 to ? (names hidden, mouse not on a friend, target not a friend) [sent hidden]
+   9.378  CAST 11294 Sinister Strike
+   9.378  UNIT_COMBAT player HEAL  (hidden amount) school 1
+   9.378  UNIT_COMBAT targettarget HEAL  (hidden amount) school 1: same hit, under another name
+   9.378  hidden  |Ky1223|k color 0.302 1.000 0.400 (heal)
+   9.378  hidden  |Ky1224|k color 1.000 0.851 0.251 (direct)
+   9.378  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1: same hit, under another name
+   9.378  UNIT_COMBAT target WOUND  (hidden amount) school 1
+   9.378    target (hidden amount): cast of Sinister Strike
+   9.378    player heal: no cast of yours with it
+   9.856  SWING 0
+   9.856  hidden  |Ky1225|k color 0.851 0.851 0.851 (swing)
+  10.001  SWING 1
+  10.001  hidden  |Ky1226|k color 0.851 0.851 0.851 (swing)
+  10.578  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1: same hit, under another name
+  10.578  UNIT_COMBAT target WOUND  (hidden amount) school 1
+  10.578    target (hidden amount): auto attacks are turned off
+  10.864  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1: same hit, under another name
+  10.864  UNIT_COMBAT target WOUND  (hidden amount) school 1
+  10.864    target (hidden amount): auto attacks are turned off
+  11.309  CAST 1309191 Riftbite
+  11.309  UNIT_COMBAT player HEAL  (hidden amount) school 1
+  11.309  hidden  |Ky1227|k color 0.302 1.000 0.400 (heal)
+  11.309  SWING 1
+  11.309  hidden  |Ky1228|k color 0.851 0.851 0.851 (swing)
+  11.309  hidden  |Ky1229|k color 1.000 1.000 1.000 (kill)
+  11.309    player heal: no cast of yours with it
+  11.594  UNIT_COMBAT nameplate3 WOUND CRITICAL (hidden amount) school 1: not your fight, unless a hit of yours lands with it
+  11.594    DEATH nameplate3 [dead yes, hit by you never]
+  11.594    nameplate3 (hidden amount): not your fight
+  12.872  SENT 11305 to ? (no name match, mouse not on a friend, target not a friend)
+  12.872  CAST 11305 Sprint
+  14.308  SWING 0
+  14.308  hidden  |Ky1230|k color 0.851 0.851 0.851 (swing)
+  14.643  UNIT_COMBAT nameplate2 WOUND CRITICAL (hidden amount) school 1: same hit, under another name
+  14.643  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1
+  14.643    target (hidden amount): auto attacks are turned off
+  14.838  UNIT_COMBAT player DODGE  (hidden amount) school 1
+  14.838  UNIT_COMBAT targettarget DODGE  (hidden amount) school 1: not an enemy
+  15.980  UNIT_COMBAT player HEAL  (hidden amount) school 1
+  15.980  UNIT_COMBAT targettarget HEAL  (hidden amount) school 1: same hit, under another name
+  15.980  hidden  |Ky1231|k color 0.302 1.000 0.400 (heal)
+  15.980  SWING 1
+  15.980  hidden  |Ky1232|k color 0.851 0.851 0.851 (swing)
+  16.127  UNIT_COMBAT player DODGE  (hidden amount) school 1
+  16.127  UNIT_COMBAT targettarget DODGE  (hidden amount) school 1: not an enemy
+  15.980    player heal: no cast of yours with it
+  16.267  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1: same hit, under another name
+  16.267  UNIT_COMBAT target WOUND  (hidden amount) school 1
+  16.267    target (hidden amount): auto attacks are turned off
+  16.412  SWING 0
+  16.412  hidden  |Ky1233|k color 0.851 0.851 0.851 (swing)
+  16.442  hidden  |Ky1234|k color 1.000 0.851 0.251 (direct)
+  16.442  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+  16.442    nameplate1 (hidden amount): auto attacks are turned off
+  16.637  SENT 11294 to ? (names hidden, mouse not on a friend, target not a friend) [sent hidden]
+  16.637  CAST 11294 Sinister Strike
+  16.637  hidden  |Ky1235|k color 1.000 0.851 0.251 (direct)
+  16.637  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1: same hit, under another name
+  16.637  UNIT_COMBAT target WOUND  (hidden amount) school 1
+  16.637    target (hidden amount): cast of Sinister Strike
+  16.671  hidden  |Ky1236|k color 1.000 0.851 0.251 (direct)
+  16.671  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+  16.671    nameplate1 (hidden amount): auto attacks are turned off
+  16.711  UNIT_COMBAT player DODGE  (hidden amount) school 1
+  16.711  UNIT_COMBAT targettarget DODGE  (hidden amount) school 1: not an enemy
+  17.152  UNIT_COMBAT nameplate3 WOUND CRITICAL (hidden amount) school 1: same hit, under another name
+  17.152  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1
+  17.152    target (hidden amount): auto attacks are turned off
+  17.297  SWING 1
+  17.297  hidden  |Ky1237|k color 0.851 0.851 0.851 (swing)
+  17.327  hidden  |Ky1238|k color 1.000 0.851 0.251 (direct)
+  17.327  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+  17.327    nameplate1 (hidden amount): auto attacks are turned off
+  17.583  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1: same hit, under another name
+  17.583  UNIT_COMBAT target WOUND  (hidden amount) school 1
+  17.583    target (hidden amount): auto attacks are turned off
+  17.628  SENT 11294 to ? (names hidden, mouse not on a friend, target not a friend) [sent hidden]
+  17.628  CAST 11294 Sinister Strike
+  17.628  hidden  |Ky1239|k color 1.000 0.851 0.251 (direct)
+  17.628  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1: same hit, under another name
+  17.628  UNIT_COMBAT target WOUND  (hidden amount) school 1
+  17.628    target (hidden amount): cast of Sinister Strike
+  17.671  hidden  |Ky1240|k color 1.000 0.851 0.251 (direct)
+  17.671  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1
+  17.671    nameplate1 (hidden amount): auto attacks are turned off
+  18.146  UNIT_COMBAT player PARRY  (hidden amount) school 1
+  18.146  UNIT_COMBAT targettarget PARRY  (hidden amount) school 1: not an enemy
+  18.201  SWING 0
+  18.201  hidden  |Ky1241|k color 0.851 0.851 0.851 (swing)
+  18.231  hidden  |Ky1242|k color 1.000 1.000 1.000 (kill)
+  18.231  hidden  |Ky1243|k color 1.000 0.851 0.251 (direct)
+  18.231  UNIT_COMBAT nameplate1 WOUND  (hidden amount) school 1: not your fight, unless a hit of yours lands with it
+  18.231    nameplate1 (hidden amount): not your fight
+  18.464  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1: same hit, under another name
+  18.464  UNIT_COMBAT target WOUND  (hidden amount) school 1
+  18.464    target (hidden amount): auto attacks are turned off
+  18.599  SWING 1
+  18.599  hidden  |Ky1244|k color 0.851 0.851 0.851 (swing)
+  18.629  SENT 1329549 to ? (names hidden, mouse not on a friend, target not a friend) [sent hidden]
+  18.629  CAST 1329549 Shank
+  18.629  hidden  |Ky1245|k color 1.000 1.000 1.000 (kill)
+  18.629  hidden  |Ky1246|k color 1.000 0.851 0.251 (direct)
+  18.629  UNIT_COMBAT nameplate3 WOUND CRITICAL (hidden amount) school 1: same hit, under another name
+  18.629  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1
+  18.629    target (hidden amount): cast of Shank
+  18.673  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+  18.673    DEATH nameplate3 [dead yes, hit by you never]
+  18.673    nameplate3 (hidden amount): auto attacks are turned off

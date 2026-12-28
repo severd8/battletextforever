@@ -184,6 +184,8 @@ function Methods:SetPropagateKeyboardInput(on)
 end
 function IsShiftKeyDown() return STATE.shift == true end
 function Methods:GetWidth() return self.__size and self.__size[1] or 140 end
+function Methods:GetHeight() return self.__size and self.__size[2] or 140 end
+function Methods:SetColorTexture(r, g, b, a) self.__color = { r, g, b, a or 1 } end
 function Methods:GetCenter() return 0, 0 end
 function Methods:GetEffectiveScale() return 1 end
 function Methods:GetName() return self.__name end

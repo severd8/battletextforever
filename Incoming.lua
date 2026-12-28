@@ -573,7 +573,9 @@ end
 function BT:ShowCombat(info)
     local db, C = self.db, self.TEXT_COLORS
     local spellIcon = self:IconText(info.spellId or info.spell)
-    if info.melee and info.fromMe and not info.toMe then spellIcon = self:SwingIcon() end
+    if info.melee and info.fromMe and not info.toMe then
+        spellIcon = self.db.outSwingIcons and self:SwingIcon() or ""   -- (Outgoing tab, "Auto attack icons")
+    end
     local section = info.kind == "heal" and "heal" or info.toMe and "in" or "out"
     local icon, name = self:SpellParts(section, spellIcon, info.spell)
     local mine = info.fromMe == true

@@ -151,6 +151,7 @@ function BT:SaveStealthSpot()
     end
     h.placed = nil
     self:PlaceStealthSign()
+    if self.selectedArea then self:UpdatePositionBox() end
 end
 
 -- Where it was put; else just above the notifications, or above the "Low mana" sign while that

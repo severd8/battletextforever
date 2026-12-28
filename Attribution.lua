@@ -771,6 +771,40 @@ function BT:HawkOn(h)
     return false
 end
 
+-- Blade Flurry (rogue, 13877): for a while your blows also strike a second mob near you. GitHub #200
+-- (a rogue's share, "My actions" coloured by kind): after each of the 3 casts, a physical hit on a mob
+-- that wasn't the target came 0.025-0.043s after each swing or strike of his (31 of them), in a frame
+-- of its own with a spell's line ("direct") even when the blow was a white swing. None came at any
+-- other time. Another rogue's share (GitHub #189): 20 such hits, 0.094-0.12s after the blow, all in his
+-- Blade Flurry's time, none outside it. They were taken as auto attacks: hidden with auto attacks turned off, else plain white
+-- hits. Named so: while it can still be on (FLURRY_LASTS after the cast, its 15 sec), a physical hit
+-- not on your target, with only a spell's line in its frame and no swing or cast of yours there,
+-- up to FLURRY_GAP after your swing or cast.
+local FLURRY = { 13877, "Blade Flurry" }
+local FLURRY_LASTS, FLURRY_GAP = 15.5, 0.15
+function BT:NoteFlurry(id, name)
+    if name and (name == FLURRY[2] or name == SpellName(FLURRY[1])) then self.flurryAt = GetTime() end
+end
+function BT:FlurryFor(h)
+    local at = self.flurryAt
+    if not (at and h.time >= at and h.time - at <= FLURRY_LASTS) then return nil end
+    if h.kind ~= "damage" or Num(h.school) ~= 1 or not h.key then return nil end
+    if h.key == UnitKey("target") then return nil end
+    if (h.castsInFrame or 0) > 0 or not self:DirectLineOnly(h.time) then return nil end
+    local blow = self.meleeAt
+    local cast = self.lastSpellcast and self.lastSpellcast.at
+    if cast and (not blow or cast > blow) and cast <= h.time then blow = cast end
+    if not blow or blow >= h.time or h.time - blow > FLURRY_GAP then return nil end
+    -- (not the mob that blow itself landed on: the copy goes to another one. The share's killing
+    -- swing: the dying target's second hit and the copy on the next mob shared one frame and line)
+    -- (a copy before it doesn't count: two swings at once send two copies to the same mob)
+    local struck = self.struck and self.struck[h.key]
+    local copy = self.flurryCopy
+    if struck and struck >= blow and not (copy and copy.key == h.key and copy.at == struck) then return nil end
+    self.flurryCopy = { key = h.key, at = h.time }
+    return { id = FLURRY[1], name = SpellName(FLURRY[1]) or FLURRY[2] }
+end
+
 -- An unnamed physical hit (or plain miss) on a mob your hawk is on: what the hawk's blows look like
 function BT:HawkBlow(h)
     local mask = Num(h.school)
@@ -1427,6 +1461,7 @@ function BT:OnSpellcast(spellId)
     self:NoteEmbrace(id, name)
     self:NoteSiphon(id, name)
     self:NoteImbue(name)
+    self:NoteFlurry(id, name)
     local periodic, shields = self:SpellLists()
     -- A spell that flies is on its way to your target: its hit comes later (FlightFor)
     local flight = self.flights[name] or self:RangedSpell(id)
@@ -3517,6 +3552,14 @@ function BT:ResolveFrame(seq, first, last)
                     if silent.lineUnsure and self.tickLines then self.tickLines[silent.name] = nil end
                 end
             end
+            -- Blade Flurry's blow on a second mob: a spell's line comes with it (FlurryFor)
+            if not claimed and not spell then
+                local flurry = self:FlurryFor(h)
+                if flurry then
+                    what, spell, claimed = "hit", flurry, true
+                    self:ClaimHit(h.time, h)
+                end
+            end
             local swung = false   -- (vouched for by a swing of yours: a white hit)
             -- One line comes for a whole set of your shields' answers (MarkShieldSets): the rest
             -- of the set takes none, and leaves the frame's other lines to your ticks
@@ -3807,6 +3850,8 @@ function BT:ShowUnitHit(h, what, spell, area)
         else
             icon = self:SwingIcon(hand)
         end
+        -- (Outgoing tab, "Auto attack icons" off: your white hits with no icon, spells keep theirs, GitHub #198)
+        if not owner and not self.db.outSwingIcons then icon = "" end
     end
     if not petSwing and (swing or what == "cast") then
         self:NoteDeepWound(h, swing and not notYourSwing, what == "cast" and spell)

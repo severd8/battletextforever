@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.72.0
+
+- **Fixed: Blade Flurry's hits show as Blade Flurry.** The extra hit Blade Flurry lands on a second mob was taken for one of your auto attacks. With auto attacks turned off it didn't show at all, and otherwise it looked like a plain white hit. Now it shows with Blade Flurry's name and icon. (GitHub #200)
+- **New: "Auto attack icons" switch** (Outgoing tab). Turn it off to drop the weapon icon from your white hits and their misses, while your spells and abilities keep their icons. (GitHub #198)
+- **New: type a box's exact place.** While the text areas are unlocked, click a box to pick it and its X and Y show under it. Type a number and press Enter to put it exactly there. The arrow keys still move it one pixel at a time. (GitHub #202)
+- **New: a grid while you move the text areas.** A faint grid covers the screen while the areas are unlocked, with the middle of the screen in gold, so lining boxes up is easy. You can turn it off with "Grid while moving" on the General tab. (GitHub #202)
+- **Russian translation updated** by neshrow, now covering everything up to 1.71.3. (GitHub #201)
+
+Thanks to everyone who shared their data!
+
 ## 1.71.3
 
 - **Fixed: Bloodrage now shows all of its rage.** You saw the rage it gives at once, but not the rage it keeps giving over the next 10 seconds. Now each of those shows too, as "+1 Rage Bloodrage". You need "Power gains" and "Mana and rage from spells" on (Incoming tab). (GitHub #156, #196)

@@ -248,6 +248,7 @@ function BT:SaveCritSpot(box)
         self.db.critSpots[box.key] = { x = math.floor(cx - ax + 0.5), y = math.floor(cy - top + 0.5) }
     end
     self:PlaceCritBox(box)
+    if self.selectedArea then self:UpdatePositionBox() end
 end
 
 -- An area's own setting: "Size" or "Alpha" (db.outSize, db.healAlpha...)
@@ -330,6 +331,7 @@ function BT:ApplyAreas()
         end
     end
     if self.db.locked and self.selectedArea then self:SelectArea(nil) end
+    self:UpdateGrid()
     if self.manaSign then self:CheckLowMana() end   -- (the line, the area or the switch may have changed)
     self:UpdateStealthSign()   -- (its switch or the area may have changed)
 end
@@ -359,6 +361,7 @@ function BT:SelectArea(a)
         if keys.SetPropagateKeyboardInput then pcall(keys.SetPropagateKeyboardInput, keys, true) end
         keys:EnableKeyboard(a ~= nil)
     end
+    self:UpdatePositionBox()
 end
 
 function BT:NudgeKey(f, key)
@@ -368,25 +371,149 @@ function BT:NudgeKey(f, key)
     if f.SetPropagateKeyboardInput and not InCombatLockdown() then pcall(f.SetPropagateKeyboardInput, f, not use) end
     if not use then return end
     local step = (IsShiftKeyDown and IsShiftKeyDown()) and 10 or 1
-    if a.isStealth then
-        local x, y = self:StealthSpotXY()
-        if x then
-            self.db.stealthSpot = { x = x + d[1] * step, y = y + d[2] * step }
-            self:PlaceStealthSign()
-        end
-        return
-    end
-    if a.isCrit then
-        local x, y = self:CritSpot(a.area)
-        if type(self.db.critSpots) ~= "table" then self.db.critSpots = {} end
-        self.db.critSpots[a.key] = { x = x + d[1] * step, y = y + d[2] * step }
-        self:PlaceCritBox(a)
-        return
-    end
+    local x, y = self:BoxXY(a)
+    if x then self:SetBoxXY(a, x + d[1] * step, y + d[2] * step) end
+end
+
+-- Where a box is, in the numbers the arrow keys move: a text area's middle and the stealth sign's
+-- from the screen's middle, a crit box's from its area's top middle (y up)
+function BT:BoxXY(a)
+    if a.isStealth then return self:StealthSpotXY() end
+    if a.isCrit then return self:CritSpot(a.area) end
     local pos = self.db.areas[a.key]
-    pos.x, pos.y = pos.x + d[1] * step, pos.y + d[2] * step
-    a:ClearAllPoints()
-    a:SetPoint("CENTER", UIParent, "CENTER", pos.x, pos.y)
+    return pos.x, pos.y
+end
+function BT:SetBoxXY(a, x, y)
+    if a.isStealth then
+        self.db.stealthSpot = { x = x, y = y }
+        self:PlaceStealthSign()
+    elseif a.isCrit then
+        if type(self.db.critSpots) ~= "table" then self.db.critSpots = {} end
+        self.db.critSpots[a.key] = { x = x, y = y }
+        self:PlaceCritBox(a)
+    else
+        local pos = self.db.areas[a.key]
+        pos.x, pos.y = x, y
+        a:ClearAllPoints()
+        a:SetPoint("CENTER", UIParent, "CENTER", pos.x, pos.y)
+    end
+    self:UpdatePositionBox()
+end
+
+-- The picked box's X and Y, to type in (GitHub #202: "manually specify x,y coordinates for each
+-- layout element"). Under the picked box; Enter moves it there, Escape puts the numbers back.
+local POSITION_MOST = 4000   -- (no box can be further than this from the middle of any screen)
+local function TypedNumber(box)
+    local n = tonumber(box:GetText())
+    if not n then return nil end
+    n = math.floor(n + 0.5)
+    return math.max(-POSITION_MOST, math.min(POSITION_MOST, n))
+end
+function BT:PositionBox()
+    local f = self.positionBox
+    if f then return f end
+    f = CreateFrame("Frame", "BattleTextForeverPosition", UIParent)
+    f:SetFrameStrata("DIALOG")
+    f:SetSize(156, 30)
+    f:SetClampedToScreen(true)
+    T.Panel(f, 0.85)
+    local function field(label, x)
+        local fs = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        fs:SetPoint("LEFT", f, "LEFT", x, 0)
+        fs:SetText(label)
+        local box = T.EditBox(f, 50)
+        box:SetPoint("LEFT", f, "LEFT", x + 14, 0)
+        box:SetMaxLetters(6)
+        box:SetScript("OnEnterPressed", function(b)
+            local a = BT.selectedArea
+            local x2, y2 = TypedNumber(f.x), TypedNumber(f.y)
+            local oldX, oldY
+            if a then oldX, oldY = BT:BoxXY(a) end
+            b:ClearFocus()
+            if a and oldX then BT:SetBoxXY(a, x2 or oldX, y2 or oldY) else BT:UpdatePositionBox() end
+        end)
+        box:SetScript("OnEscapePressed", function(b)
+            b:ClearFocus()
+            BT:UpdatePositionBox()
+        end)
+        box:SetScript("OnEditFocusLost", function() BT:UpdatePositionBox() end)
+        T.Tooltip(box, label, L["Where the box is, in pixels from the middle of the screen (a crit box: from its area's "
+            .. "top middle). Type a number and press Enter. Up and right are more than 0."])
+        return box
+    end
+    f.x = field("X", 8)
+    f.y = field("Y", 82)
+    f:Hide()
+    self.positionBox = f
+    return f
+end
+function BT:UpdatePositionBox()
+    local a = self.selectedArea
+    local f = self.positionBox
+    if not a then
+        if f then f:Hide() end
+        return
+    end
+    f = self:PositionBox()
+    f:ClearAllPoints()
+    f:SetPoint("TOP", a.mover, "BOTTOM", 0, -4)
+    local x, y = self:BoxXY(a)
+    for box, v in pairs({ [f.x] = x, [f.y] = y }) do
+        if not box:HasFocus() then box:SetText(v and tostring(v) or "") end
+    end
+    f:Show()
+end
+
+-- A faint grid over the screen while the areas are unlocked (GitHub #202), to line the boxes up:
+-- a line every GRID_STEP pixels from the screen's middle, the middle two in gold
+local GRID_STEP = 40
+function BT:UpdateGrid()
+    local show = not self.db.locked and self.db.layoutGrid
+    local g = self.grid
+    if not show then
+        if g then g:Hide() end
+        return
+    end
+    if not g then
+        g = CreateFrame("Frame", "BattleTextForeverGrid", UIParent)
+        g:SetAllPoints()
+        g:SetFrameStrata("BACKGROUND")
+        g.lines = {}
+        self.grid = g
+    end
+    local w, h = Num(UIParent:GetWidth()), Num(UIParent:GetHeight())
+    if not (w and h) then return end
+    local used = 0
+    local function line(vertical, at, middle)
+        used = used + 1
+        local t = g.lines[used]
+        if not t then
+            t = g:CreateTexture(nil, "BACKGROUND")
+            g.lines[used] = t
+        end
+        t:ClearAllPoints()
+        if vertical then
+            t:SetPoint("TOP", g, "TOP", at, 0)
+            t:SetPoint("BOTTOM", g, "BOTTOM", at, 0)
+            t:SetWidth(1)
+        else
+            t:SetPoint("LEFT", g, "LEFT", 0, at)
+            t:SetPoint("RIGHT", g, "RIGHT", 0, at)
+            t:SetHeight(1)
+        end
+        if middle then t:SetColorTexture(1, 0.82, 0, 0.45) else t:SetColorTexture(1, 1, 1, 0.08) end
+        t:Show()
+    end
+    for i = 0, math.floor(w / 2 / GRID_STEP) do
+        line(true, i * GRID_STEP, i == 0)
+        if i > 0 then line(true, -i * GRID_STEP) end
+    end
+    for i = 0, math.floor(h / 2 / GRID_STEP) do
+        line(false, i * GRID_STEP, i == 0)
+        if i > 0 then line(false, -i * GRID_STEP) end
+    end
+    for i = used + 1, #g.lines do g.lines[i]:Hide() end
+    g:Show()
 end
 
 function BT:SaveAreaPosition(a)
@@ -398,6 +525,7 @@ function BT:SaveAreaPosition(a)
     pos.x, pos.y = math.floor(cx - ux + 0.5), math.floor(cy - uy + 0.5)
     a:ClearAllPoints()
     a:SetPoint("CENTER", UIParent, "CENTER", pos.x, pos.y)
+    if self.selectedArea then self:UpdatePositionBox() end
 end
 
 function BT:ResetPositions()

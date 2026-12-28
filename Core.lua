@@ -107,6 +107,8 @@ local DEFAULTS = {
     sizeByHit = false,        -- a big hit shows bigger than the hits before it, a small one smaller
     -- Spell (and skill) icons and names, per section of the options
     outIcons = true, outNames = true,      -- your hits and misses
+    outSwingIcons = true,                  -- your white hits' weapon icon (off: none, spells keep theirs)
+    layoutGrid = true,                     -- a faint grid over the screen while the text areas are unlocked
     inIcons = true, inNames = true,        -- what happens to you
     healIcons = true, healNames = true,    -- heals, yours and on you
     nIcons = true,                         -- notifications: loot and skill ups

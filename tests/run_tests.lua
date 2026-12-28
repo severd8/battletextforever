@@ -6199,6 +6199,74 @@ do
 end
 SlashCmdList.BATTLETEXTFOREVER("lock")
 assertEq(BT.areas.outgoing.mover:IsShown(), false, "locked again")
+-- GitHub #202 (neshrow): "a transparent grid in the background" and "manually specify x,y coordinates"
+do
+    local screenWas = UIParent.__size
+    UIParent.__size = { 1920, 1080 }
+    SlashCmdList.BATTLETEXTFOREVER("unlock")
+    local g = BT.grid
+    assertEq(g ~= nil and g:IsShown(), true, "unlocked: a grid over the screen")
+    local gold, faint = 0, 0
+    for _, t in ipairs(g.lines) do
+        if t:IsShown() then
+            if t.__color and t.__color[4] > 0.3 then gold = gold + 1 else faint = faint + 1 end
+        end
+    end
+    assertEq(gold, 2, "the screen's middle in gold, one line each way")
+    assertEq(faint > 10, true, "and faint lines around it: " .. faint)
+    BT.db.layoutGrid = false
+    BT:ApplyAreas()
+    assertEq(g:IsShown(), false, "Grid while moving off: none")
+    BT.db.layoutGrid = true
+    BT:ApplyAreas()
+    assertEq(g:IsShown(), true, "on again")
+    -- a picked box shows its X and Y; typing one and Enter moves it there
+    local a, pos = BT.areas.outgoing, BT.db.areas.outgoing
+    local x0, y0 = pos.x, pos.y
+    assertEq(BT.positionBox == nil or not BT.positionBox:IsShown(), true, "nothing picked: no X and Y")
+    a.mover.__scripts.OnMouseDown(a.mover, "LeftButton")
+    local f = BT.positionBox
+    assertEq(f:IsShown() and f.__rel == a.mover and f.__point, "TOP", "picked: X and Y under the box")
+    assertEq(f.x:GetText() .. "," .. f.y:GetText(), x0 .. "," .. y0, "its place, from the screen's middle")
+    f.x:SetText("123")
+    f.x.__scripts.OnEnterPressed(f.x)
+    assertEq(pos.x .. "," .. pos.y, "123," .. y0, "X typed: moved there, Y kept")
+    assertEq(a.__pos[1] .. "," .. a.__pos[2], "123," .. y0, "and the box is there now")
+    f.y:SetText("-45.6")
+    f.y.__scripts.OnEnterPressed(f.y)
+    assertEq(pos.y, -46, "rounded to a whole pixel")
+    f.x:SetText("abc")
+    f.x.__scripts.OnEnterPressed(f.x)
+    assertEq(pos.x .. " " .. f.x:GetText(), "123 123", "not a number: nothing moves, the number comes back")
+    f.x:SetText("99999")
+    f.x.__scripts.OnEnterPressed(f.x)
+    assertEq(pos.x, 4000, "kept on any screen")
+    f.x:SetText("200")
+    f.x.__scripts.OnEscapePressed(f.x)
+    assertEq(pos.x .. " " .. f.x:GetText(), "4000 4000", "Escape: nothing moves, the number comes back")
+    local keys = BT.nudgeKeys
+    keys.__scripts.OnKeyDown(keys, "LEFT")
+    assertEq(f.x:GetText(), "3999", "the arrow keys keep the number up to date")
+    -- a crit box's numbers are from its area's top middle, as its nudges
+    BT.db.critBox = true
+    BT:ApplyAreas()
+    a.critBox.__scripts.OnMouseDown(a.critBox, "LeftButton")
+    local cx, cy = BT:CritSpot(a)
+    assertEq(f.__rel == a.critBox and f.x:GetText() .. "," .. f.y:GetText(), cx .. "," .. cy, "a crit box: its own numbers")
+    f.y:SetText("12")
+    f.y.__scripts.OnEnterPressed(f.y)
+    assertEq(BT.db.critSpots.outgoing.x .. "," .. BT.db.critSpots.outgoing.y, cx .. ",12", "typed: the crit box moves")
+    assertEq(pos.x, 3999, "the area stays put")
+    a.critBox.__scripts.OnMouseDown(a.critBox, "LeftButton")
+    assertEq(f:IsShown(), false, "let go: the numbers hide")
+    BT.db.critBox, BT.db.critSpots = false, {}
+    a.mover.__scripts.OnMouseDown(a.mover, "LeftButton")
+    SlashCmdList.BATTLETEXTFOREVER("lock")
+    assertEq(f:IsShown() or g:IsShown(), false, "locked: no numbers, no grid")
+    pos.x, pos.y = x0, y0
+    BT:ApplyAreas()
+    UIParent.__size = screenWas
+end
 BT.db.areas.outgoing.x = 400
 SlashCmdList.BATTLETEXTFOREVER("reset")
 assertEq(BT.db.areas.outgoing.x, 305, "positions reset")
@@ -6592,7 +6660,7 @@ for _, f in ipairs(ALL_FRAMES) do
         end
     end
 end
-assertEq(switches, 81, "the switches are there (Mana and rage from spells, Buffs during fights, 1.71.0; Quest objectives, GitHub #135; Hide the game's XP text, GitHub #135; All rage and energy gains, GitHub #156; Ask me to share data, 1.65.0; Show Windfury hits separately, GitHub #89; Low health and Low mana on both Incoming and Sounds, 1.58.0; Show pet name and Pet in its own color, 1.59.0; Show hit notes, GitHub #82)")
+assertEq(switches, 83, "the switches are there (Grid while moving, GitHub #202; Auto attack icons, GitHub #198; Mana and rage from spells, Buffs during fights, 1.71.0; Quest objectives, GitHub #135; Hide the game's XP text, GitHub #135; All rage and energy gains, GitHub #156; Ask me to share data, 1.65.0; Show Windfury hits separately, GitHub #89; Low health and Low mana on both Incoming and Sounds, 1.58.0; Show pet name and Pet in its own color, 1.59.0; Show hit notes, GitHub #82)")
 do   -- The two copies of a switch show the same setting
     local copies = {}
     for _, f in ipairs(ALL_FRAMES) do
@@ -9038,6 +9106,23 @@ fire("PLAYER_EQUIPMENT_CHANGED", 17, false)
 Advance(2)
 wound(64, 1)
 assertEq(last("outgoing"), "|T135321:0|t 64", "one weapon again: the sword's icon")
+-- "Auto attack icons" off (Outgoing tab, GitHub #198): white hits and their misses with no icon,
+-- spells and abilities keep theirs
+BT.db.outSwingIcons = false
+Advance(2)
+wound(66, 1)
+assertEq(last("outgoing"), "66", "Auto attack icons off: a white hit with no icon")
+wound(0, 1, "DODGE")
+assertEq(last("outgoing"), "Dodge", "and its dodge with none")
+BT:ShowCombat({ kind = "damage", fromMe = true, melee = true, amount = 27, unit = "Physical" })
+assertEq(last("outgoing"), "27", "a white hit from a readable line, with none")
+Advance(1)
+log(hit("Claw", 16827, 52))
+assertEq(last("outgoing"), "|T132140:0|t Claw 52", "a spell keeps its icon")
+BT.db.outSwingIcons = true
+Advance(2)
+wound(67, 1)
+assertEq(last("outgoing"), "|T135321:0|t 67", "Auto attack icons on again: the sword's icon")
 fire("UNIT_COMBAT", "target", "WOUND", "", 40, 4)
 assertEq(last("outgoing"), "40", "a hit nothing named of another school: no icon (not a swing)")
 log(swing(27))
@@ -14939,6 +15024,86 @@ step("Shadowguard's answers, and casts that hurt nothing (GitHub #194)")
     BT.flushing = nil
     STATE.who = {}
     clear()
+end)()
+
+step("Blade Flurry's blows on a second mob (GitHub #200)")
+-- tests/real_fight33.txt (GitHub #200, a Gnome rogue's share, alone): after Blade Flurry (13877), each
+-- swing or Sinister Strike of his on his target also struck the mob beside it, 0.025-0.043s later, in
+-- a frame of its own with a spell's line. They were taken as auto attacks: hidden with auto attacks
+-- turned off, else plain white hits.
+;(function()
+    local names, namesBefore = {}, {}
+    for line in read_file(ADDON_DIR .. "/tests/real_fight33.txt"):gmatch("[^\r\n]+") do
+        local id, name = line:match("CAST (%d+) (.+)$")
+        if id then names[tonumber(id)] = name end
+    end
+    for id, name in pairs(names) do
+        namesBefore[id] = rawget(STATE.spellNames, id) or false
+        STATE.spellNames[id] = name
+    end
+    BT.listsMissing, BT.listsRemade, BT.castCanDo = true, nil, nil
+    BT:RemakeSpellLists()
+    local function run(file, swings)
+        freshFight()
+        STATE.class, STATE.race, STATE.group = "ROGUE", "Gnome", false
+        local mine = Blizzard_CombatLog_Filters.filters[1]
+        local settingsWas, colorsWas = mine.settings, mine.colors
+        local coloring = {}
+        for event, kind in pairs(BT.LINE_KIND_EVENTS) do
+            local c = BT.LINE_KIND_COLORS[kind]
+            coloring[event] = { r = c[1], g = c[2], b = c[3] }
+        end
+        mine.settings = { lineColoring = true, lineColorPriority = 3 }
+        mine.colors = { eventColoring = coloring, highlightedEvents = {} }
+        BT:ReadKindPalette()
+        BT.flying, BT.swings, BT.dots, BT.areaOn, BT.buffShields, BT.flurryAt, BT.flurryCopy = nil, nil, nil, nil, nil, nil, nil
+        local swingsWas = BT.db.outSwings
+        BT.db.outSwings = swings
+        BT.db.debug, BT.recorded, BT.hiddenSeen = true, {}, true
+        replay(file)
+        local rec = BT.recorded
+        BT.db.debug, BT.recorded = false, nil
+        BT.db.outSwings = swingsWas
+        local at, flurries, onTarget = {}, 0, 0
+        -- (the debug times start elsewhere: the first swing is at 3.419 in the file)
+        local offset
+        for _, r in ipairs(rec) do
+            local c = r:match("^%s*([%d%.]+)%s+SWING")
+            if c and not offset then offset = tonumber(c) - 3.419 end
+            local t, unit, what = r:match("^%s*([%d%.]+)%s+(%S+) %(hidden amount%): (.+)$")
+            if what and offset then
+                at[("%.3f"):format(tonumber(t) - offset)] = what
+                if what == "hit of Blade Flurry" then
+                    flurries = flurries + 1
+                    if unit == "target" then onTarget = onTarget + 1 end
+                end
+            end
+        end
+        mine.settings, mine.colors = settingsWas, colorsWas
+        BT:ReadKindPalette()
+        BT.spellLineKinds, BT.healKinds, BT.flurryAt, BT.flurryCopy = nil, nil, nil, nil
+        BT.flying, BT.dots, BT.swings, BT.areaOn, BT.buffShields, BT.recentBlows, BT.sealWait = nil, nil, nil, nil, nil, nil, nil
+        BT.flushing = nil
+        STATE.who, STATE.race = {}, nil
+        clear()
+        return at, flurries, onTarget
+    end
+    local at, flurries, onTarget = run("real_fight33.txt", false)
+    for _, t in ipairs({ "5.007", "5.885", "5.896", "6.305", "6.621", "16.442", "16.671", "17.327", "17.671", "18.231" }) do
+        assertEq(at[t], "hit of Blade Flurry", "the second mob's hit at " .. t .. " is Blade Flurry's, shown with auto attacks off")
+    end
+    assertEq(onTarget, 0, "no hit on the target itself is Blade Flurry's")
+    assertEq(flurries, 10, "one Blade Flurry hit for each blow that struck a second mob: " .. flurries)
+    -- (before the cast, and with none at all, nothing is Blade Flurry's)
+    for t, what in pairs(at) do
+        if tonumber(t) < 4.852 then assertEq(what ~= "hit of Blade Flurry", true, "no Blade Flurry before its cast: " .. t) end
+    end
+    BT.flurryAt = nil
+    assertEq(BT:FlurryFor({ kind = "damage", school = 1, key = "Creature-x", time = GetTime() }), nil,
+        "no Blade Flurry cast, no Blade Flurry hit")
+    for id, name in pairs(namesBefore) do STATE.spellNames[id] = name or nil end
+    BT.listsMissing, BT.listsRemade, BT.castCanDo = true, nil, nil
+    BT:RemakeSpellLists()
 end)()
 
 assertClean("by the end")

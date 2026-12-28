@@ -1,0 +1,37 @@
+4.286 nameplate4 (hidden amount): auto attacks are turned off
+4.691 nameplate4 (hidden amount): auto attacks are turned off
+5.007 nameplate3 (hidden amount): hit of Blade Flurry
+5.262 nameplate4 (hidden amount): auto attacks are turned off
+5.885 nameplate3 (hidden amount): hit of Blade Flurry
+5.896 nameplate3 (hidden amount): hit of Blade Flurry
+5.991 nameplate4 (hidden amount): cast of Shadow Bolt
+6.305 nameplate3 (hidden amount): hit of Blade Flurry
+6.560 nameplate4 (hidden amount): shown
+6.577 nameplate4 (hidden amount): auto attacks are turned off
+6.592 nameplate4 (hidden amount): cast of Sinister Strike
+6.621 nameplate3 (hidden amount): hit of Blade Flurry
+7.297 nameplate4 (hidden amount): auto attacks are turned off
+7.582 nameplate4 (hidden amount): auto attacks are turned off
+7.611 nameplate4 (hidden amount): auto attacks are turned off
+7.611 nameplate3 (hidden amount): auto attacks are turned off
+9.378 nameplate3 (hidden amount): cast of Sinister Strike
+9.378 player heal: no cast of yours with it
+10.578 nameplate3 (hidden amount): auto attacks are turned off
+10.864 nameplate3 (hidden amount): auto attacks are turned off
+11.309 player heal: no cast of yours with it
+11.594 nameplate3 (hidden amount): auto attacks are turned off
+14.643 nameplate2 (hidden amount): auto attacks are turned off
+15.980 player heal: no cast of yours with it
+16.267 nameplate3 (hidden amount): auto attacks are turned off
+16.442 nameplate1 (hidden amount): hit of Blade Flurry
+16.637 nameplate3 (hidden amount): cast of Sinister Strike
+16.671 nameplate1 (hidden amount): hit of Blade Flurry
+17.152 nameplate3 (hidden amount): auto attacks are turned off
+17.327 nameplate1 (hidden amount): hit of Blade Flurry
+17.583 nameplate3 (hidden amount): auto attacks are turned off
+17.628 nameplate3 (hidden amount): cast of Sinister Strike
+17.671 nameplate1 (hidden amount): hit of Blade Flurry
+18.231 nameplate1 (hidden amount): hit of Blade Flurry
+18.464 nameplate3 (hidden amount): auto attacks are turned off
+18.629 nameplate3 (hidden amount): cast of Shank
+18.673 nameplate3 (hidden amount): auto attacks are turned off

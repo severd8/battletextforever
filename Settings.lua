@@ -674,7 +674,7 @@ function BT:Test()
     -- Shown even while BattleText is turned off, and whatever is ticked in the options
     local LOOKS = { sticky = true, critBox = true, critsAbove = true, critColor = true, healCritColor = true, inCritColor = true, outCurved = true, inCurved = true, outScrollUp = true, inScrollUp = true,
         healScrollUp = true, nScrollUp = true, healArea = true, healOver = true, merge = true,
-        shortNumbers = true, healWho = true, sizeByHit = true, outSwings = true, iconZoom = true,
+        shortNumbers = true, healWho = true, sizeByHit = true, outSwings = true, outSwingIcons = true, iconZoom = true,
         outIcons = true, outNames = true, inIcons = true, inNames = true, healIcons = true, healNames = true, nIcons = true }
     local function show(fn)
         local saved = self.db
