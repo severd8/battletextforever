@@ -1,12 +1,41 @@
-name: Add issues to project
+name: Add issues and pull requests to project
 on:
   issues:
     types: [opened, reopened, transferred]
+  # pull_request_target (not pull_request) so PRs from forks can use the secret too.
+  # Nothing from the PR is checked out or run here.
+  pull_request_target:
+    types: [opened, reopened]
+  # Add an existing issue or PR by hand: Actions tab > this workflow > Run workflow
+  workflow_dispatch:
+    inputs:
+      number:
+        description: 'Issue or pull request number'
+        required: true
 jobs:
   add-to-project:
+    if: ${{ github.event_name != 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/add-to-project@v1.0.2
         with:
           project-url: https://github.com/users/severd8/projects/1
           github-token: ${{ secrets.ADD_TO_PROJECT_PAT }}
+  add-by-number:
+    if: ${{ github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          NUMBER: ${{ inputs.number }}
+        with:
+          github-token: ${{ secrets.ADD_TO_PROJECT_PAT }}
+          script: |
+            const PROJECT_ID = 'PVT_kwHOAqZIP84BlPI4';
+            const number = parseInt(process.env.NUMBER, 10);
+            if (!number) throw new Error('Not a number: ' + process.env.NUMBER);
+            const { data } = await github.rest.issues.get({ ...context.repo, issue_number: number });
+            await github.graphql(`
+              mutation($p: ID!, $c: ID!) { addProjectV2ItemById(input: { projectId: $p, contentId: $c }) { item { id } } }`,
+              { p: PROJECT_ID, c: data.node_id });
+            core.info(`Added #${number} to the board`);

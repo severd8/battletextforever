@@ -1,4 +1,4 @@
-// Keeps one "board: <column>" label on each BattleText Forever issue, matching its Status
+// Keeps one "board: <column>" label on each BattleText Forever issue and pull request, matching its Status
 // column on the project board (https://github.com/users/severd8/projects/1). The board also
 // holds issues from other repos; those are left alone.
 // readItems(graphql) reads the board (a token that can see it); sync(...) sets the labels from
@@ -24,9 +24,13 @@ async function readItems(readBoard) {
           pageInfo { hasNextPage endCursor }
           nodes {
             fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
-            content { ... on Issue { number
-              repository { name owner { login } }
-              labels(first: 50) { nodes { name } } } }
+            content {
+              ... on Issue { number
+                repository { name owner { login } }
+                labels(first: 50) { nodes { name } } }
+              ... on PullRequest { number
+                repository { name owner { login } }
+                labels(first: 50) { nodes { name } } } }
           } } } } }`, { p: PROJECT_ID, c: cursor });
     options = node.field.options.map(o => o.name);
     for (const item of node.items.nodes) items.push(item);
