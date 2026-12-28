@@ -396,6 +396,7 @@ function T.Dropdown(parent, width, keys, labels, getter, setter)
     local fs = Text(b, "", "GameFontHighlightSmall")
     fs:SetPoint("LEFT", 8, 0)
     fs:SetPoint("RIGHT", -20, 0)
+    fs:SetWordWrap(false)   -- (a name too long for the box ends in "...", on one line)
     b:SetFontString(fs)
     T.MenuArrow(b, 6)
     b.keys, b.labels, b.getter, b.setter = keys, labels, getter, setter

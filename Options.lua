@@ -11,7 +11,20 @@ local ADDON, ns = ...
 local BT = ns.BT
 local T = ns.Theme
 local L = ns.L
-local C, Text, Card = T.C, T.Text, T.Card
+local C, Text = T.C, T.Text
+
+-- A card on an options page (Reflow makes it taller when a long label wraps)
+local function Card(...)
+    local f = T.Card(...)
+    f.reflow = true
+    return f
+end
+-- The label before a list or a box on its row (it wraps too when it's long)
+local function RowLabel(...)
+    local fs = T.RowLabel(...)
+    fs.flows = true
+    return fs
+end
 
 -- A button grows to fit its text (other languages' words are often longer than the
 -- English), never shrinks below the width it was given
@@ -72,6 +85,155 @@ local function CardNote(card, text, y)
     return T.Note(card, text, 12, y, PAGE_W - 24)
 end
 
+-- Long labels wrap on their own (GitHub #203, Russian). A label that would run into the
+-- next thing on its row (the second column, a list, a slider's number) or past its card
+-- wraps there instead, and whatever is below it moves down to make room: under it in
+-- its own column (a slider's bar), and every later row. The card grows by as much, and
+-- the cards under it move down. In English nothing wraps and nothing moves. Translators
+-- never type line breaks into labels (a test refuses them).
+local SAME_ROW = 8    -- two things this close in height are on one row
+local ROW_BAND = 22   -- and this far below a row's top, still part of it (a slider's bar)
+local SLIDER_NUMBER = 64   -- what a slider's label leaves free for its number, when it can't say
+
+-- Where o sits on parent, when it hangs from the top by one point (nil for anything
+-- else: fills and borders, things placed beside another, things in other frames)
+local function TopPlace(o, parent)
+    if not (o.GetNumPoints and o:GetNumPoints() == 1) then return end
+    local p, rel, rp, x, y = o:GetPoint(1)
+    if rel ~= parent or type(p) ~= "string" or type(rp) ~= "string" or not p:find("^TOP") or not rp:find("^TOP") then return end
+    x, y = x or 0, y or 0
+    local left = x
+    if p == "TOPRIGHT" then
+        local w = o.GetObjectType and o:GetObjectType() == "FontString" and TextWidth(o) or (o.GetWidth and o:GetWidth()) or 0
+        left = x - (type(w) == "number" and w or 0)
+    end
+    return { o = o, p = p, rp = rp, x = x, y = y, left = left }
+end
+
+local function Placed(frame)
+    local list = {}
+    for _, group in ipairs({ { frame:GetChildren() }, { frame:GetRegions() } }) do
+        for _, o in ipairs(group) do list[#list + 1] = TopPlace(o, frame) end
+    end
+    return list
+end
+
+local function MoveDown(it, parent, dy)
+    it.o:ClearAllPoints()
+    it.o:SetPoint(it.p, parent, it.rp, it.x, it.y - dy)
+end
+
+-- The labels on a card that can wrap: { fs, row (the item its row is read from), left, right }
+local function FlowLabels(card, placed)
+    local byObject = {}
+    for _, it in ipairs(placed) do byObject[it.o] = it end
+    local labels = {}
+    for _, it in ipairs(placed) do
+        local o = it.o
+        if o.label and o.label.GetStringWidth and not byObject[o.label] then
+            labels[#labels + 1] = { fs = o.label, row = it, left = it.x + 38 }      -- a switch (30 wide, label 8 after)
+        elseif o.title and o.valueText and byObject[o.title] then
+            local w = o.GetWidth and o:GetWidth() or 0                              -- a slider: up to its number
+            local t = byObject[o.title]
+            -- (room for its number at its longest, "500 px" or "Off", or whatever it shows now)
+            local number = math.max(o.numberRoom or SLIDER_NUMBER, TextWidth(o.valueText))
+            labels[#labels + 1] = { fs = o.title, row = t, left = t.x, right = t.x + w - number - 8,
+                skip = { [o.valueText] = true, [o] = true } }
+        elseif o.flows then
+            labels[#labels + 1] = { fs = o, row = it, left = it.x }
+        end
+    end
+    local cardRight = (card.GetWidth and card:GetWidth() or PAGE_W) - 12
+    for _, lab in ipairs(labels) do
+        local right = cardRight
+        for _, it in ipairs(placed) do
+            if it.o ~= lab.row.o and it.o ~= lab.fs and not (lab.skip and lab.skip[it.o])
+                    and math.abs(it.y - lab.row.y) <= SAME_ROW and it.left > lab.row.x + 1 then
+                right = math.min(right, it.left - 8)
+            end
+        end
+        lab.right = math.min(lab.right or right, right)
+    end
+    return labels
+end
+
+local lineProbe
+local function OneLine(parent)
+    if not lineProbe then
+        lineProbe = Text(parent, "A", "GameFontHighlight")
+        lineProbe:Hide()
+    end
+    return TextHeight(lineProbe)
+end
+
+-- Wraps a card's long labels; returns how much taller the card got
+local function ReflowCard(card)
+    local placed = Placed(card)
+    local line = OneLine(card)
+    if line <= 0 then return 0 end   -- (the game can't say how tall text is yet: leave it as it is)
+    local grown = {}
+    for _, lab in ipairs(FlowLabels(card, placed)) do
+        local room = lab.right - lab.left
+        if room > 40 and TextWidth(lab.fs) > room then
+            lab.fs:SetWidth(room)
+            lab.fs:SetWordWrap(true)
+        end
+        local extra = TextHeight(lab.fs) - line
+        if extra > line / 2 then
+            lab.extra = extra
+            grown[#grown + 1] = lab
+        end
+    end
+    if #grown == 0 then return 0 end
+    -- Rows: the labels that start at the same height; a row grows by its tallest
+    local rows = {}
+    for _, lab in ipairs(grown) do
+        local row
+        for _, r in ipairs(rows) do if math.abs(r.y - lab.row.y) <= SAME_ROW then row = r break end end
+        if not row then row = { y = lab.row.y, extra = 0, labels = {} } rows[#rows + 1] = row end
+        row.extra = math.max(row.extra, lab.extra)
+        row.labels[#row.labels + 1] = lab
+    end
+    local total = 0
+    for _, r in ipairs(rows) do total = total + r.extra end
+    for _, it in ipairs(placed) do
+        local dy = 0
+        for _, r in ipairs(rows) do
+            if it.y <= r.y - ROW_BAND then
+                dy = dy + r.extra                              -- a later row
+            elseif it.y < r.y - 0.5 then
+                for _, lab in ipairs(r.labels) do              -- under the label, in its own column
+                    if it.left >= lab.row.x - 1 and it.left < lab.right + 8 then dy = dy + lab.extra break end
+                end
+            end
+        end
+        if dy > 0 then MoveDown(it, card, dy) end
+    end
+    card:SetHeight(card:GetHeight() + total)
+    return total
+end
+
+-- Every card on a page, top to bottom; a card that grew moves the ones under it down
+local function Reflow(page)
+    local placed = Placed(page)
+    table.sort(placed, function(a, b) return a.y > b.y end)
+    local moved = {}
+    for _, it in ipairs(placed) do
+        if it.o.reflow then
+            local h = it.o:GetHeight()
+            local more = ReflowCard(it.o)
+            if more > 0 then
+                local bottom = it.y - h
+                for _, other in ipairs(placed) do
+                    if other.y <= bottom + 1 then moved[other] = (moved[other] or 0) + more end
+                end
+            end
+        end
+    end
+    for it, dy in pairs(moved) do MoveDown(it, page, dy) end
+end
+BT.ReflowPage = Reflow   -- (for the tests)
+
 -- A switch bound to a setting. "locked" reads as "Move the text areas", so it's turned round.
 local function Setting(parent, text, x, y, key, tip, enabledIf)
     local sw = T.LabeledSwitch(parent, text, x, y)
@@ -115,6 +277,14 @@ local function Slider(parent, text, x, y, key, o)
         function(v) BT.db[key] = v BT:ApplyAreas() end,   -- (the areas' sizes; the rest is read as lines come)
         range[1], range[2], o.suffix, o.step, o.fmt, o.zero)
     s.label, s.key = text, key
+    -- How wide its number gets at its longest (its label wraps before that)
+    local widest = 0
+    for _, v in ipairs({ range[1], range[2] }) do
+        s.valueText:SetText((o.zero and v == 0) and o.zero or ((o.fmt or "%d"):format(v) .. (o.suffix or "")))
+        widest = math.max(widest, TextWidth(s.valueText))
+    end
+    s.valueText:SetText("")
+    s.numberRoom = widest
     if o.tip then T.Tooltip(s, text, o.tip) end
     AddRefresher(s.Refresh)
     DependsOn(s, o.enabledIf)
@@ -150,9 +320,11 @@ end
 
 -- A box for the order of a line of yours (key: "outFormat" or "healFormat"), with Reset beside it
 local function LineOrder(card, y, key, what, enabledIf)
-    T.RowLabel(card, L["Line order"], 12, y - 2)
-    local box = T.EditBox(card, 250)
-    box:SetPoint("TOPLEFT", DROP_X, y)
+    -- (a long label moves the box along, which gets narrower: German, Russian)
+    local label = RowLabel(card, L["Line order"], 12, y - 2)
+    local x = math.max(DROP_X, 12 + TextWidth(label) + 12)
+    local box = T.EditBox(card, math.max(150, 250 - (x - DROP_X)))
+    box:SetPoint("TOPLEFT", x, y)
     box:SetMaxLetters(60)
     box:SetScript("OnTextChanged", function(self, typed)
         if typed then BT.db[key] = self:GetText() end
@@ -196,7 +368,7 @@ local function AreaLook(p, y, prefix, curved, enabledIf, offNote)
         tip = L["How see-through this area's text is. 100% is solid."] })
     local keys = {}
     for _, st in ipairs(BT.STYLES) do keys[#keys + 1] = st.key end
-    T.RowLabel(card, L["Movement"], 12, -82)
+    RowLabel(card, L["Movement"], 12, -82)
     local style = prefix .. "Style"
     local d = Dropdown(card, DROP_X, -82, 150, keys, function(k) return BT:StyleName(k) end, style,
         function(k) BT.db[style] = k end,
@@ -214,7 +386,7 @@ local function AreaLook(p, y, prefix, curved, enabledIf, offNote)
         -- (the side areas: their lines can line up left, centered or right)
         local aligns = {}
         for _, al in ipairs(BT.ALIGNS) do aligns[#aligns + 1] = al.key end
-        T.RowLabel(card, L["Alignment"], 12, -110)
+        RowLabel(card, L["Alignment"], 12, -110)
         Dropdown(card, DROP_X, -110, 150, aligns, function(k) return BT:AlignName(k) end, prefix .. "Align",
             function(k) BT.db[prefix .. "Align"] = k end,
             L["Which side this area's lines line up on. Crits that stay in place line up on the other side, "
@@ -429,7 +601,7 @@ local function BuildText(p, refs)
     for _, o in ipairs(BT.OUTLINES) do outlineKeys[#outlineKeys + 1] = o.flags end
 
     -- The lists start after the longest of their labels
-    local dropX = ListX({ T.RowLabel(card, L["Font"], 12, -30), T.RowLabel(card, L["Outline"], 12, -60) })
+    local dropX = ListX({ RowLabel(card, L["Font"], 12, -30), RowLabel(card, L["Outline"], 12, -60) })
     refs.fontDropdown = Dropdown(card, dropX, -30, 220, fontKeys, function(k) k = BT:FontShown(k) return k == "Default" and L["Default"] or k end, "font",
         function(name) BT:SetFont(name) end, L["The letters of every line. Picking one shows a sample line in it. "
         .. "Fonts your other addons share (through LibSharedMedia, like many UI packs) are at the end of the list. "
@@ -484,7 +656,7 @@ local function BuildCrits(p, refs)
     local fontKeys, outlineKeys = { "" }, {}
     for _, name in ipairs(BT:FontNames()) do fontKeys[#fontKeys + 1] = name end
     for _, o in ipairs(BT.OUTLINES) do outlineKeys[#outlineKeys + 1] = o.flags end
-    local dropX = ListX({ T.RowLabel(look, L["Crit font"], 12, -30), T.RowLabel(look, L["Crit outline"], 12, -60) })
+    local dropX = ListX({ RowLabel(look, L["Crit font"], 12, -30), RowLabel(look, L["Crit outline"], 12, -60) })
     refs.critFontDropdown = Dropdown(look, dropX, -30, 220, fontKeys, function(k)
             if k == "" then return L["Same as other lines"] end
             k = BT:FontShown(k)
@@ -792,7 +964,7 @@ local function BuildLayout(p, refs)
     refs.routeDropdowns = {}
     -- (the lists start after the longest name: Russian "Атаки, от которых вы уклоняетесь")
     local labels = {}
-    for i, r in ipairs(BT.ROUTES) do labels[i] = T.RowLabel(card, r.name, 12, -30 - (i - 1) * ROW) end
+    for i, r in ipairs(BT.ROUTES) do labels[i] = RowLabel(card, r.name, 12, -30 - (i - 1) * ROW) end
     local listX = math.max(200, ListX(labels))
     local listW = math.min(220, PAGE_W - 12 - listX)
     for i, r in ipairs(BT.ROUTES) do
@@ -819,7 +991,7 @@ local function BuildLayout(p, refs)
             .. "(from another addon) show more above the bar."] })
     local styles = {}
     for _, st in ipairs(BT.STYLES) do styles[#styles + 1] = st.key end
-    T.RowLabel(plates, L["Movement"], 12, -78)
+    RowLabel(plates, L["Movement"], 12, -78)
     refs.plateStyle = Dropdown(plates, DROP_X, -78, 150, styles, function(k) return BT:StyleName(k) end, "plateStyle",
         function(k) BT.db.plateStyle = k end,
         L["How lines over nameplates move. Scroll: they rise in a column above the nameplate. Pop: each one jumps "
@@ -871,7 +1043,7 @@ end
 local RULE_ROW = 28
 local function BuildSpells(p, refs)
     local card = Card(p, L["Add a spell"], 0, 0, PAGE_W, 92)
-    T.RowLabel(card, L["Spell"], 12, -32)
+    RowLabel(card, L["Spell"], 12, -32)
     local box = T.EditBox(card, 220)
     box:SetPoint("TOPLEFT", DROP_X, -30)
     box:SetMaxLetters(60)
@@ -1029,7 +1201,7 @@ function BT:BuildConfig()
     local refs = {}
     local tabs = {}
     for _, t in ipairs(TABS) do
-        tabs[#tabs + 1] = { key = t.key, label = t.label, icon = t.icon, build = function(body) t.build(body, refs) end }
+        tabs[#tabs + 1] = { key = t.key, label = t.label, icon = t.icon, build = function(body) t.build(body, refs) Reflow(body) end }
     end
     local win = T.Window({
         name = "BattleTextForeverOptions",
@@ -1046,6 +1218,16 @@ function BT:BuildConfig()
             if not BT.db.locked then BT:SetLocked(true) end
         end,
     })
+    -- A page whose labels wrapped can come out taller than the window: then the window
+    -- grows (only ever in some languages; in English every page fits)
+    local over = 0
+    for _, page in pairs(win.pages or {}) do
+        for _, it in ipairs(Placed(page.body)) do
+            if it.o.reflow then over = math.max(over, -it.y + it.o:GetHeight() - T.WINDOW.BODY_H) end
+        end
+    end
+    if over > 0 then win:SetHeight(win:GetHeight() + math.ceil(over)) end
+    win.grownBy = over > 0 and math.ceil(over) or 0
     self:FooterButtons(win, refs)
     for k, v in pairs(refs) do win[k] = v end
     self.config = win
@@ -1156,7 +1338,7 @@ function BT:OpenStealthStyle()
         f.title:SetText(L["Stealthed sign"])
         local card = Card(f, L["Style"], 12, -(COPY_HEADER + 12), PAGE_W, STYLE_CARD_H)
         local on = function() return BT.db.nStealth end
-        local fontLabel = T.RowLabel(card, L["Font"], 12, -30)
+        local fontLabel = RowLabel(card, L["Font"], 12, -30)
         local dropX = math.max(DROP_X, 12 + TextWidth(fontLabel) + 12)
         local fontKeys = { "" }
         for _, name in ipairs(BT:FontNames()) do fontKeys[#fontKeys + 1] = name end

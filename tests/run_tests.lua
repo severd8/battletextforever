@@ -6713,7 +6713,7 @@ end
 for _, f in ipairs(ALL_FRAMES) do
     if f.isSwitch and f.key and inWindow(f) then
         local reach = -f.__hitRect[2]
-        assert(reach >= 8 + #f.label:GetText() * 7, "the label can be clicked: " .. f.key)
+        assert(reach >= 8 + STUB_LETTERS(f.label:GetText()) * 7, "the label can be clicked: " .. f.key)
     end
 end
 -- Controls that do nothing with the settings as they are, are greyed out
@@ -11813,7 +11813,7 @@ step("German fits the options window (buttons grow, controls make room for long 
     assertEq(english.exportButton.__size[1], 90, "a short word keeps the usual width (English)")
     -- A sound list starts after its switch's label, keeping its right edge
     local function after(d, swX, label)
-        local labelRight = swX + 38 + #label * 7
+        local labelRight = swX + 38 + STUB_LETTERS(label) * 7
         assert(d.__pos[1] >= labelRight + 8, label .. ": the list starts after it (" .. tostring(d.__pos[1]) .. ")")
         assertEq(d.__pos[1] + d.__size[1], swX + 244, label .. ": and ends where it always does")
     end
@@ -11858,7 +11858,7 @@ step("Spanish fits the options window (GitHub #42, Javat00), and card titles are
     BT:BuildConfig()
     local win = BT.config
     assertEq(english.critOutlineDropdown.__pos[1], 110, "English: the Crits tab's lists at their usual place")
-    local labelRight = 12 + #"Contorno de críticos" * 7
+    local labelRight = 12 + STUB_LETTERS("Contorno de críticos") * 7
     assert(win.critOutlineDropdown.__pos[1] >= labelRight + 8, "Spanish: they start after \"Contorno de críticos\"")
     assertEq(win.critFontDropdown.__pos[1], win.critOutlineDropdown.__pos[1], "both crit lists line up")
     assertEq(win.fontDropdown.__pos[1], 110, "the Text tab's lists keep their place (short Spanish labels)")
@@ -11873,6 +11873,92 @@ step("Spanish fits the options window (GitHub #42, Javat00), and card titles are
         if f.__text == killLabel and f.__wrap == true then wrapped = true end
     end
     assert(wrapped, "the label wraps")
+    for k in pairs(found) do rawset(L, k, nil) end
+    BT.config = english
+    clear()
+end)()
+
+step("Russian fits the options window: long labels wrap and push what's under them down (GitHub #203)")
+;(function()
+    local found = {}
+    local chunk = assert(loadstring(read_file(ADDON_DIR .. "/Locales/ruRU.lua")))
+    setfenv(chunk, setmetatable({ GetLocale = function() return "ruRU" end }, { __index = _G }))
+    chunk(ADDON, { L = setmetatable({}, { __newindex = function(_, k, v) found[k] = v end }) })
+    local L = ns.L
+    local english = BT.config
+    local function y(o) return select(5, o:GetPoint(1)) end
+    local function inside(f, win)
+        while f do if f == win then return true end f = f.__parent end
+        return false
+    end
+    local function find(win, test)
+        for _, f in ipairs(ALL_FRAMES) do if inside(f, win) and test(f) then return f end end
+    end
+    -- English: nothing wraps, nothing moves, the window keeps its size
+    assertEq(english.grownBy, 0, "English: every page fits as it is")
+    local enTicks = find(english, function(f) return f.key == "tickMerge" and f.valueText end)
+    local enHide = find(english, function(f) return f.key == "minDamage" and f.valueText end)
+    assertEq(y(enHide), -168 - 18, "English: a slider's bar where it always is")
+    assertEq(enHide.title.__wrap, nil, "and its label on one line")
+    assertEq(find(english, function(f) return f.key == "outNotes" and f.label end).label.__wrap, nil,
+        "English: a switch label on one line")
+
+    for k, v in pairs(found) do L[k] = v end
+    BT.config = nil
+    BT:BuildConfig()
+    local win = BT.config
+    -- Motion tab: "Ticks and area hits add up for" wraps before its number, its bar moves down
+    -- under it, the switch beside it stays in its row, and the note under both moves down
+    local ticks = find(win, function(f) return f.key == "tickMerge" and f.valueText end)
+    local title = ticks.title
+    assertEq(title.__wrap, true, "the long slider label wraps")
+    assert(title.__size[1] <= 244 - ticks.numberRoom - 8, "before its number at its longest (" .. title.__size[1] .. ")")
+    assertEq(ticks.numberRoom, STUB_LETTERS(found[" sec"] and ("3.0" .. found[" sec"]) or "3.0 sec") * 7, "(\"3.0 сек.\")")
+    local extra = title:GetStringHeight() - 14
+    assert(extra >= 14, "on two lines or more")
+    assertEq(y(ticks), -116 - 18 - extra, "its bar moves down under it")
+    local split = find(win, function(f) return f.key == "splitExtra" and f.label end)
+    assertEq(y(split), -116, "the switch beside it keeps its row")
+    assertEq(split.label.__wrap, true, "and its own long label wraps")
+    assert(270 + 38 + split.label.__size[1] <= ns.Theme.WINDOW.PAGE_W - 12, "inside the card")
+    local card = ticks.__parent
+    local enCard = enTicks.__parent
+    local enExtra = enTicks.title.__wrap and enTicks.title:GetStringHeight() - 14 or 0
+    assertEq(card.__size[2] - extra, enCard.__size[2] - enExtra, "the card grows by as much")
+    -- Outgoing: "Show hit notes" wraps before the second column; the rows under it move down,
+    -- and the Appearance card under the first moves down by as much as the first grew
+    local notes = find(win, function(f) return f.key == "outNotes" and f.label end)
+    assertEq(notes.label.__wrap, true, "a switch label wraps")
+    assert(12 + 38 + notes.label.__size[1] <= 270 - 8, "before the second column")
+    local enNotes = find(english, function(f) return f.key == "outNotes" and f.label end)
+    local enMin = find(english, function(f) return f.key == "minDamage" and f.valueText end)
+    local minHit = find(win, function(f) return f.key == "minDamage" and f.valueText end)
+    assert(y(minHit) <= y(enMin) - (notes.label:GetStringHeight() - 14), "the next row moves down under it")
+    local look = find(win, function(f) return f.key == "outSize" and f.valueText end).__parent
+    local enLook = find(english, function(f) return f.key == "outSize" and f.valueText end).__parent
+    local outCard = notes.__parent
+    assertEq(y(look) - y(enLook), -(outCard.__size[2] - enNotes.__parent.__size[2]), "the card under it moves down as much")
+    assertEq(y(outCard), 0, "the first card stays where it is")
+    -- "Line order": the box moves along after the long label instead of wrapping it
+    local order = find(win, function(f) return f.__text == found["Line order"] and f.flows end)
+    assertEq(order.__wrap, nil, "the Line order label stays on one line")
+    -- The window grows just enough for the tallest page, and every card fits it
+    assert(win.grownBy > 0 and win.grownBy <= 60, "the window grows a little (" .. win.grownBy .. ")")
+    assertEq(win.__size[2], english.__size[2] + win.grownBy, "by that much")
+    for _, page in pairs(win.pages) do
+        for _, f in ipairs({ page.body:GetChildren() }) do
+            if f.reflow then
+                assert(-y(f) + f.__size[2] <= ns.Theme.WINDOW.BODY_H + win.grownBy, "a card fits the taller window")
+            end
+        end
+    end
+    -- No label runs past the next thing on its row or out of its card
+    for _, f in ipairs(ALL_FRAMES) do
+        if inside(f, win) and f.label and f.__parent and f.__parent.reflow and f.label.__wrap then
+            local x = select(4, f:GetPoint(1))
+            assert(x + 38 + f.label.__size[1] <= f.__parent.__size[1] - 12, "a wrapped label stays in its card")
+        end
+    end
     for k in pairs(found) do rawset(L, k, nil) end
     BT.config = english
     clear()

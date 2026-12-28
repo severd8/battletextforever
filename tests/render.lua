@@ -27,8 +27,10 @@ function M:SetPoint(p, rel, rp, x, y)
     end
     table.insert(self.__pts, a)
 end
-function M:ClearAllPoints() self.__pts = {} end
+local baseClear, baseAll = M.ClearAllPoints, M.SetAllPoints
+function M:ClearAllPoints() baseClear(self) self.__pts = {} end
 function M:SetAllPoints(rel)
+    baseAll(self, rel)
     rel = type(rel) == "table" and rel or nil
     self.__pts = { { p = "TOPLEFT", rel = rel, rp = "TOPLEFT", x = 0, y = 0 },
         { p = "BOTTOMRIGHT", rel = rel, rp = "BOTTOMRIGHT", x = 0, y = 0 } }
@@ -74,7 +76,7 @@ local function Plain(t)
     t = t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", "  ")
     return t
 end
-local function TextWidth(o) return #Plain(o.__text) * FontSize(o) * 0.56 end
+local function TextWidth(o) return STUB_LETTERS(Plain(o.__text)) * FontSize(o) * 0.56 end
 function M:GetStringHeight()
     local size = FontSize(self)
     local w = self.__w
@@ -94,7 +96,10 @@ local function load_file(path)
 end
 load_file("Theme.lua")
 load_file("Locales/Locales.lua")
-load_file("Locales/koKR.lua")
+-- Another language: RENDER_LOCALE=ruRU lua5.1 tests/render.lua (Korean by default)
+local locale = os.getenv("RENDER_LOCALE") or "koKR"
+STATE.locale = locale
+load_file("Locales/" .. locale .. ".lua")
 load_file("Parse.lua")
 load_file("Core.lua")
 load_file("Display.lua")

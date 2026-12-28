@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.73.1
+
+- **Fixed: long labels in other languages no longer run into each other.** In the options window, a label too long for its place (a switch's name, a slider's name, or the name before a list) now wraps onto a second line, and everything under it moves down to make room. If a page then needs more space, the window gets a little taller. In English nothing changes. (GitHub #203)
+- **Fixed: a long name in a list stays inside its box.** A sound or font name too long for its list now ends in "..." instead of spilling out.
+- **Russian translation updated** by neshrow, now covering everything up to 1.73.0. (GitHub #203)
+
 ## 1.73.0
 
 - **New: snap a box to the grid.** Hold Shift as you drop a text area, a crit box or the Stealthed sign, and its middle snaps to the nearest point where the grid lines cross. A plain drop still stays exactly where you let go. (GitHub #202)

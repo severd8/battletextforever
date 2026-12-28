@@ -94,6 +94,7 @@ function Methods:CreateTexture() return newObj("Texture", nil, self) end
 function Methods:CreateFontString(_, _, template)
     local f = newObj("FontString", nil, self); f.__text = ""
     f.__noFont = not template
+    f.__fontTemplate = template
     return f
 end
 function Methods:CreateAnimationGroup() local g = newObj("AnimationGroup", nil, self); g.__playing = false return g end
@@ -163,7 +164,41 @@ function Methods:GetFont() return "Fonts\\FRIZQT__.TTF", 10, "" end
 function Methods:GetRegions() local r = {} for _, c in ipairs(self.__children) do if c.__kind == "Texture" or c.__kind == "FontString" then r[#r + 1] = c end end return unpack(r) end
 function Methods:GetObjectType() return self.__kind end
 function Methods:GetHighlightTexture() return nil end
-function Methods:GetPoint() return "CENTER", UIParent, "CENTER", 12, 34 end
+-- Anchors, like the game: GetNumPoints, GetPoint(i) as they were set (one per point name)
+local function Anchors(self) self.__anchors = self.__anchors or {} return self.__anchors end
+function Methods:GetNumPoints() return #Anchors(self) end
+function Methods:GetPoint(i)
+    local a = Anchors(self)[i or 1]
+    if not a then return end
+    return a[1], a[2], a[3], a[4], a[5]
+end
+function Methods:ClearAllPoints() self.__anchors = {} end
+function Methods:SetAllPoints(rel)
+    rel = type(rel) == "table" and rel or self.__parent
+    self.__anchors = { { "TOPLEFT", rel, "TOPLEFT", 0, 0 }, { "BOTTOMRIGHT", rel, "BOTTOMRIGHT", 0, 0 } }
+end
+function Methods:GetParent() return self.__parent end
+function Methods:GetChildren()
+    local r = {}
+    for _, c in ipairs(self.__children) do
+        if c.__kind ~= "Texture" and c.__kind ~= "FontString" and not c.__kind:find("^Animation") then r[#r + 1] = c end
+    end
+    return unpack(r)
+end
+-- How tall a text is: 14 a line (12 letters and 2 between; small fonts 12, with narrower letters),
+-- more when it wraps at its width
+function Methods:GetStringHeight()
+    local small = tostring(self.__fontTemplate or ""):find("Small")
+    local lineH, letterW = small and 12 or 14, small and 5.6 or 7
+    local text = tostring(self.__text or "")
+    local lines = 1 + select(2, text:gsub("\n", ""))
+    local w = self.__size and self.__size[1]
+    if self.__wrap and w and w > 0 then
+        lines = 0
+        for part in (text .. "\n"):gmatch("(.-)\n") do lines = lines + math.max(1, math.ceil(STUB_LETTERS(part) * letterW / w)) end
+    end
+    return lines * lineH
+end
 function Methods:GetLeft() return self.__left end
 function Methods:GetTop() return self.__top end
 local oldSetPoint
@@ -172,6 +207,13 @@ function Methods:SetPoint(p, rel, rp, x, y)
     self.__point = p
     if type(rel) == "table" then self.__pos = { x or 0, y or 0 } else self.__pos = { rel or 0, rp or 0 } end
     self.__rel = type(rel) == "table" and rel or nil
+    local a
+    if type(rel) == "table" then a = { p, rel, rp or p, x or 0, y or 0 }
+    elseif type(rel) == "string" then a = { p, self.__parent, rel, rp or 0, x or 0 }
+    else a = { p, self.__parent, p, rel or 0, rp or 0 } end
+    local list = Anchors(self)
+    for i, old in ipairs(list) do if old[1] == p then table.remove(list, i) break end end
+    list[#list + 1] = a
 end
 -- Keyboard: EnableKeyboard is protected and SetPropagateKeyboardInput restricted in a fight
 function Methods:EnableKeyboard(on)
@@ -828,8 +870,11 @@ function Methods:SetShadowOffset(x, y) self.__shadow = { x, y } end
 function Methods:SetHitRectInsets(l, r, t, b) self.__hitRect = { l, r, t, b } end
 function Methods:SetWordWrap(on) self.__wrap = on end
 -- (about 7 pixels a letter: close enough to place things by)
-function Methods:GetStringWidth() return #tostring(self.__text or "") * 7 end
-function Methods:GetTextWidth() return #tostring(self.__text or "") * 7 end
+-- (letters, not bytes: a Cyrillic or accented letter is one letter wide)
+local function Letters(t) return select(2, tostring(t or ""):gsub("[^\128-\191]", "")) end
+STUB_LETTERS = Letters
+function Methods:GetStringWidth() return Letters(self.__text) * 7 end
+function Methods:GetTextWidth() return Letters(self.__text) * 7 end
 
 -- Sounds the addon played, by sound kit number
 -- (STATE.missingSounds[kit]: a sound this client doesn't have, which doesn't play)
