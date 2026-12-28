@@ -6220,6 +6220,40 @@ do
     BT.db.layoutGrid = true
     BT:ApplyAreas()
     assertEq(g:IsShown(), true, "on again")
+    local step
+    for _, t in ipairs(g.lines) do
+        if t:IsShown() and t.__point == "BOTTOM" and t.__pos[1] > 0 then step = math.min(step or 999, t.__pos[1]) end
+    end
+    assertEq(step, 20, "20 pixel squares (1.73.0, smaller than 1.72.0's 40)")
+    -- Shift as a box is dropped: its middle snaps to where the grid's lines cross (1.73.0)
+    do
+        local a, pos = BT.areas.outgoing, BT.db.areas.outgoing
+        local x0, y0 = pos.x, pos.y
+        a.GetCenter = function() return 113, 47 end
+        a.mover.__scripts.OnDragStop(a.mover)
+        assertEq(pos.x .. "," .. pos.y, "113,47", "a plain drop stays where it's let go")
+        STATE.shift = true
+        a.mover.__scripts.OnDragStop(a.mover)
+        assertEq(pos.x .. "," .. pos.y, "120,40", "with Shift: snapped to the grid")
+        a.GetCenter = function() return -131, -9 end
+        a.mover.__scripts.OnDragStop(a.mover)
+        assertEq(pos.x .. "," .. pos.y, "-140,0", "either side of the middle")
+        -- a crit box snaps on the screen's grid too, kept from its area's top middle
+        local box = a.critBox
+        box.GetCenter = function() return 527, 291 end
+        a.GetCenter = function() return 400, 260 end
+        a.GetTop = function() return 383 end
+        box.__scripts.OnDragStop(box)
+        assertEq(BT.db.critSpots.outgoing.x .. "," .. BT.db.critSpots.outgoing.y, (520 - 400) .. "," .. (300 - 383),
+            "a crit box: its middle on the grid")
+        STATE.shift = nil
+        box.__scripts.OnDragStop(box)
+        assertEq(BT.db.critSpots.outgoing.x .. "," .. BT.db.critSpots.outgoing.y, "127,-92", "without Shift: where it was dropped")
+        box.GetCenter, a.GetCenter, a.GetTop = nil, nil, nil
+        BT.db.critSpots = {}
+        pos.x, pos.y = x0, y0
+        BT:ApplyAreas()
+    end
     -- a picked box shows its X and Y; typing one and Enter moves it there
     local a, pos = BT.areas.outgoing, BT.db.areas.outgoing
     local x0, y0 = pos.x, pos.y

@@ -147,7 +147,8 @@ function BT:SaveStealthSpot()
     local ux, uy = UIParent:GetCenter()
     cx, cy, ux, uy = Num(cx), Num(cy), Num(ux), Num(uy)
     if cx and cy and ux and uy then
-        self.db.stealthSpot = { x = math.floor(cx - ux + 0.5), y = math.floor(cy - uy + 0.5) }
+        local x, y = self:SnapToGrid(math.floor(cx - ux + 0.5), math.floor(cy - uy + 0.5))
+        self.db.stealthSpot = { x = x, y = y }
     end
     h.placed = nil
     self:PlaceStealthSign()

@@ -352,7 +352,8 @@ local function BuildGeneral(p, refs)
         L["\"BattleText Forever loaded. Type /btf for options.\" in chat when you log in or /reload."])
     Setting(card, L["Grid while moving"], COL2, -134, "layoutGrid",
         L["While the text areas are unlocked, a faint grid covers the screen to line the boxes up, with the screen's "
-        .. "middle in gold. A picked box also shows its X and Y under it: type a number and press Enter."])
+        .. "middle in gold. A picked box also shows its X and Y under it: type a number and press Enter."] .. " "
+        .. L["Hold Shift as you drop a box to snap it to the grid."])
     Setting(card, L["Ask me to share data"], COL2, -108, "shareReminder",
         L["At most once a week, after a fight, a line in chat asks you to send your recorded combat lines "
         .. "with /btf share. They help name spells right for your class."])

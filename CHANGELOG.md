@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.73.0
+
+- **New: snap a box to the grid.** Hold Shift as you drop a text area, a crit box or the Stealthed sign, and its middle snaps to the nearest point where the grid lines cross. A plain drop still stays exactly where you let go. (GitHub #202)
+- **Changed: smaller grid squares.** The grid you see while moving the text areas now has a line every 20 pixels instead of 40.
+
 ## 1.72.0
 
 - **Fixed: Blade Flurry's hits show as Blade Flurry.** The extra hit Blade Flurry lands on a second mob was taken for one of your auto attacks. With auto attacks turned off it didn't show at all, and otherwise it looked like a plain white hit. Now it shows with Blade Flurry's name and icon. (GitHub #200)

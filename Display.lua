@@ -243,6 +243,13 @@ function BT:SaveCritSpot(box)
     local ax = box.area:GetCenter()
     local top = box.area:GetTop()
     cx, cy, ax, top = Num(cx), Num(cy), Num(ax), Num(top)
+    -- (snapped on the screen's grid, then kept from the area's top middle as always)
+    local ux, uy = UIParent:GetCenter()
+    ux, uy = Num(ux), Num(uy)
+    if cx and cy and ux and uy then
+        local sx, sy = self:SnapToGrid(cx - ux, cy - uy)
+        cx, cy = sx + ux, sy + uy
+    end
     if cx and cy and ax and top then
         if type(self.db.critSpots) ~= "table" then self.db.critSpots = {} end
         self.db.critSpots[box.key] = { x = math.floor(cx - ax + 0.5), y = math.floor(cy - top + 0.5) }
@@ -465,8 +472,17 @@ function BT:UpdatePositionBox()
 end
 
 -- A faint grid over the screen while the areas are unlocked (GitHub #202), to line the boxes up:
--- a line every GRID_STEP pixels from the screen's middle, the middle two in gold
-local GRID_STEP = 40
+-- a line every GRID_STEP pixels from the screen's middle, the middle two in gold (40 in 1.72.0; 20 since
+-- 1.73.0, the author's ask: "can the grid be smaller squares?")
+local GRID_STEP = 20
+-- Shift held as a box is dropped: its middle goes to the nearest place the grid's lines cross (the
+-- author's pick, 1.73.0: "snap to grid" only with Shift, so a plain drop stays where it's let go).
+-- x, y from the screen's middle.
+function BT:SnapToGrid(x, y)
+    if not (IsShiftKeyDown and IsShiftKeyDown()) then return x, y end
+    local function near(v) return math.floor(v / GRID_STEP + 0.5) * GRID_STEP end
+    return near(x), near(y)
+end
 function BT:UpdateGrid()
     local show = not self.db.locked and self.db.layoutGrid
     local g = self.grid
@@ -522,7 +538,7 @@ function BT:SaveAreaPosition(a)
     cx, cy, ux, uy = Num(cx), Num(cy), Num(ux), Num(uy)
     if not (cx and cy and ux and uy) then return end
     local pos = self.db.areas[a.key]
-    pos.x, pos.y = math.floor(cx - ux + 0.5), math.floor(cy - uy + 0.5)
+    pos.x, pos.y = self:SnapToGrid(math.floor(cx - ux + 0.5), math.floor(cy - uy + 0.5))
     a:ClearAllPoints()
     a:SetPoint("CENTER", UIParent, "CENTER", pos.x, pos.y)
     if self.selectedArea then self:UpdatePositionBox() end
