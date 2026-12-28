@@ -740,8 +740,11 @@ end
 -- weapon's icon. Returns "pet" when your pet is on that mob, else true; nil when it may be yours.
 function BT:NotYourSwing(h)
     if not self.swungAt or not h or not h.time then return nil end
-    if self.meleeAt and h.time - self.meleeAt <= SWING_RECENT then return nil end
+    -- (your pet first: no swing of yours matched this hit (SwingHand), so even right after a melee
+    -- swing of yours it's your pet's. GitHub #195: a hunter's share, once in melee, every pet
+    -- hit for the next 6s showed the hunter's weapon icon, ~100 of them)
     if PetOn(h.unit) then return "pet" end
+    if self.meleeAt and h.time - self.meleeAt <= SWING_RECENT then return nil end
     -- (no pet on it: only while you're shooting, a ranged swing lately and no melee one)
     if h.time - self.swungAt <= SWING_RECENT then return true end
     return nil

@@ -2444,7 +2444,8 @@ STATE.pet, STATE.unit.pet = true, { target = STATE.who.target }
 hidden(79)
 Advance(0.6)
 fire("UNIT_COMBAT", "target", "WOUND", "", 19, 1)
-assertEq(last("outgoing"), "19", "your pet on your target: a white hit may take an earlier line")
+-- (no swing of yours matched it, so it shows as your pet's, even 2.6s after a melee swing of yours: GitHub #195)
+assertEq(last("outgoing"), "(Pet) 19", "your pet on your target: a white hit may take an earlier line")
 STATE.pet, STATE.unit.pet = false, nil
 -- Not swinging (no PLAYER_SWING for a while): an earlier line is no swing's, and a white hit after
 -- it is someone else's (GitHub #140: a shadow priest saw the tank's white hits as random melee
@@ -2503,11 +2504,11 @@ STATE.who.target = "soloMob"
 STATE.pet, STATE.unit.pet = true, { target = "soloMob" }
 Advance(1.3)
 fire("UNIT_COMBAT", "target", "WOUND", "", 21, 1)
-assertEq(last("outgoing"), "21", "your pet on your target: its hits (and so any) still show")
+assertEq(last("outgoing"), "(Pet) 21", "your pet on your target: its hits (and so any) still show")
 STATE.pet, STATE.unit.pet = false, nil
 Advance(1.3)
 fire("UNIT_COMBAT", "target", "WOUND", "", 96, 1)
-assertEq(last("outgoing"), "21", "pet gone: back to needing a line or a swing")
+assertEq(last("outgoing"), "(Pet) 21", "pet gone: back to needing a line or a swing")
 -- A swing's hit can land 1.5s after the swing and its line (the author's bear, 2026-12-04, checked
 -- against the game's combat log file: 4 white hits 1.26 to 1.50s late were dropped in 1.60.0)
 Advance(1.3)
@@ -8564,14 +8565,19 @@ do
     assertEq(last("outgoing"), "(Pet) Dodge", "\"Pet\" off hides them")
     BT.db.outPet = true
     clear()
-    -- In melee (a main hand swing lately), your hit is your axe's as before, pet or not
+    -- In melee (a main hand swing lately), your hit is your axe's as before. A hit no swing of yours
+    -- matched is your pet's when it's on that mob (GitHub #195), the axe's only with no pet on it.
     fire("PLAYER_SWING", 2.6, 0)
     Advance(0.4)
     wound(50, 1)
     assertEq(last("outgoing"), "|T132400:0|t 50", "your own melee swing: the axe")
     Advance(0.5)
     wound(51, 1)
-    assertEq(last("outgoing"), "|T132400:0|t 51", "and while you're in melee, a hit with no swing still is")
+    assertEq(last("outgoing"), "(Pet) 51", "and while you're in melee, a hit with no swing on your pet's mob is your pet's")
+    STATE.unit.mobA.target = "me"
+    Advance(0.3)
+    wound(52, 1)
+    assertEq(last("outgoing"), "|T132400:0|t 52", "with no pet on it, a hit with no swing is still the axe's")
     STATE.pet, STATE.unit.mobA.target = false, "me"
     STATE.equipped[16] = nil
     SetIcons(false)
@@ -8703,6 +8709,40 @@ do
     BT:SendHawk("x2")
     BT:SendHawk(BT.hawks[1].key)
     assertEq(#BT.hawks, 2, "two hawks out at most")
+    STATE.pet, STATE.unit.pet, STATE.unit.mobA.target = false, nil, "me"
+    SetIcons(false)
+    BT.hands, BT.meleeAt, BT.swungAt, BT.hawks, BT.petName, BT.flying = nil, nil, nil, nil, nil, nil
+    BT.db.merge = true
+    clear()
+end
+
+step("your pet's hits right after a melee swing of yours (GitHub #195)")
+-- A hunter's share: once in melee, the pet's hits for the next 6s showed the hunter's weapon icon
+do
+    STATE.who.target = "mobA"
+    freshFight()
+    BT.db.merge = false
+    SetIcons(true)
+    STATE.spellIcons[6603] = 135274
+    BT.iconCache = nil
+    BT.hands, BT.meleeAt, BT.swungAt, BT.flying, BT.hawks, BT.petName = nil, nil, nil, nil, nil, nil
+    STATE.pet, STATE.unit.pet = true, { name = "Fluffy" }
+    STATE.unit.mobA.target = "pet"
+    fire("PLAYER_SWING", 2.8, 0)
+    Advance(0.3)
+    wound(40, 1)
+    assert(not last("outgoing"):find("Fluffy"), "the hit with your swing is yours")
+    Advance(0.4)
+    wound(12, 1)
+    assertEq(last("outgoing"), "(Fluffy) 12", "the next one, no swing of yours with it: your pet's")
+    Advance(3)
+    wound(13, 1)
+    assertEq(last("outgoing"), "(Fluffy) 13", "and 3s later")
+    -- no pet on it: as before, your weapon's icon so soon after a melee swing
+    STATE.unit.mobA.target = "me"
+    Advance(0.3)
+    wound(14, 1)
+    assert(not last("outgoing"):find("Fluffy"), "no pet on the mob: not your pet's")
     STATE.pet, STATE.unit.pet, STATE.unit.mobA.target = false, nil, "me"
     SetIcons(false)
     BT.hands, BT.meleeAt, BT.swungAt, BT.hawks, BT.petName, BT.flying = nil, nil, nil, nil, nil, nil
