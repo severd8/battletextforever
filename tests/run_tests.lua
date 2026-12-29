@@ -15322,5 +15322,49 @@ step("Blade Flurry's blows on a second mob (GitHub #200)")
     BT:RemakeSpellLists()
 end)()
 
+
+step("a Rake tick between your swing and its white hit doesn't take the swing")
+-- tests/real_fight34.txt (1.73.2, a cat druid alone, Combat Log on "My actions", checked against the
+-- game's own combat log file of the same fight). Each of three swings was followed by a Rake tick with
+-- its own tick line, then the swing's white hit 0.2-0.7s later. The tick took the swing (ClaimSwing ran
+-- before its own line was looked at) and the white hit was dropped as "no line of yours with it".
+-- The file says all three white hits were the druid's auto attacks, and the ticks his Rake.
+;(function()
+    local namesBefore = {}
+    for id, name in pairs({ [9904] = "Rake", [9849] = "Claw" }) do
+        namesBefore[id] = rawget(STATE.spellNames, id) or false
+        STATE.spellNames[id] = name
+    end
+    freshFight()
+    STATE.class, STATE.race, STATE.group = "DRUID", "Tauren", false
+    BT.listsMissing, BT.listsRemade, BT.castCanDo = true, nil, nil
+    BT:RemakeSpellLists()
+    BT.flying, BT.swings, BT.dots, BT.areaOn, BT.swungAt, BT.meleeAt, BT.unnamed, BT.tickLines = nil, nil, nil, nil, nil, nil, nil, nil
+    BT.db.debug, BT.recorded, BT.hiddenSeen = true, {}, nil
+    replay("real_fight34.txt")
+    local rec = BT.recorded
+    BT.db.debug, BT.recorded = false, nil
+    local at, offset = {}, nil
+    for _, r in ipairs(rec) do
+        local c = r:match("^%s*([%d%.]+)%s+CAST 9904")
+        if c and not offset then offset = tonumber(c) - 949.758 end
+        local t, what = r:match("^%s*([%d%.]+)%s+nameplate3 %(hidden amount%): (.+)$")
+        if what and offset then at[("%.3f"):format(tonumber(t) - offset)] = what end
+    end
+    for _, t in ipairs({ "952.714", "955.726", "958.779" }) do
+        assertEq(at[t], "tick of Rake", "the hit with a tick's line at " .. t .. " is Rake's tick")
+    end
+    for _, t in ipairs({ "952.909", "956.351", "959.438" }) do
+        assertEq(at[t], "shown", "the white hit after the tick at " .. t .. " is your swing's, shown")
+    end
+    for id, name in pairs(namesBefore) do STATE.spellNames[id] = name or nil end
+    BT.listsMissing, BT.listsRemade, BT.castCanDo = true, nil, nil
+    BT:RemakeSpellLists()
+    BT.flying, BT.swings, BT.dots, BT.areaOn, BT.swungAt, BT.meleeAt, BT.unnamed, BT.tickLines = nil, nil, nil, nil, nil, nil, nil, nil
+    BT.hiddenSeen = true
+    STATE.who, STATE.race = {}, nil
+    clear()
+end)()
+
 assertClean("by the end")
 print("ALL TESTS PASSED")

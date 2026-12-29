@@ -1,0 +1,55 @@
+  949.758  SENT 9904 to target [sent a name with a space]
+  949.758  CAST 9904 Rake
+  949.758  hidden  |Ky1193|k color 1.000 0.851 0.251 (direct)
+  949.758  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+  949.758  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+  950.401  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+  950.401  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+  950.954  SWING 0
+  951.312  UNIT_COMBAT player DODGE  (hidden amount) school 1
+  951.387  UNIT_COMBAT nameplate3 PARRY  (hidden amount) school 1
+  951.387  UNIT_COMBAT target PARRY  (hidden amount) school 1: same hit, under another name
+  952.477  SWING 0
+  952.477  hidden  |Ky1194|k color 0.851 0.851 0.851 (swing)
+  952.485  UNIT_COMBAT player WOUND  (hidden amount) school 1
+  952.714  UNIT_COMBAT nameplate3 WOUND CRITICAL (hidden amount) school 1
+  952.714  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1: same hit, under another name
+  952.714  hidden  |Ky1195|k color 0.749 0.549 1.000 (tick)
+  952.909  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+  952.909  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+  953.694  SENT 9849 to target [sent a name with a space]
+  953.694  CAST 9849 Claw
+  953.694  hidden  |Ky1196|k color 1.000 0.851 0.251 (direct)
+  953.694  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+  953.694  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+  954.039  SWING 0
+  954.504  UNIT_COMBAT player DODGE  (hidden amount) school 1
+  954.799  UNIT_COMBAT nameplate3 DODGE  (hidden amount) school 1
+  954.799  UNIT_COMBAT target DODGE  (hidden amount) school 1: same hit, under another name
+  955.586  SWING 0
+  955.586  hidden  |Ky1189|k color 0.851 0.851 0.851 (swing)
+  955.726  UNIT_COMBAT nameplate3 WOUND CRITICAL (hidden amount) school 1
+  955.726  UNIT_COMBAT target WOUND CRITICAL (hidden amount) school 1: same hit, under another name
+  955.726  hidden  |Ky1197|k color 0.749 0.549 1.000 (tick)
+  956.351  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+  956.351  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+  956.536  UNIT_COMBAT player WOUND  (hidden amount) school 1
+  957.072  SWING 0
+  957.072  hidden  |Ky1187|k color 0.851 0.851 0.851 (swing)
+  957.502  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+  957.502  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+  957.731  SENT 9849 to target [sent a name with a space]
+  957.731  CAST 9849 Claw
+  957.731  hidden  |Ky1198|k color 1.000 0.851 0.251 (direct)
+  957.731  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+  957.731  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+  958.438  UNIT_COMBAT player WOUND  (hidden amount) school 1
+  958.673  SWING 0
+  958.673  hidden  |Ky1189|k color 0.851 0.851 0.851 (swing)
+  958.779  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+  958.779  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+  958.779  hidden  |Ky1199|k color 0.749 0.549 1.000 (tick)
+  959.438  UNIT_COMBAT nameplate3 WOUND  (hidden amount) school 1
+  959.438  UNIT_COMBAT target WOUND  (hidden amount) school 1: same hit, under another name
+  959.682  SWING 0
+  959.682  hidden  |Ky1200|k color 0.851 0.851 0.851 (swing)

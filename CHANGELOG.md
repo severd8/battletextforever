@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.73.3
+
+- **Fixed: auto attacks no longer go missing after a Rake or Rip tick.** When one of your bleed ticks landed between your swing and that swing's hit, the tick used up the swing, and the auto attack that followed a moment later wasn't shown. Those auto attacks show again. Thanks for the session and its combat log!
+
 ## 1.73.2
 
 - **Fixed: your DoT ticks keep their names after you switch target.** In some dungeons the game hides which mob is which. There, once you moved to a new target, every tick of your Corruption, Bane of Agony or Siphon Life on the mob you'd left showed with no name. They're named again. (GitHub #190)

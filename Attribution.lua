@@ -3600,6 +3600,17 @@ function BT:ResolveFrame(seq, first, last)
             -- One line comes for a whole set of your shields' answers (MarkShieldSets): the rest
             -- of the set takes none, and leaves the frame's other lines to your ticks
             if not claimed and h.shieldSet and h.shieldSet.lined then claimed = true end
+            -- (a tick of yours with a line in its own frame takes that line, not your swing: the author's
+            -- cat druid share, 2026-12-29: a Rake or Rip tick landing between your swing and its white hit took the
+            -- swing, kept its own line unused, and the white hit 0.3-0.7s later was dropped)
+            if not claimed and healOfYours and h.kind == "damage" and self:TickFor(h) then
+                for k, at in ipairs(self.credits or {}) do
+                    if at == h.time and self:CreditFits(k, h) then
+                        claimed = self:ClaimHit(h.time, h)
+                        break
+                    end
+                end
+            end
             if not claimed and healOfYours then
                 swung = self:ClaimSwing(h)
                 claimed = swung or self:ClaimHit(h.time, h) or self:ClaimFlight(h)

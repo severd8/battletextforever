@@ -44,7 +44,7 @@
 245.358 nameplate3 (hidden amount): tick of Rake
 245.575 nameplate3 (hidden amount): no line of yours with it
 245.647 nameplate3 (hidden amount): no line of yours with it
-245.679 nameplate3 (hidden amount): no line of yours with it
+245.679 nameplate3 (hidden amount): shown
 245.790 nameplate3 (hidden amount): no line of yours with it
 245.896 nameplate3 (hidden amount): no line of yours with it
 246.006 nameplate3 (hidden amount): no line of yours with it

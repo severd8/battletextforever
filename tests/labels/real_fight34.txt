@@ -1,0 +1,13 @@
+949.758 nameplate3 (hidden amount): cast of Rake
+950.401 nameplate3 (hidden amount): shown
+951.387 nameplate3 (hidden amount): shown
+952.714 nameplate3 (hidden amount): tick of Rake
+952.909 nameplate3 (hidden amount): shown
+953.694 nameplate3 (hidden amount): cast of Claw
+954.799 nameplate3 (hidden amount): shown
+955.726 nameplate3 (hidden amount): tick of Rake
+956.351 nameplate3 (hidden amount): shown
+957.502 nameplate3 (hidden amount): shown
+957.731 nameplate3 (hidden amount): cast of Claw
+958.779 nameplate3 (hidden amount): tick of Rake
+959.438 nameplate3 (hidden amount): shown

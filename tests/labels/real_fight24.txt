@@ -17,7 +17,7 @@
 1097.832 nameplate4 (hidden amount): shown
 1097.784 player heal: named Rejuvenation
 1098.369 nameplate4 (hidden amount): tick of Rake
-1099.162 nameplate4 (hidden amount): no line of yours with it
+1099.162 nameplate4 (hidden amount): shown
 1099.401 nameplate4 (hidden amount): cast of Ferocious Bite
 1100.164 nameplate4 (hidden amount): shown
 1100.405 player heal: named Regrowth
@@ -61,7 +61,7 @@
 1287.478 player heal: named Regrowth
 1287.682 player heal: named Rejuvenation
 1288.089 nameplate3 (hidden amount): tick of Rake
-1288.896 nameplate3 (hidden amount): no line of yours with it
+1288.896 nameplate3 (hidden amount): shown
 1289.057 nameplate3 (hidden amount): no line of yours with it
 1289.893 nameplate3 (hidden amount): shown
 1290.485 player heal: named Regrowth
@@ -76,7 +76,7 @@
 1293.907 nameplate3 (hidden amount): shown
 1294.137 nameplate3 (hidden amount): tick of Rake
 1294.397 nameplate3 (hidden amount): cast of Ferocious Bite
-1295.136 target (hidden amount): no line of yours with it
+1295.136 target (hidden amount): shown
 1296.422 player heal: named Regrowth
 1296.422 player heal: named Thrill of Adventure
 1298.423 player heal: named Thrill of Adventure
