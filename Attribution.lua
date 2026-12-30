@@ -788,8 +788,19 @@ end
 function BT:FlurryFor(h)
     local at = self.flurryAt
     if not (at and h.time >= at and h.time - at <= FLURRY_LASTS) then return nil end
-    if h.kind ~= "damage" or Num(h.school) ~= 1 or not h.key then return nil end
-    if h.key == UnitKey("target") then return nil end
+    if h.kind ~= "damage" or Num(h.school) ~= 1 then return nil end
+    local key, plateHit = h.key, nil
+    if not key then
+        -- (where the game hides mob IDs, in a dungeon, the other mob has none: it's known by its
+        -- nameplate, and the game still says it isn't your target. GitHub #200, a rogue's 1.73.3
+        -- share: every copy there had no ID and none was named)
+        local unit = Str(h.unit)
+        if not (unit and unit:find("^nameplate%d")) or Flag(UnitIsUnit, unit, "target") then return nil end
+        key = unit
+        plateHit = self.targetPlates and self.targetPlates[unit]
+    elseif key == UnitKey("target") then
+        return nil
+    end
     if (h.castsInFrame or 0) > 0 or not self:DirectLineOnly(h.time) then return nil end
     local blow = self.meleeAt
     local cast = self.lastSpellcast and self.lastSpellcast.at
@@ -798,10 +809,13 @@ function BT:FlurryFor(h)
     -- (not the mob that blow itself landed on: the copy goes to another one. The share's killing
     -- swing: the dying target's second hit and the copy on the next mob shared one frame and line)
     -- (a copy before it doesn't count: two swings at once send two copies to the same mob)
-    local struck = self.struck and self.struck[h.key]
+    local struck = self.struck and self.struck[key]
+    -- (with IDs hidden: your target's hit that came under this nameplate too. The same rogue's killing
+    -- swing: the dying target, no longer your target, took a second hit in the copy's frame)
+    if plateHit and plateHit >= blow and plateHit <= h.time then return nil end
     local copy = self.flurryCopy
-    if struck and struck >= blow and not (copy and copy.key == h.key and copy.at == struck) then return nil end
-    self.flurryCopy = { key = h.key, at = h.time }
+    if struck and struck >= blow and not (copy and copy.key == key and copy.at == struck) then return nil end
+    self.flurryCopy = { key = key, at = h.time }
     return { id = FLURRY[1], name = SpellName(FLURRY[1]) or FLURRY[2] }
 end
 
@@ -1778,6 +1792,16 @@ local function PoisonNamed(base)
     return nil
 end
 
+-- The spell an item casts when it goes off (Flame Lash for Heart of Wyrmthalak), by its ID
+local function ItemSpellName(itemID)
+    local getSpell = C_Item and C_Item.GetFirstTriggeredSpellForItem
+    if not (getSpell and itemID) then return nil end
+    local okQ, quality = pcall(C_Item.GetItemQualityByID or function() end, itemID)
+    if not (okQ and Num(quality)) then return nil end
+    local okS, spellID = pcall(getSpell, itemID, quality)
+    return okS and Num(spellID) and SpellName(spellID) or nil
+end
+
 local SCHOOL_NAMES = { [2] = "Holy", [4] = "Fire", [8] = "Nature", [16] = "Frost", [32] = "Shadow", [64] = "Arcane" }
 -- report: a list to fill with what each item's lines were taken for (/btf gear)
 function BT:ScanItemShields(report)
@@ -1841,8 +1865,18 @@ function BT:ScanItemShields(report)
                     end
                     -- What it does to the mob you hit: named after the item (or the enchant)
                     local proc = text:match("^Chance on hit: (.+)") or text:match("^Equip: Chance on hit: (.+)")
+                    local procName = name
+                    -- (or an Equip line in other words, named by the item's own spell: Heart of Wyrmthalak,
+                    -- "Equip: Melee and Ranged attacks have a chance to deal 112 to 168 Fire damage. Deals 3
+                    -- times as much damage to Orcs.", its spell Flame Lash. GitHub #199: a rogue's /btf gear)
+                    local chance = not proc and kind == "equip" and body:match("[Cc]hance to deal (%d.+)")
+                    if chance then proc, procName = chance, ItemSpellName(itemID) or name end
                     local procSchool, most
                     if proc then procSchool, most = ProcDamage(proc) end
+                    if chance and most then
+                        local times = proc:match("(%d+) times as much damage")
+                        if times then most = most * tonumber(times) end
+                    end
                     if not procSchool and not english and kind == "proc" then
                         -- (in another language: the school's word, and the most it does from its numbers)
                         local nums = Numbers(body)
@@ -1852,8 +1886,9 @@ function BT:ScanItemShields(report)
                     local poison, poisonName
                     if (slot == 16 or slot == 17) then poison, poisonName = PoisonNamed(EnchantBase(text)) end
                     if procSchool then
-                        procs[#procs + 1] = { name = name, school = procSchool, most = most, icon = icon }
+                        procs[#procs + 1] = { name = procName, school = procSchool, most = most, icon = icon }
                         took = ("chance on hit: %s, up to %s"):format(SCHOOL_NAMES[procSchool] or procSchool, tostring(most))
+                        if procName ~= name then took = took .. " (" .. procName .. ")" end
                     elseif ENCHANT_PROCS[text] then
                         procs[#procs + 1] = { name = text, school = ENCHANT_PROCS[text], icon = icon }
                         took = "weapon enchant"
@@ -4057,6 +4092,12 @@ function BT:OnUnitHit(unit, action, flag, amount, school)
     elseif not self:FirstSight(unit, now) then
         -- (before the questions below: the copies under other names cost nothing more)
         why = "same hit, under another name"
+        -- (the nameplate your target's hit came under: where mob IDs are hidden, it's how that mob is
+        -- known once it's no longer your target, FlurryFor)
+        if not healing and unit:find("^nameplate%d") and Flag(UnitIsUnit, unit, "target") then
+            self.targetPlates = self.targetPlates or {}
+            self.targetPlates[unit] = now
+        end
     elseif not healing then
         -- (Fighting asks the game up to six questions: asked once)
         local fighting = Fighting(unit)

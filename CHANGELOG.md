@@ -3,6 +3,10 @@
 ## 1.74.0
 
 - **New: window styles.** A list in the options window's header, next to X, gives BattleText's windows a new look: Current (the red and gold you know), Hairline gold, Slate, Ivory page, Smoke glass, Pixel tight (takes your class colour) and Classic frame. Only the colours change, plus the titles' font in some styles. Every setting stays exactly where it is, so nothing moves or gets cut off, in any language. Pick one, then type /reload to see it. The game doesn't let addons reload for you, so a popup reminds you.
+- **Fixed: Blade Flurry shows by name in dungeons too.** In places where the game hides which mob is which, Blade Flurry's extra hits on the second mob still came through as auto attacks (or didn't show at all with auto attacks turned off). They're named Blade Flurry there now as well. (GitHub #200)
+- **Fixed: Flame Lash from Heart of Wyrmthalak is named.** BattleText didn't understand trinkets worded "Melee and Ranged attacks have a chance to deal...", so their hits showed with no name and couldn't be hidden on the Spells tab. Those hits are now named after the trinket's spell (Flame Lash), so a Spells tab rule can catch them. (GitHub #199)
+
+Thanks for the shares and the /btf gear dump!
 
 ## 1.73.3
 

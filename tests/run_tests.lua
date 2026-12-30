@@ -3911,7 +3911,8 @@ function replay(file, happenings, whoToo, friends)
     BT.Emit = realEmit
     BT.Record, BT.db.debug = realRecord, debugWas
     STATE.who = {}
-    checkLabels(file, verdicts)
+    -- (REPLAY_NO_LABELS: a test's own run of a file under other conditions, checked by the test itself)
+    if not REPLAY_NO_LABELS then checkLabels(file, verdicts) end
     return out, count
 end
 end
@@ -8038,6 +8039,33 @@ on("target", 104, 16)
 assertEq(last("outgoing"), "Ice Barbed Spear 104", "one that hits for a range: up to its most")
 on("target", 150, 16, "WOUND", "")
 assertEq(last("outgoing"), "150", "over its most: not it")
+-- An Equip line in other words, named by the item's own spell (GitHub #199, a rogue's /btf gear:
+-- Heart of Wyrmthalak, "-> not understood", so its Flame Lash hits showed unnamed and the Spells
+-- tab couldn't hide them)
+do
+STATE.equipped[16], STATE.equipped[17], STATE.equipped[18] = nil, nil, nil
+STATE.equipped[14] = { name = "Heart of Wyrmthalak", id = 22321, icon = 135123, lines = {
+    "Equip: Melee and Ranged attacks have a chance to deal 112 to 168 Fire damage. Deals 3 times as much damage to Orcs." } }
+STATE.itemQuality, STATE.itemSpells = { [22321] = 3 }, { [22321] = 27656 }
+STATE.spellNames[27656] = "Flame Lash"
+fire("PLAYER_EQUIPMENT_CHANGED", 14, true)
+local lash = BT.itemProcs[1]
+assertEq(lash and (lash.name .. " " .. lash.school .. " " .. lash.most), "Flame Lash 4 504",
+    "a \"chance to deal\" Equip line is a proc, named by the item's spell, up to 3 times its most (Orcs)")
+Advance(1)
+wound(55, 1)
+on("target", 140, 4)
+assertEq(last("outgoing"), "Flame Lash 140", "its Fire hit beside your swing is named Flame Lash")
+local report = {}
+BT:ScanItemShields(report)
+local said
+for _, r in ipairs(report) do if r:find("chance to deal", 1, true) then said = r end end
+assertEq(said and said:match("%-> (.+)$"), "chance on hit: Fire, up to 504 (Flame Lash)", "/btf gear says what it was taken for")
+STATE.itemSpells = nil
+fire("PLAYER_EQUIPMENT_CHANGED", 14, true)
+assertEq(BT.itemProcs[1] and BT.itemProcs[1].name, "Heart of Wyrmthalak", "no spell known for it: named after the item")
+STATE.equipped[14], STATE.itemQuality, STATE.spellNames[27656] = nil, nil, nil
+end
 STATE.equipped[16], STATE.equipped[17], STATE.equipped[18], STATE.equipped[13] = nil, nil, nil, nil
 fire("PLAYER_EQUIPMENT_CHANGED", 16, false)
 Advance(0.5)
@@ -15259,9 +15287,12 @@ step("Blade Flurry's blows on a second mob (GitHub #200)")
     end
     BT.listsMissing, BT.listsRemade, BT.castCanDo = true, nil, nil
     BT:RemakeSpellLists()
-    local function run(file, swings)
+    local function run(file, swings, hideIds)
         freshFight()
         STATE.class, STATE.race, STATE.group = "ROGUE", "Gnome", false
+        -- (hideIds: the game hides every mob's ID, as in a dungeon)
+        if hideIds then STATE.hiddenGuids = setmetatable({}, { __index = function() return true end }) end
+        REPLAY_NO_LABELS = hideIds
         local mine = Blizzard_CombatLog_Filters.filters[1]
         local settingsWas, colorsWas = mine.settings, mine.colors
         local coloring = {}
@@ -15300,7 +15331,7 @@ step("Blade Flurry's blows on a second mob (GitHub #200)")
         BT.spellLineKinds, BT.healKinds, BT.flurryAt, BT.flurryCopy = nil, nil, nil, nil
         BT.flying, BT.dots, BT.swings, BT.areaOn, BT.buffShields, BT.recentBlows, BT.sealWait = nil, nil, nil, nil, nil, nil, nil
         BT.flushing = nil
-        STATE.who, STATE.race = {}, nil
+        STATE.who, STATE.race, STATE.hiddenGuids, REPLAY_NO_LABELS = {}, nil, nil, nil
         clear()
         return at, flurries, onTarget
     end
@@ -15314,6 +15345,14 @@ step("Blade Flurry's blows on a second mob (GitHub #200)")
     for t, what in pairs(at) do
         if tonumber(t) < 4.852 then assertEq(what ~= "hit of Blade Flurry", true, "no Blade Flurry before its cast: " .. t) end
     end
+    -- Where the game hides mob IDs (GitHub #200, the same rogue's 1.73.3 share: every copy there was
+    -- shown as an auto attack, as the 1.72.0 rule needed the second mob's ID)
+    at, flurries, onTarget = run("real_fight33.txt", false, true)
+    for _, t in ipairs({ "5.007", "5.885", "5.896", "6.305", "6.621", "16.442", "16.671", "17.327", "17.671", "18.231" }) do
+        assertEq(at[t], "hit of Blade Flurry", "with mob IDs hidden, the second mob's hit at " .. t .. " is Blade Flurry's")
+    end
+    assertEq(onTarget, 0, "with mob IDs hidden, no hit on the target itself is Blade Flurry's")
+    assertEq(flurries, 10, "with mob IDs hidden, one Blade Flurry hit for each copy: " .. flurries)
     BT.flurryAt = nil
     assertEq(BT:FlurryFor({ kind = "damage", school = 1, key = "Creature-x", time = GetTime() }), nil,
         "no Blade Flurry cast, no Blade Flurry hit")

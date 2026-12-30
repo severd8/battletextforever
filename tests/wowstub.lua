@@ -642,6 +642,8 @@ end
 C_Item = { GetItemIconByID = function(id) return 134000 + id end,
     -- STATE.itemQuality[id], STATE.itemClass[id]: what the game knows of an item (nil: not loaded yet)
     GetItemQualityByID = function(id) return (STATE.itemQuality or {})[id] end,
+    -- STATE.itemSpells[id]: the spell an item casts when it goes off
+    GetFirstTriggeredSpellForItem = function(id, quality) return (STATE.itemSpells or {})[id] end,
     GetItemInfoInstant = function(id)
         return id, "Type", "SubType", "", 134000 + id, (STATE.itemClass or {})[id] or 0, 0
     end,
