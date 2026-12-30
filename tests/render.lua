@@ -99,7 +99,7 @@ load_file("Locales/Locales.lua")
 -- Another language: RENDER_LOCALE=ruRU lua5.1 tests/render.lua (Korean by default)
 local locale = os.getenv("RENDER_LOCALE") or "koKR"
 STATE.locale = locale
-load_file("Locales/" .. locale .. ".lua")
+if locale ~= "enUS" then load_file("Locales/" .. locale .. ".lua") end
 load_file("Parse.lua")
 load_file("Core.lua")
 load_file("Display.lua")
@@ -268,6 +268,8 @@ BT.started = true
 BT:UpdateStartButton()
 
 BT.db.outIcons, BT.db.inIcons, BT.db.healIcons, BT.db.nIcons = true, true, true, true
+-- A window style: RENDER_STYLE=ivory lua5.1 tests/render.lua
+if os.getenv("RENDER_STYLE") then ns.Theme.ApplyStyle(os.getenv("RENDER_STYLE")) end
 BT:OpenConfig()
 Dump("options", BT.config)
 BT.config:ShowTab("text")

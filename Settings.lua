@@ -260,6 +260,10 @@ function BT:Choices(key)
         return keys
     elseif key == "outline" or key == "critOutline" then list, field = self.OUTLINES, "flags"
     elseif key:match("Sound$") then list, field = self.SOUNDS, "key"
+    elseif key == "windowLook" then
+        local keys = {}
+        for _, k in ipairs(T.STYLE_KEYS) do keys[k] = true end
+        return keys
     elseif key:match("Style$") then list, field = self.STYLES, "key"
     elseif key:match("Align$") then list, field = self.ALIGNS, "key"
     elseif key:match("^route") then
@@ -925,6 +929,8 @@ events:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
             BT.db = BattleTextForeverDB
         end
         BT:BlankGameFont()   -- (again, for a game that gives the saved settings only now)
+        -- The window style, before any of BattleText's windows is made (they take its colours then)
+        T.ApplyStyle(BT.db.windowLook)
         BT:ApplyColors()
         -- /btf debug's log, saved at the last /reload or logout (SaveDebugLog): it carries on
         if BT.db.debug then BT:LoadDebugLog(BattleTextForeverDB.debugLog) end

@@ -13,7 +13,7 @@ local BRANDS = {
     TauntMasterForever = { name = "TauntMaster Forever", short = "TauntMaster", logo = "Media\\logo" },
     ToppedOffForever   = { name = "ToppedOff Forever",   short = "ToppedOff",   logo = "Media\\Icon" },
     OutfitterForever   = { name = "Outfitter Forever",   short = "Outfitter",   logo = "Textures\\Logo" },
-    BattleTextForever  = { name = "BattleText Forever",  short = "BattleText",  logo = "Media\\Icon" },
+    BattleTextForever  = { name = "BattleText Forever",  short = "BattleText",  logo = "Media\\Icon", fonts = "Fonts\\" },
 }
 local brand = BRANDS[ADDON] or { name = tostring(ADDON), short = tostring(ADDON), logo = "" }
 T.NAME = brand.name     -- window titles, chat, tooltips
@@ -44,7 +44,127 @@ local C = {
     tabOn   = { 0.23, 0.06, 0.04, 1 }, -- selected tab
     accent  = { 0.89, 0.23, 0.13, 1 }, -- the bar beside it
     fill    = { 0.72, 0.2, 0.11, 1 },  -- the filled part of a slider
+    -- (these four are what the game's font templates and the header already paint, so the
+    -- Current look stays as it always was)
+    headA   = { 0.35, 0.075, 0.047, 1 }, headB = { 0.11, 0.03, 0.024, 1 },   -- header gradient
+    hover   = { 1, 1, 1, 0.08 },       -- under the mouse in lists and tabs
+    knobOn  = { 1, 0.82, 0, 1 },       -- a switch's knob when on
+    btnText = { 1, 0.82, 0 },          -- text on flat buttons
+    closeBg = { 0.16, 0.14, 0.13, 1 }, closeHi = { 0.25, 0.22, 0.20, 1 },   -- the plain Close button
+    text    = { 1, 1, 1 },             -- white text (GameFontHighlight)
+    normal  = { 1, 0.82, 0 },          -- gold text (GameFontNormal)
+    dim     = { 0.5, 0.5, 0.5 },       -- grey text (GameFontDisable)
 }
+
+---------------------------------------------------------------------------
+-- Window styles: the same window in other colours. A style only changes colours
+-- (and, where the addon ships fonts, the titles' font), never sizes or the body
+-- text's font, so every page lays out and wraps exactly as in the Current style.
+-- T.ApplyStyle(key) must run before any themed frame is made (at ADDON_LOADED,
+-- once the saved settings are in): frames take their colours when they're made,
+-- so a new style shows after a /reload.
+---------------------------------------------------------------------------
+local function H(hex, a)
+    return { tonumber(hex:sub(1, 2), 16) / 255, tonumber(hex:sub(3, 4), 16) / 255, tonumber(hex:sub(5, 6), 16) / 255, a or 1 }
+end
+local DEFAULT = {}
+for k, v in pairs(C) do DEFAULT[k] = { unpack(v) } end
+T.STYLE_KEYS = { "current", "hairline", "slate", "ivory", "smoke", "pixel", "classic" }
+T.STYLE_NAMES = { current = "Current", hairline = "Hairline gold", slate = "Slate", ivory = "Ivory page",
+    smoke = "Smoke glass", pixel = "Pixel tight", classic = "Classic frame" }
+local STYLES = {
+    current = { c = {} },
+    hairline = { titleFont = "CinzelDecorative-Bold.ttf", c = {
+        win = H("0d0c0b", 0.98), side = H("0d0c0b"), card = H("0d0c0b"), field = H("151310"), line = H("2a241b"),
+        edge = H("3a3226"), fieldEdge = H("3a3226"), red = H("1a1612"), redHi = H("2a241b"), btnEdge = H("7a6339"),
+        offTrack = H("2e2a25"), onTrack = H("c9a35a"), gold = H("e2c27f"), knobOn = H("0d0c0b"), grey = H("6d665d"),
+        orange = H("c9a35a"), muted = H("9d958a"), title = H("efe3c4"), version = H("8f7a52"), tabOn = H("17140f"),
+        accent = H("c9a35a"), fill = H("c9a35a"), headA = H("0d0c0b"), headB = H("0d0c0b"), hover = { 1, 1, 1, 0.05 },
+        btnText = H("e2c27f"), closeBg = H("0d0c0b"), closeHi = H("1a1612"), text = H("ece6da"), normal = H("e2c27f"),
+        dim = H("6d665d") } },
+    slate = { c = {
+        win = H("17191d", 0.98), side = H("131519"), card = H("1d2025"), field = H("121418"), line = H("2a2e35"),
+        edge = H("2b2f36"), fieldEdge = H("363b43"), red = H("c8402a"), redHi = H("e04a32"), btnEdge = H("e04a32"),
+        offTrack = H("363b43"), onTrack = H("e04a32"), gold = H("ffffff"), knobOn = H("ffffff"), grey = H("8b929c"),
+        orange = H("c4c9d1"), muted = H("9198a3"), title = H("f2f4f6"), version = H("7b828d"), tabOn = H("23272d"),
+        accent = H("e04a32"), fill = H("e04a32"), headA = H("17191d"), headB = H("17191d"), hover = { 1, 1, 1, 0.06 },
+        btnText = H("ffffff"), closeBg = H("22262c"), closeHi = H("2c3138"), text = H("e8eaed"), normal = H("f2f4f6"),
+        dim = H("6b727c") } },
+    ivory = { titleFont = "CinzelDecorative-Bold.ttf", c = {
+        win = H("ece5d6", 0.99), side = H("e2d9c6"), card = H("f6f1e6"), field = H("fffaf0"), line = H("d3c7b0"),
+        edge = H("5a4a32"), fieldEdge = H("b7a98f"), red = H("9e2d1a"), redHi = H("b8391f"), btnEdge = H("7a2416"),
+        offTrack = H("cbbfa9"), onTrack = H("9e2d1a"), gold = H("7a2416"), knobOn = H("ffffff"), grey = H("8a7f6e"),
+        orange = H("7a2416"), muted = H("5d5244"), title = H("2a231c"), version = H("8a6a3a"), tabOn = H("d6c9ae"),
+        accent = H("b3341e"), fill = H("9e2d1a"), headA = H("d9ceb8"), headB = H("ece5d6"), hover = { 0, 0, 0, 0.06 },
+        btnText = H("fff6e8"), closeBg = H("d6c9ae"), closeHi = H("cbbb9c"), text = H("2a231c"), normal = H("7a2416"),
+        dim = H("6b5f50") } },
+    smoke = { glow = true, c = {
+        win = { 0.03, 0.027, 0.027, 0.82 }, side = { 0, 0, 0, 0.25 }, card = { 1, 1, 1, 0.035 }, field = { 0, 0, 0, 0.35 },
+        line = { 1, 1, 1, 0.08 }, edge = { 1, 0.75, 0.47, 0.25 }, fieldEdge = { 1, 1, 1, 0.14 }, red = H("d9622d", 0.9),
+        redHi = H("ff7a3d"), btnEdge = H("ffa06e"), offTrack = { 1, 1, 1, 0.14 }, onTrack = H("ff7a3d"), gold = H("ffb070"),
+        knobOn = H("ffffff"), grey = H("cfc8c0"), orange = H("ffb070"), muted = H("b0a89f"), title = H("fbf6ef"),
+        version = H("a08870"), tabOn = { 1, 0.54, 0.3, 0.12 }, accent = H("ff8a4c"), fill = H("ff7a3d"),
+        headA = { 0, 0, 0, 0.2 }, headB = { 0, 0, 0, 0 }, hover = { 1, 1, 1, 0.06 }, btnText = H("ffffff"),
+        closeBg = { 1, 1, 1, 0.05 }, closeHi = { 1, 1, 1, 0.1 }, text = H("f3eee8"), normal = H("ffb070"), dim = H("8a827a") } },
+    pixel = { classAccent = true, c = {
+        win = H("1a1a1a", 0.98), side = H("141414"), card = H("202020"), field = H("111111"), line = H("000000"),
+        edge = H("000000"), fieldEdge = H("000000"), red = H("2a2a2a"), redHi = H("3a3a3a"), btnEdge = H("000000"),
+        offTrack = H("3a3a3a"), knobOn = H("1a1a1a"), grey = H("7a7a7a"), muted = H("b0b0b0"), title = H("ffffff"),
+        version = H("8a8a8a"), tabOn = H("2a2a2a"), headA = H("141414"), headB = H("141414"), hover = { 1, 1, 1, 0.05 },
+        btnText = H("ffffff"), closeBg = H("2a2a2a"), closeHi = H("3a3a3a"), text = H("e6e6e6"), normal = H("ffffff"),
+        dim = H("7a7a7a") } },
+    classic = { titleFont = "CinzelDecorative-Bold.ttf", double = true, center = true, c = {
+        win = H("110e0c", 0.98), side = H("0c0a09"), card = H("16120f"), field = H("0d0b0a"), line = H("2e2418"),
+        edge = H("8a6a35"), fieldEdge = H("4a3b26"), red = H("2a1e12"), redHi = H("3a2a18"), btnEdge = H("a8843f"),
+        offTrack = H("2f271d"), onTrack = H("e8c272"), gold = H("e8c272"), knobOn = H("110e0c"), grey = H("7d705e"),
+        orange = H("e8c272"), muted = H("a89a82"), title = H("f5e7c4"), version = H("a88a56"), tabOn = H("221a10"),
+        accent = H("e8c272"), fill = H("e8c272"), headA = H("1a140e"), headB = H("110e0c"), hover = { 1, 1, 1, 0.05 },
+        btnText = H("f0d08a"), closeBg = H("16120f"), closeHi = H("221a10"), text = H("efe4cf"), normal = H("f0d08a"),
+        dim = H("7d705e") } },
+}
+T.STYLES = STYLES
+T.style = "current"
+T.styleOpts = STYLES.current
+
+-- The player's class colour (Pixel tight's accent), or orange
+local function ClassColor()
+    local _, class = UnitClass and UnitClass("player")
+    local cc = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
+    if cc and cc.r then return { cc.r, cc.g, cc.b, 1 } end
+    return H("ff7d0a")
+end
+
+-- Paints C in place (tables other code keeps hold of change too). Unknown keys: Current.
+function T.ApplyStyle(key)
+    local style = STYLES[key] or STYLES.current
+    key = STYLES[key] and key or "current"
+    for k, v in pairs(DEFAULT) do
+        local t = C[k]
+        for i = 1, 4 do t[i] = nil end
+        for i, x in ipairs(style.c[k] or v) do t[i] = x end
+    end
+    if style.classAccent then
+        local cc = ClassColor()
+        for _, k in ipairs({ "onTrack", "gold", "orange", "accent", "fill" }) do
+            local t = C[k]
+            for i = 1, 4 do t[i] = cc[i] end
+        end
+    end
+    T.style, T.styleOpts = key, style
+    -- (the title fonts have Latin letters only: Russian, Korean and Chinese keep the game's font)
+    local locale = GetLocale and GetLocale() or "enUS"
+    local latin = not (locale == "ruRU" or locale == "koKR" or locale == "zhCN" or locale == "zhTW")
+    T.titleFont = style.titleFont and brand.fonts and latin
+        and ("Interface\\AddOns\\" .. tostring(ADDON) .. "\\" .. brand.fonts .. style.titleFont) or nil
+    return key
+end
+
+-- A title in the style's title font (when it has one and the addon ships it)
+function T.TitleFont(fs, size)
+    if not (T.titleFont and fs and fs.GetFont) then return end
+    local _, now = fs:GetFont()
+    pcall(fs.SetFont, fs, T.titleFont, size or now or 12, "")
+end
 
 ---------------------------------------------------------------------------
 -- Basics
@@ -77,7 +197,14 @@ local function Text(parent, text, template, color, size)
         local font, _, flags = fs:GetFont()
         if font then fs:SetFont(font, size, flags) end
     end
-    if color then fs:SetTextColor(color[1], color[2], color[3]) end
+    if color then fs:SetTextColor(color[1], color[2], color[3])
+    elseif T.style ~= "current" then
+        -- (the game's templates bring their own gold/white/grey: follow the style instead)
+        local tpl = template or "GameFontHighlight"
+        local c = tpl:find("^GameFontNormal") and C.normal or tpl:find("Disable") and C.dim
+            or tpl:find("^GameFontHighlight") and C.text
+        if c then fs:SetTextColor(c[1], c[2], c[3]) end
+    end
     fs:SetJustifyH("LEFT")
     fs:SetText(text or "")
     return fs
@@ -89,7 +216,7 @@ local function FlatButton(parent, text, width, height)
     b:SetSize(width or 100, height or 22)
     b.bg = Fill(b, C.red)
     Border(b, C.btnEdge)
-    local fs = Text(b, "", "GameFontNormal")
+    local fs = Text(b, "", "GameFontNormal", C.btnText)
     fs:SetPoint("CENTER")
     fs:SetJustifyH("CENTER")
     b:SetFontString(fs)
@@ -119,9 +246,10 @@ end
 -- Red gradient used by window headers and banners
 function T.HeaderGradient(tex)
     tex:SetColorTexture(1, 1, 1, 1)
+    local a, b = C.headA, C.headB
     local ok = CreateColor and pcall(tex.SetGradient, tex, "HORIZONTAL",
-        CreateColor(0.35, 0.075, 0.047, 1), CreateColor(0.11, 0.03, 0.024, 1))
-    if not ok then tex:SetColorTexture(0.25, 0.06, 0.04, 1) end
+        CreateColor(a[1], a[2], a[3], a[4] or 1), CreateColor(b[1], b[2], b[3], b[4] or 1))
+    if not ok then tex:SetColorTexture(a[1], a[2], a[3], a[4] or 1) end
 end
 
 -- On/off switch widget. b:SetOn(bool) paints it; b:IsOn() reads it.
@@ -136,7 +264,7 @@ function T.SwitchWidget(parent)
     function b:SetOn(on)
         self.on = on and true or false
         track:SetColorTexture(unpack(self.on and C.onTrack or C.offTrack))
-        knob:SetColorTexture(unpack(self.on and C.gold or C.grey))
+        knob:SetColorTexture(unpack(self.on and C.knobOn or C.grey))
         knob:ClearAllPoints()
         knob:SetPoint("LEFT", self, "LEFT", self.on and 16 or 2, 0)
     end
@@ -220,6 +348,7 @@ function T.Card(parent, title, x, y, w, h)
     Border(f, C.line)
     f.title = Text(f, title and T.Upper(title) or "", "GameFontNormalSmall", C.orange)
     f.title:SetPoint("TOPLEFT", 12, -10)
+    T.TitleFont(f.title)
     return f
 end
 
@@ -358,7 +487,7 @@ function T.OpenList(owner, items, scroll, title)
         row:SetSize(width - 2, LIST_ROW)
         local hl = row:CreateTexture(nil, "HIGHLIGHT")
         hl:SetAllPoints()
-        hl:SetColorTexture(1, 1, 1, 0.08)
+        hl:SetColorTexture(unpack(C.hover))
         row.dot = row:CreateTexture(nil, "ARTWORK")
         row.dot:SetSize(6, 6)
         row.dot:SetPoint("LEFT", 8, 0)
@@ -488,6 +617,7 @@ function T.EditBox(parent, width)
     eb:SetAutoFocus(false)
     eb:SetFontObject(GameFontHighlightSmall)
     eb:SetTextInsets(6, 6, 0, 0)
+    if T.style ~= "current" then eb:SetTextColor(C.text[1], C.text[2], C.text[3]) end
     Fill(eb, C.field)
     Border(eb, C.fieldEdge)
     eb:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
@@ -596,6 +726,33 @@ function T.Window(opts)
     x:SetPoint("RIGHT", -12, 0)
     x:SetScript("OnClick", function() win:Hide() end)
     win.header, win.logo, win.title, win.version = header, logo, title, ver
+    -- What the window style adds: title font, a centred title, a glow on top, a second gold border
+    local so = T.styleOpts or {}
+    T.TitleFont(title, 18)
+    if so.center then
+        title:ClearAllPoints()
+        title:SetPoint("CENTER", header, "CENTER", 23, 0)
+        logo:ClearAllPoints()
+        logo:SetPoint("RIGHT", title, "LEFT", -10, 0)
+    end
+    if so.glow then
+        local glow = header:CreateTexture(nil, "ARTWORK")
+        glow:SetPoint("TOPLEFT"); glow:SetPoint("TOPRIGHT"); glow:SetHeight(2)
+        glow:SetColorTexture(1, 1, 1, 1)
+        local g = C.accent
+        local ok = CreateColor and pcall(glow.SetGradient, glow, "HORIZONTAL",
+            CreateColor(g[1], g[2], g[3], 0.15), CreateColor(g[1], g[2], g[3], 0.9))
+        if not ok then glow:SetColorTexture(g[1], g[2], g[3], 0.6) end
+        win.glow = glow
+    end
+    if so.double then
+        local inner = CreateFrame("Frame", nil, win)
+        inner:SetPoint("TOPLEFT", 3, -3)
+        inner:SetPoint("BOTTOMRIGHT", -3, 3)
+        inner:SetFrameLevel(win:GetFrameLevel() + 20)
+        Border(inner, C.fieldEdge)
+        win.innerBorder = inner
+    end
 
     win:SetScript("OnShow", function()
         local v = opts.version and opts.version()
@@ -640,7 +797,7 @@ function T.Window(opts)
         b.accent:SetColorTexture(unpack(C.accent))
         local hl = b:CreateTexture(nil, "HIGHLIGHT")
         hl:SetAllPoints()
-        hl:SetColorTexture(1, 1, 1, 0.05)
+        hl:SetColorTexture(C.hover[1], C.hover[2], C.hover[3], C.hover[4] * 0.625)
         b.icon = b:CreateTexture(nil, "ARTWORK")
         b.icon:SetSize(18, 18)
         b.icon:SetPoint("LEFT", 16, 0)
@@ -662,6 +819,7 @@ function T.Window(opts)
         page:SetPoint("BOTTOMRIGHT", -16, FOOTER + 10)
         page.title = Text(page, t.label, "GameFontNormalLarge", C.gold, 17)
         page.title:SetPoint("TOPLEFT", 0, 0)
+        T.TitleFont(page.title, 17)
         local body = CreateFrame("Frame", nil, page)
         body:SetPoint("TOPLEFT", 0, -30)
         body:SetPoint("BOTTOMRIGHT")

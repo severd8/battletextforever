@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.74.0
+
+- **New: window styles.** A list in the options window's header, next to X, gives BattleText's windows a new look: Current (the red and gold you know), Hairline gold, Slate, Ivory page, Smoke glass, Pixel tight (takes your class colour) and Classic frame. Only the colours change, plus the titles' font in some styles. Every setting stays exactly where it is, so nothing moves or gets cut off, in any language. Pick one, then type /reload to see it. The game doesn't let addons reload for you, so a popup reminds you.
+
 ## 1.73.3
 
 - **Fixed: auto attacks no longer go missing after a Rake or Rip tick.** When one of your bleed ticks landed between your swing and that swing's hit, the tick used up the swing, and the auto attack that followed a moment later wasn't shown. Those auto attacks show again. Thanks for the session and its combat log!

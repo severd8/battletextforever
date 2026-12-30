@@ -15366,5 +15366,113 @@ step("a Rake tick between your swing and its white hit doesn't take the swing")
     clear()
 end)()
 
+step("Window styles: the same window in other colours, every page laid out exactly as in Current")
+;(function()
+    local T = ns.Theme
+    local english = BT.config
+    local function inside(f, win)
+        while f do if f == win then return true end f = f.__parent end
+        return false
+    end
+    local function frames(win)
+        local list = {}
+        for _, f in ipairs(ALL_FRAMES) do if inside(f, win) then list[#list + 1] = f end end
+        return list
+    end
+    T.ApplyStyle("current")
+    BT.config = nil
+    BT:BuildConfig()
+    local base = frames(BT.config)
+    BT.config:Hide()
+    local before = {}
+    for k, v in pairs(T.C) do before[k] = { unpack(v) } end
+    for _, key in ipairs(T.STYLE_KEYS) do
+        assertEq(T.ApplyStyle(key), key, key .. ": the style is known")
+        BT.config = nil
+        BT:BuildConfig()
+        local win = BT.config
+        assertEq(win.grownBy, 0, key .. ": every page fits, as in Current")
+        local mine = frames(win)
+        -- (the Classic frame adds its second border, Smoke glass its glow: one frame more each)
+        local extra = (T.STYLES[key].double and 5 or 0) + (T.STYLES[key].glow and 1 or 0)   -- (a border: 4 lines)
+        assertEq(#mine, #base + extra, key .. ": the same frames and texts")
+        local j = 0
+        for i, f in ipairs(mine) do
+            if not (win.innerBorder and inside(f, win.innerBorder)) and f ~= win.glow then
+                j = j + 1
+                local g = base[j]
+                if f.__text ~= nil or g.__text ~= nil then assertEq(f.__text, g.__text, key .. ": the same text") end
+                if f.__size and g.__size then
+                    assertEq(f.__size[1], g.__size[1], key .. ": the same width"); assertEq(f.__size[2], g.__size[2], key .. ": the same height")
+                end
+                -- every point the same, except the centred title and logo of the Classic frame
+                if not (T.STYLES[key].center and (f == win.title or f == win.logo)) and f.GetPoint and g.GetPoint then
+                    local a = { f:GetPoint(1) }
+                    local b = { g:GetPoint(1) }
+                    assertEq(a[4], b[4], key .. ": the same x"); assertEq(a[5], b[5], key .. ": the same y")
+                end
+            end
+        end
+        if key ~= "current" then
+            -- No text left in the game template's own white/gold: on the Ivory page that would not show
+            for _, f in ipairs(mine) do
+                if f.__fontTemplate and f.__fontTemplate:find("^GameFont") and f.__text and f.__text ~= "" then
+                    assert(f.__color, key .. ": a text has the style's colour: " .. tostring(f.__text))
+                end
+            end
+        end
+        -- The page's labels are in the style's text colour (dark on the Ivory page)
+        if key == "ivory" then
+            local label = win.ownSwitch.label
+            assertEq(label.__color[1], T.C.text[1], "ivory: a switch's label is dark")
+            assert(T.C.text[1] < 0.3, "(dark ink)")
+            assert(win.title.__font[1]:find("Cinzel"), "ivory: the title in the style's font")
+        end
+        if key == "current" then
+            assertEq(win.title.__font[1] == nil or not tostring(win.title.__font[1]):find("Cinzel"), true, "current: the game's font")
+        end
+        BT.config:Hide()
+    end
+    -- Russian: the title fonts have no Cyrillic letters, so the game's font stays
+    STATE.locale = "ruRU"
+    T.ApplyStyle("hairline")
+    assertEq(T.titleFont, nil, "ruRU: no title font")
+    STATE.locale = nil
+    -- Back to Current: every colour exactly as it was
+    T.ApplyStyle("current")
+    for k, v in pairs(before) do
+        for i = 1, 4 do assertEq(T.C[k][i], v[i], "current again: " .. k) end
+    end
+    assertEq(T.ApplyStyle("nonsense"), "current", "an unknown style is Current")
+    -- The saved choice: checked at load, and a wrong one dropped
+    local db = { windowLook = "bogus" }
+    BT:CheckSaved(db)
+    assertEq(db.windowLook, nil, "a style that doesn't exist is dropped")
+    db = { windowLook = "slate" }
+    BT:CheckSaved(db)
+    assertEq(db.windowLook, "slate", "a real one kept")
+    assertEq(BT.db.windowLook, "current", "new installs: Current")
+    -- The header list: picking a style saves it and offers the reload
+    BT.config = english
+    english:Show()
+    clear()
+    english.lookDropdown.Choose("smoke")
+    assertEq(BT.db.windowLook, "smoke", "the pick is saved")
+    -- ReloadUI is protected on Forever (an addon calling it is blocked): a popup says to type /reload
+    local pop = BT.confirmWindow
+    assert(pop and pop:IsShown(), "a popup shows")
+    assert(pop.text.__text:find("Type /reload", 1, true), "it says to type /reload")
+    assertEq(pop.no:IsShown(), false, "with only an OK button")
+    pop.yes.__scripts.OnClick(pop.yes)
+    assertEq(pop:IsShown(), false, "OK closes it")
+    -- and an ask still has both buttons
+    BT:ConfirmResetAll()
+    assertEq(pop.no:IsShown(), true, "Reset all still has Cancel")
+    pop:Hide()
+    english.lookDropdown.Choose("current")
+    english:Hide()
+    clear()
+end)()
+
 assertClean("by the end")
 print("ALL TESTS PASSED")

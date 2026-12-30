@@ -125,6 +125,7 @@ local DEFAULTS = {
     routeNotify = "notify",
     -- (your hits and misses can also go over the enemy's nameplate: "plates", Layout tab)
     plateX = 0, plateY = 10,  -- where those lines start, from the top middle of the nameplate
+    windowLook = "current",   -- the options window's colours (one of Theme.lua's T.STYLE_KEYS); shows after a /reload
     plateStyle = "scroll",    -- how those lines move (one of BT.STYLES; GitHub #153)
     healOver = true,          -- show overhealing after a heal, when the game says
     minHeal = 0,              -- hide heals below this

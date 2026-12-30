@@ -479,9 +479,13 @@ function BT:Confirm(text, yesLabel, onYes)
     f.text:SetText(text)
     f.yes:SetText(yesLabel)
     FitButton(f.yes, 120)
+    -- (no onYes: a notice, with only its OK button where Cancel is)
+    f.no:SetShown(onYes ~= nil)
+    f.yes:ClearAllPoints()
+    if onYes then f.yes:SetPoint("RIGHT", f.no, "LEFT", -8, 0) else f.yes:SetPoint("BOTTOMRIGHT", -16, 14) end
     f.yes:SetScript("OnClick", function()
         f:Hide()
-        onYes()
+        if onYes then onYes() end
     end)
     f:Show()
     return f
@@ -1229,12 +1233,38 @@ function BT:BuildConfig()
     if over > 0 then win:SetHeight(win:GetHeight() + math.ceil(over)) end
     win.grownBy = over > 0 and math.ceil(over) or 0
     self:FooterButtons(win, refs)
+    refs.lookDropdown = self:LookDropdown(win)
     for k, v in pairs(refs) do win[k] = v end
     self.config = win
 end
 
+-- The window style (Theme.lua's T.STYLE_KEYS), in the header beside X. A style only changes
+-- colours and title fonts, never sizes, so every page wraps and fits as before. Windows take
+-- their colours when they're made, so a new style shows after the player types /reload.
+local LOOK_NAMES = { current = L["Current"], hairline = L["Hairline gold"], slate = L["Slate"], ivory = L["Ivory page"],
+    smoke = L["Smoke glass"], pixel = L["Pixel tight"], classic = L["Classic frame"] }
+function BT:LookDropdown(win)
+    local header = win.header
+    if not header then return end
+    local d = T.Dropdown(header, 130, T.STYLE_KEYS, function(k) return LOOK_NAMES[k] or tostring(k) end,
+        function() return BT.db.windowLook end, function(k)
+            BT.db.windowLook = k
+            -- (ReloadUI is protected on Forever: an addon's click can't call it, so the player types /reload)
+            if k ~= T.style then
+                BT:Confirm(L["Window style saved. Type /reload to show it."], type(OKAY) == "string" and OKAY or "OK")
+            end
+        end)
+    d:SetPoint("RIGHT", header, "RIGHT", -44, 0)
+    d.menuTitle = L["Window style"]
+    T.Tooltip(d, L["Window style"], L["The colors of BattleText's windows. Only the colors change: every setting stays "
+        .. "where it is. The new style shows after a /reload."])
+    AddRefresher(d.Refresh)
+    d.Refresh()
+    return d
+end
+
 -- Close looks unlike the buttons beside it: it only shuts the window
-local CLOSE_LOOK = { bg = { 0.16, 0.14, 0.13, 1 }, hi = { 0.25, 0.22, 0.20, 1 }, edge = C.edge, text = C.muted }
+local CLOSE_LOOK = { bg = C.closeBg, hi = C.closeHi, edge = C.edge, text = C.muted }
 local function CloseLook(b)
     b.look = "close"
     b.bg:SetColorTexture(unpack(CLOSE_LOOK.bg))
@@ -1662,6 +1692,7 @@ local function TextWindow()
     edit:SetMultiLine(true)
     edit:SetAutoFocus(false)
     edit:SetFontObject("ChatFontNormal")
+    if T.style ~= "current" then edit:SetTextColor(C.text[1], C.text[2], C.text[3]) end
     edit:SetMaxLetters(0)   -- (no limit: a pasted settings line is a few thousand letters)
     edit:SetWidth(COPY_W - 60)
     edit:SetScript("OnEscapePressed", function() f:Hide() end)
@@ -2121,7 +2152,7 @@ function BT:OpenLastFight()
             first:SetTextColor(C.gold[1], C.gold[2], C.gold[3])
         else
             first:SetText(item.note or (item.icon .. item.name))
-            local c = item.note and C.muted or { 1, 1, 1 }
+            local c = item.note and C.muted or C.text
             first:SetTextColor(c[1], c[2], c[3])
         end
         for j, col in ipairs(LAST_COLUMNS) do
@@ -2136,7 +2167,7 @@ function BT:OpenLastFight()
             else
                 local v = item[col[2]]
                 fs:SetText(col[2] == "share" and (v .. "%") or BT.Commas(v))
-                fs:SetTextColor(1, 1, 1)
+                fs:SetTextColor(C.text[1], C.text[2], C.text[3])
             end
             fs:Show()
         end
