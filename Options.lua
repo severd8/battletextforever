@@ -1241,12 +1241,16 @@ end
 -- The window style (Theme.lua's T.STYLE_KEYS), in the header beside X. A style only changes
 -- colours and title fonts, never sizes, so every page wraps and fits as before. Windows take
 -- their colours when they're made, so a new style shows after the player types /reload.
-local LOOK_NAMES = { current = L["Current"], hairline = L["Hairline gold"], slate = L["Slate"], ivory = L["Ivory page"],
-    smoke = L["Smoke glass"], pixel = L["Pixel tight"], classic = L["Classic frame"] }
+-- (looked up when the window is made, not at load)
+local function LookName(k)
+    local names = { current = L["Current"], hairline = L["Hairline gold"], slate = L["Slate"], ivory = L["Ivory page"],
+        smoke = L["Smoke glass"], pixel = L["Pixel tight"], classic = L["Classic frame"] }
+    return names[k] or tostring(k)
+end
 function BT:LookDropdown(win)
     local header = win.header
     if not header then return end
-    local d = T.Dropdown(header, 130, T.STYLE_KEYS, function(k) return LOOK_NAMES[k] or tostring(k) end,
+    local d = T.Dropdown(header, 130, T.STYLE_KEYS, LookName,
         function() return BT.db.windowLook end, function(k)
             BT.db.windowLook = k
             -- (ReloadUI is protected on Forever: an addon's click can't call it, so the player types /reload)
@@ -1254,6 +1258,17 @@ function BT:LookDropdown(win)
                 BT:Confirm(L["Window style saved. Type /reload to show it."], type(OKAY) == "string" and OKAY or "OK")
             end
         end)
+    -- (wide enough for the longest name in the player's language: the Russian ones are longer)
+    local probe = d:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    probe:Hide()
+    local widest = 0
+    for _, k in ipairs(T.STYLE_KEYS) do
+        probe:SetText(LookName(k))
+        local w = probe:GetStringWidth()
+        if type(w) == "number" and w > widest then widest = w end
+    end
+    probe:SetText("")
+    d:SetWidth(math.min(200, math.max(130, math.ceil(widest) + 28)))
     d:SetPoint("RIGHT", header, "RIGHT", -44, 0)
     d.menuTitle = L["Window style"]
     T.Tooltip(d, L["Window style"], L["The colors of BattleText's windows. Only the colors change: every setting stays "

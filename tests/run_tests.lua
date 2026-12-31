@@ -11987,6 +11987,17 @@ step("Russian fits the options window: long labels wrap and push what's under th
             assert(x + 38 + f.label.__size[1] <= f.__parent.__size[1] - 12, "a wrapped label stays in its card")
         end
     end
+    -- The window style box in the header is wide enough for the longest Russian name
+    -- ("Классическая рамка"), and stays 130 in English
+    local function lookBox(w) return find(w, function(f) return f.menuTitle and f.keys and f.__size and f.__size[1] >= 130 and f.__parent == w.header end) end
+    assertEq(lookBox(english).__size[1], 130, "English: the window style box keeps its width")
+    local longest = 0
+    for _, k in ipairs(ns.Theme.STYLE_KEYS) do
+        local name = ({ current = "Current", hairline = "Hairline gold", slate = "Slate", ivory = "Ivory page",
+            smoke = "Smoke glass", pixel = "Pixel tight", classic = "Classic frame" })[k]
+        longest = math.max(longest, STUB_LETTERS(found[name] or name) * 7)
+    end
+    assert(lookBox(win).__size[1] - 28 >= longest, "Russian: every style name fits its box (" .. lookBox(win).__size[1] .. ")")
     for k in pairs(found) do rawset(L, k, nil) end
     BT.config = english
     clear()

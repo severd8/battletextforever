@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.74.1
+
+- **Russian update.** The new window styles, their names and the reminder to type /reload are now in Russian too. Thanks to neshrow! (GitHub #204)
+- **Fixed: the window style list fits longer names.** The box in the header was a fixed width, so a long style name in another language (like "Классическая рамка") could be cut short. It now grows to fit the longest name. In English it looks the same as before.
+
 ## 1.74.0
 
 - **New: window styles.** A list in the options window's header, next to X, gives BattleText's windows a new look: Current (the red and gold you know), Hairline gold, Slate, Ivory page, Smoke glass, Pixel tight (takes your class colour) and Classic frame. Only the colours change, plus the titles' font in some styles. Every setting stays exactly where it is, so nothing moves or gets cut off, in any language. Pick one, then type /reload to see it. The game doesn't let addons reload for you, so a popup reminds you.
